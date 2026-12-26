@@ -2,7 +2,7 @@
 
 Helium Tools is licensed under the **MIT License** (see [`LICENSE`](LICENSE), Copyright © 2026 UCursor).
 
-This file covers the **runtime and CDN dependencies actually used or loaded** across the Helium Tools 16-tool creator suite. Dev-only build/test tools (`vite`, `vitest`, `typescript`, `esbuild`, `rollup`) and unused OS-specific optional packages are excluded.
+This file covers the **runtime and CDN dependencies actually used or loaded** across the Helium Tools 15-tool creator suite. Dev-only build/test tools (`vite`, `vitest`, `typescript`, `esbuild`, `rollup`) and unused OS-specific optional packages are excluded.
 
 ## Runtime & CDN Dependencies
 
@@ -13,6 +13,12 @@ This file covers the **runtime and CDN dependencies actually used or loaded** ac
 | [`@ffmpeg/ffmpeg`](https://github.com/ffmpegwasm/ffmpeg.wasm) | `0.12.10` (pinned CDN) | MIT | Browser FFmpeg.wasm wrapper for video/audio tools |
 | [`@ffmpeg/core`](https://github.com/ffmpegwasm/ffmpeg.wasm) | `0.12.6` (pinned CDN) | LGPL-2.1 / MIT (FFmpeg core compiled to WASM) | Loaded lazily at runtime from jsDelivr CDN when FFmpeg tools are run; not bundled into the repo |
 | [`@paper-design/shaders`](https://shaders.paper.design) | `0.0.84` (pinned CDN) | Apache-2.0 | WebGL2 Heatmap button effect |
+| [`lenis`](https://github.com/darkroomengineering/lenis) | `1.1.20` (pinned CDN) | MIT | Smooth momentum scrolling across the suite (`shared/shell.js`) |
+| [`gsap`](https://gsap.com) + `ScrollTrigger` | `3.12.7` (pinned CDN) | Standard GSAP "No Charge" License | Hero/scroll animations (`index.html`) |
+| [`splitting`](https://splitting.js.org) | `1.1.0` (pinned CDN) | MIT | Character splitting for hero headline reveal (`index.html`) |
+| [`typed.js`](https://github.com/mattboldt/typed.js) | `2.1.0` (pinned CDN) | MIT | Cycling tool highlights in hero (`index.html`) |
+| [`vanilla-tilt`](https://github.com/micku7zu/vanilla-tilt.js) | `1.8.1` (pinned CDN) | MIT | 3D glare/tilt cards on bento directory (`index.html`) |
+| [`canvas-confetti`](https://github.com/catdad/canvas-confetti) | `1.9.3` (pinned CDN) | ISC | Monochrome export completion burst (`shared/shell.js`) |
 
 ## Runtime-Fetched Models, Fonts & Icons (Not Bundled)
 

@@ -102,6 +102,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" /></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=block" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/splitting@1.1.0/dist/splitting.css" />
 <link rel="stylesheet" href="./shared/studio.css" />
 <style>
   /* GPU Aurora + Spotlight Bento + Stagger Entrance + Subtle 3D Tilt */
@@ -201,7 +202,8 @@
   .home-h1 span { color: var(--muted); }
   .home-sub {
     margin: 0;
-    max-width: 600px;
+    max-width: 660px;
+    min-height: 3.1em;
     font-size: clamp(13.5px, 1.4vw, 15.5px);
     line-height: 1.55;
     color: var(--ink2);
@@ -611,9 +613,9 @@
   <section class="home-hero" aria-label="Helium Tools overview">
     <div class="home-hero-inner">
       <span class="home-eyebrow"><span class="home-dot" aria-hidden="true"></span>Open Source · MIT License · 15 Local Tools</span>
-      <h2 class="home-h1">Every creator tool.<br /><span>Zero uploads.</span></h2>
+      <h2 class="home-h1" data-splitting>Every creator tool.<br /><span>Zero uploads.</span></h2>
       <p class="home-sub">
-        Transcribe with local Whisper AI, cut dead air, clean voice audio, build animated timers, design thumbnails, and convert media, all privately inside your browser.
+        Powered by local Whisper, FFmpeg.wasm &amp; Rust WASM: <strong id="typedTools" style="color:#fff;font-weight:600;">Auto Captions</strong>
       </p>
       <div class="home-cta-row">
         <a class="btn btn-primary" href="./captions.html">
@@ -701,6 +703,11 @@
   </footer>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/splitting@1.1.0/dist/splitting.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/typed.js@2.1.0/dist/typed.umd.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/vanilla-tilt@1.8.1/dist/vanilla-tilt.min.js" defer></script>
 <script src="./shared/shell.js"></script>
 <script>
 (() => {
@@ -815,70 +822,113 @@
           <p class="tool-desc">${t.desc}</p>
         </div>
       `;
-      // Cursor-tracking spotlight (Aceternity/Magic UI) + subtle 3D tilt on flagship card
-      a.addEventListener('pointermove', e => {
-        const r = a.getBoundingClientRect();
-        const px = e.clientX - r.left;
-        const py = e.clientY - r.top;
-        a.style.setProperty('--mx', `${px}px`);
-        a.style.setProperty('--my', `${py}px`);
-        if (spanFeatured && !prefersReduced) {
-          const rx = ((py / r.height) - 0.5) * -5;
-          const ry = ((px / r.width) - 0.5) * 5;
-          a.style.transform = `perspective(700px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
-        }
-      });
-      a.addEventListener('pointerleave', () => {
-        if (spanFeatured) a.style.transform = '';
-      });
       gridEl.appendChild(a);
+    }
+
+    // Real Vanilla-tilt.js 3D glare & tilt on bento cards
+    if (!prefersReduced && typeof window.VanillaTilt !== 'undefined') {
+      const cards = gridEl.querySelectorAll('.tool-card');
+      cards.forEach(c => { if (c.vanillaTilt) c.vanillaTilt.destroy(); });
+      window.VanillaTilt.init(cards, {
+        max: 4,
+        speed: 420,
+        glare: true,
+        'max-glare': 0.08,
+        scale: 1.01
+      });
     }
   }
 
   const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Magic UI-style Number Ticker on stat count
-  if (!prefersReduced) {
-    const statEl = document.querySelector('.home-stat strong');
-    if (statEl && /^\d+$/.test(statEl.textContent.trim())) {
-      const target = Number(statEl.textContent.trim());
-      const start = performance.now();
-      const dur = 680;
-      const tickNum = now => {
-        const p = Math.min(1, (now - start) / dur);
-        const eased = 1 - Math.pow(1 - p, 3);
-        statEl.textContent = String(Math.round(target * eased));
-        if (p < 1) requestAnimationFrame(tickNum);
-      };
-      requestAnimationFrame(tickNum);
-    }
-  }
+  // Boot real CDN motion libraries once deferred scripts are ready
+  window.addEventListener('DOMContentLoaded', () => {
+    if (prefersReduced) return;
 
-  // Baffle.js-style subtle scramble reveal on hero eyebrow pill
-  const eyebrow = document.querySelector('.home-eyebrow');
-  if (eyebrow && !prefersReduced) {
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-    const textNode = Array.from(eyebrow.childNodes).find(n => n.nodeType === 3 && n.textContent.trim());
-    if (textNode) {
-      const finalTxt = textNode.textContent;
-      let frame = 0;
-      const scramble = () => {
-        frame++;
-        const doneCount = Math.floor((frame / 18) * finalTxt.length);
-        let out = '';
-        for (let i = 0; i < finalTxt.length; i++) {
-          const ch = finalTxt[i];
-          if (i < doneCount || ch === ' ' || ch === '·') out += ch;
-          else out += chars[(i * 7 + frame * 3) % chars.length];
-        }
-        textNode.textContent = out;
-        if (doneCount < finalTxt.length) requestAnimationFrame(scramble);
-        else textNode.textContent = finalTxt;
-      };
-      requestAnimationFrame(scramble);
-      eyebrow.addEventListener('pointerenter', () => { frame = 0; requestAnimationFrame(scramble); });
+    // 1. Splitting.js char split + GSAP staggered hero choreography
+    if (typeof window.Splitting === 'function') {
+      window.Splitting();
     }
-  }
+    if (typeof window.gsap !== 'undefined') {
+      if (typeof window.ScrollTrigger !== 'undefined') {
+        window.gsap.registerPlugin(window.ScrollTrigger);
+      }
+      const chars = document.querySelectorAll('.home-h1 .char');
+      if (chars.length) {
+        window.gsap.from(chars, {
+          y: 12,
+          opacity: 0.2,
+          duration: 0.42,
+          stagger: 0.012,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity'
+        });
+      }
+      window.gsap.from('.home-stat', {
+        y: 14,
+        opacity: 0,
+        duration: 0.5,
+        stagger: 0.07,
+        delay: 0.18,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity'
+      });
+      if (typeof window.ScrollTrigger !== 'undefined') {
+        window.gsap.from('.why-card', {
+          y: 22,
+          opacity: 0,
+          duration: 0.55,
+          stagger: 0.1,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: '.why-grid', start: 'top 88%', once: true }
+        });
+        window.gsap.from('.faq-item', {
+          y: 16,
+          opacity: 0,
+          duration: 0.45,
+          stagger: 0.08,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: '.faq-list', start: 'top 90%', once: true }
+        });
+      }
+    }
+
+    // 2. Typed.js cycling live creator tools inside hero
+    if (typeof window.Typed === 'function') {
+      new window.Typed('#typedTools', {
+        strings: [
+          'Auto Captions with Whisper AI',
+          'AI Upscaler (Swin2SR 2x/4x + Rust WASM)',
+          'Silence Cutter with Premiere EDL export',
+          'Multi-layer Image Editor (No-BG PNG)',
+          'Countdown, Count-Up &amp; Counter Studio',
+          'Standalone Transparent Progress Bars',
+          'Audio Cleaner with -14 LUFS &amp; live EQ',
+          'Palette-optimized GIF Maker'
+        ],
+        typeSpeed: 34,
+        backSpeed: 18,
+        backDelay: 1700,
+        loop: true,
+        smartBackspace: true
+      });
+    }
+
+    // 3. Vanilla-tilt.js init on initial cards
+    if (typeof window.VanillaTilt !== 'undefined') {
+      const cards = gridEl.querySelectorAll('.tool-card');
+      cards.forEach(c => { if (c.vanillaTilt) c.vanillaTilt.destroy(); });
+      window.VanillaTilt.init(cards, {
+        max: 4,
+        speed: 420,
+        glare: true,
+        'max-glare': 0.08,
+        scale: 1.01
+      });
+    }
+  });
 
   searchEl.addEventListener('input', renderGrid);
   document.addEventListener('keydown', e => {

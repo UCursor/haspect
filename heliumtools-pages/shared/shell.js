@@ -228,47 +228,69 @@
     toastTimer = setTimeout(() => el.classList.remove('show'), isError ? 4200 : 2400);
   }
 
-  function microBurst() {
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    try {
-      const cv = document.createElement('canvas');
-      cv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:10000;';
-      cv.width = window.innerWidth;
-      cv.height = window.innerHeight;
-      document.body.appendChild(cv);
-      const c = cv.getContext('2d');
-      const ox = cv.width * 0.5;
-      const oy = cv.height * 0.86;
-      const colors = ['#ffffff', '#d4d4d8', '#a3a3a3', '#f59e0b'];
-      const parts = Array.from({ length: 24 }, (_, i) => {
-        const ang = -Math.PI * 0.5 + (Math.random() - 0.5) * 1.45;
-        const spd = 4 + Math.random() * 6.5;
-        return { x: ox, y: oy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: 2 + Math.random() * 2.5, col: colors[i % colors.length], life: 1 };
-      });
-      let alive = true;
-      function step() {
-        c.clearRect(0, 0, cv.width, cv.height);
-        alive = false;
-        for (const p of parts) {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += 0.22;
-          p.life -= 0.026;
-          if (p.life > 0) {
-            alive = true;
-            c.globalAlpha = Math.max(0, p.life);
-            c.fillStyle = p.col;
-            c.beginPath();
-            c.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            c.fill();
-          }
-        }
-        if (alive) requestAnimationFrame(step);
-        else cv.remove();
-      }
-      requestAnimationFrame(step);
-    } catch {}
+  // Real CDN Libraries (lazy-loaded): Lenis smooth scroll + canvas-confetti export burst
+  const REDUCED_MOTION = () => Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  let confettiLoad = null;
+  function loadScriptOnce(src) {
+    return new Promise((resolve, reject) => {
+      const existing = document.querySelector(`script[src="${src}"]`);
+      if (existing) { resolve(); return; }
+      const s = document.createElement('script');
+      s.src = src;
+      s.async = true;
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error(`Failed to load ${src}`));
+      document.head.appendChild(s);
+    });
   }
+
+  function initLenis() {
+    if (REDUCED_MOTION() || window.innerWidth <= 820) return;
+    loadScriptOnce('https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js')
+      .then(() => {
+        if (typeof window.Lenis !== 'function' || window.__htLenis) return;
+        const lenis = new window.Lenis({ duration: 1.05, smoothWheel: true, touchMultiplier: 1.2 });
+        window.__htLenis = lenis;
+        function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+        requestAnimationFrame(raf);
+      })
+      .catch(() => {});
+  }
+
+  function microBurst() {
+    if (REDUCED_MOTION()) return;
+    if (typeof window.confetti === 'function') {
+      window.confetti({
+        particleCount: 28,
+        spread: 58,
+        startVelocity: 26,
+        origin: { y: 0.88 },
+        colors: ['#ffffff', '#d4d4d8', '#737373', '#f59e0b'],
+        ticks: 110,
+        disableForReducedMotion: true
+      });
+      return;
+    }
+    if (!confettiLoad) {
+      confettiLoad = loadScriptOnce('https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js')
+        .then(() => {
+          if (typeof window.confetti === 'function') {
+            window.confetti({
+              particleCount: 28,
+              spread: 58,
+              startVelocity: 26,
+              origin: { y: 0.88 },
+              colors: ['#ffffff', '#d4d4d8', '#737373', '#f59e0b'],
+              ticks: 110,
+              disableForReducedMotion: true
+            });
+          }
+        })
+        .catch(() => {});
+    }
+  }
+
+  initLenis();
 
   function saveBlob(blob, filename) {
     const finalName = ensureHeliumFilename(filename);
