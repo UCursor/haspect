@@ -1,0 +1,16 @@
+Package {
+    name: "helium_dsp"
+    version: "0.1.0"
+    caps: []
+    ffi: Ffi {
+        symbols: [
+            "lanczos3_resize_rgba"
+            "cas_enhance_rgba"
+            "compute_rms_peaks"
+            "apply_gate_and_normalize"
+        ]
+        common: Link {
+            ld_flags: ["--export-memory"]
+        }
+    }
+}

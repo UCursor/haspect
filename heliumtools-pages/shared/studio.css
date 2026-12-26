@@ -523,9 +523,171 @@ html, body {
 }
 .ht-input:focus, .ht-select:focus { border-color: rgba(255,255,255,0.55); }
 .ht-range {
+  -webkit-appearance: none;
+  appearance: none;
   width: 100%;
-  accent-color: #ffffff;
+  height: 20px;
+  background: transparent;
   cursor: pointer;
+}
+.ht-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 99px;
+  background: var(--line2);
+}
+.ht-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 999px;
+  background: var(--ink);
+  border: 2px solid var(--bg);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  transition: transform 120ms ease;
+}
+.ht-range:hover::-webkit-slider-thumb { transform: scale(1.14); }
+.ht-range::-moz-range-track {
+  height: 4px;
+  border-radius: 99px;
+  background: var(--line2);
+}
+.ht-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--ink);
+  border: 2px solid var(--bg);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+.ht-input, .ht-select {
+  transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+}
+.ht-input:focus, .ht-select:focus {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px var(--ctrl);
+}
+:root[data-theme="light"] .ht-stage {
+  background: #14161b;
+  border-color: var(--line2);
+}
+:root[data-theme="light"] .ht-prog-track { background: rgba(0, 0, 0, 0.1); }
+:root[data-theme="light"] .ht-prog-fill { background: #0a0a0a; }
+:root[data-theme="light"] .ht-drop:hover, :root[data-theme="light"] .ht-drop.drag {
+  border-color: rgba(0, 0, 0, 0.55);
+  background: rgba(0, 0, 0, 0.025);
+}
+:root[data-theme="light"] .ht-rail-nav { scrollbar-color: rgba(0,0,0,0.18) transparent; }
+.ht-card {
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.ht-card:hover { border-color: var(--line2); }
+
+/* Suite-wide Command Palette (Ctrl+K) */
+.ht-cmdk-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(0, 0, 0, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 10vh 16px 24px;
+  animation: htFadeIn 150ms ease both;
+}
+.ht-cmdk-dialog {
+  width: min(560px, 100%);
+  border-radius: 22px;
+  corner-shape: squircle;
+  border: 1px solid var(--line2);
+  background: var(--surface);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.ht-cmdk-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.ht-cmdk-row input {
+  flex: 1;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+}
+.ht-cmdk-list {
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ht-cmdk-sec {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  padding: 6px 10px 3px;
+}
+.ht-cmdk-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  corner-shape: squircle;
+  color: var(--ink);
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  transition: background 110ms ease, border-color 110ms ease;
+}
+.ht-cmdk-item:hover, .ht-cmdk-item.selected {
+  background: var(--ctrl-hover);
+  border-color: var(--line);
+}
+.ht-cmdk-item small {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.ht-cmdk-item .ht-cmdk-tag {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.ht-cmdk-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--muted);
+  font-family: var(--font-mono);
 }
 .ht-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .ht-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }

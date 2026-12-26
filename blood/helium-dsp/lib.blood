@@ -1,0 +1,482 @@
+namespace helium_dsp
+
+// Helium Tools - Pure Blood Image & Audio DSP Kernel
+// Zero crypto, zero TLS, zero host capabilities (caps: []).
+// Compiles to standalone WebAssembly (SIMD128) and runs native/VM unit tests.
+
+priv const LANCZOS_PI: f32 = 3.141592653589793
+
+priv fn sinc(x: f32) -> f32 {
+    if std.f32.abs(x) < 0.000001 {
+        return 1.0
+    }
+    let px: f32 = LANCZOS_PI * x
+    std.f32.sin(px) / px
+}
+
+priv fn lanczos3(x: f32) -> f32 {
+    if std.f32.abs(x) >= 3.0 {
+        return 0.0
+    }
+    sinc(x) * sinc(x / 3.0)
+}
+
+priv fn clamp_u8(v: f32) -> u8 {
+    if v <= 0.0 {
+        0
+    } else if v >= 255.0 {
+        255
+    } else {
+        (v + 0.5).to_u8()
+    }
+}
+
+priv struct WeightTable {
+    offsets: Vec<u64>
+    counts: Vec<u64>
+    indices: Vec<u64>
+    weights: Vec<f32>
+}
+
+priv fn build_weights(src_len: u64, dst_len: u64) -> WeightTable {
+    let scale: f32 = src_len.to_f32() / dst_len.to_f32()
+    let support: f32 = if scale > 1.0 { 3.0 * scale } else { 3.0 }
+    let norm: f32 = if scale > 1.0 { 1.0 / scale } else { 1.0 }
+    let max_idx: f32 = (src_len - 1).to_f32()
+
+    let offsets: Vec<u64> = Vec.with_capacity(dst_len)
+    let counts: Vec<u64> = Vec.with_capacity(dst_len)
+    let indices: Vec<u64> = Vec.with_capacity(dst_len * 8)
+    let weights: Vec<f32> = Vec.with_capacity(dst_len * 8)
+
+    for i in 0..dst_len {
+        let center: f32 = (i.to_f32() + 0.5) * scale - 0.5
+        let left_f: f32 = std.f32.max(std.f32.floor(center - support), 0.0)
+        let right_f: f32 = std.f32.min(std.f32.ceil(center + support), max_idx)
+        let left: u64 = left_f.to_u64()
+        let right: u64 = right_f.to_u64()
+        let start: u64 = indices.len()
+        let sum: f32 = 0.0
+        for s in left..=right {
+            let w: f32 = lanczos3((s.to_f32() - center) * norm)
+            indices.push(s)
+            weights.push(w)
+            sum += w
+        }
+        let count: u64 = indices.len() - start
+        if std.f32.abs(sum) > 0.00000001 {
+            let inv: f32 = 1.0 / sum
+            for k in 0..count {
+                let wi: u64 = start + k
+                weights[wi] = weights[wi] * inv
+            }
+        }
+        offsets.push(start)
+        counts.push(count)
+    }
+
+    WeightTable { offsets, counts, indices, weights }
+}
+
+/// Separable Lanczos-3 RGBA resampler (returns 0 on success, -1 on invalid dimensions).
+pub fn resize_lanczos3_rgba(
+    src: [u8],
+    src_w: u64,
+    src_h: u64,
+    mut dst: [u8],
+    dst_w: u64,
+    dst_h: u64,
+) -> i32 {
+    if src_w == 0 || src_h == 0 || dst_w == 0 || dst_h == 0 {
+        return -1
+    }
+    let src_need: u64 = src_w * src_h * 4
+    let dst_need: u64 = dst_w * dst_h * 4
+    if src.len() < src_need || dst.len() < dst_need {
+        return -1
+    }
+
+    let tmp: Vec<f32> = Vec.filled(dst_w * src_h * 4, 0.0)
+    let wx: WeightTable = build_weights(src_w, dst_w)
+
+    // Horizontal pass
+    for y in 0..src_h {
+        let srow: u64 = y * src_w * 4
+        let trow: u64 = y * dst_w * 4
+        for x in 0..dst_w {
+            let start: u64 = wx.offsets[x]
+            let count: u64 = wx.counts[x]
+            let r: f32 = 0.0
+            let g: f32 = 0.0
+            let b: f32 = 0.0
+            let a: f32 = 0.0
+            for k in 0..count {
+                let si: u64 = srow + wx.indices[start + k] * 4
+                let w: f32 = wx.weights[start + k]
+                r += src[si].to_f32() * w
+                g += src[si + 1].to_f32() * w
+                b += src[si + 2].to_f32() * w
+                a += src[si + 3].to_f32() * w
+            }
+            let ti: u64 = trow + x * 4
+            tmp[ti] = r
+            tmp[ti + 1] = g
+            tmp[ti + 2] = b
+            tmp[ti + 3] = a
+        }
+    }
+
+    // Vertical pass
+    let wy: WeightTable = build_weights(src_h, dst_h)
+    for y in 0..dst_h {
+        let start: u64 = wy.offsets[y]
+        let count: u64 = wy.counts[y]
+        let drow: u64 = y * dst_w * 4
+        for x in 0..dst_w {
+            let r: f32 = 0.0
+            let g: f32 = 0.0
+            let b: f32 = 0.0
+            let a: f32 = 0.0
+            for k in 0..count {
+                let ti: u64 = (wy.indices[start + k] * dst_w + x) * 4
+                let w: f32 = wy.weights[start + k]
+                r += tmp[ti] * w
+                g += tmp[ti + 1] * w
+                b += tmp[ti + 2] * w
+                a += tmp[ti + 3] * w
+            }
+            let di: u64 = drow + x * 4
+            dst[di] = clamp_u8(r)
+            dst[di + 1] = clamp_u8(g)
+            dst[di + 2] = clamp_u8(b)
+            dst[di + 3] = clamp_u8(a)
+        }
+    }
+    0
+}
+
+/// Fused Edge-Preserving Denoise + AMD CAS Sharpening (anti-ringing) + Contrast + Vibrance + Blend.
+pub fn enhance_cas_rgba(
+    mut buf: [u8],
+    w: u64,
+    h: u64,
+    sharp_pct: f32,
+    contrast_pct: f32,
+    denoise_pct: f32,
+    vib_pct: f32,
+    orig: [u8],
+    blend_pct: f32,
+) -> i32 {
+    if w == 0 || h == 0 {
+        return -1
+    }
+    let total: u64 = w * h * 4
+    if buf.len() < total {
+        return -1
+    }
+
+    let base: Vec<u8> = Vec.with_capacity(total)
+    if denoise_pct > 0.0 {
+        let mix: f32 = (denoise_pct / 100.0) * 0.65
+        let inv_mix: f32 = 1.0 - mix
+        let thresh: f32 = 14.0 + denoise_pct * 0.42
+        let inv_thresh: f32 = 1.0 / thresh
+
+        for y in 0..h {
+            let y0: u64 = if y > 0 { y - 1 } else { 0 }
+            let y1: u64 = std.num.min(y + 1, h - 1)
+            for x in 0..w {
+                let x0: u64 = if x > 0 { x - 1 } else { 0 }
+                let x1: u64 = std.num.min(x + 1, w - 1)
+                let ci: u64 = (y * w + x) * 4
+                let cr: f32 = buf[ci].to_f32()
+                let cg: f32 = buf[ci + 1].to_f32()
+                let cb: f32 = buf[ci + 2].to_f32()
+                let sr: f32 = 0.0
+                let sg: f32 = 0.0
+                let sb: f32 = 0.0
+                let sw: f32 = 0.0
+
+                for ny in y0..=y1 {
+                    let row: u64 = ny * w
+                    for nx in x0..=x1 {
+                        let ni: u64 = (row + nx) * 4
+                        let nr: f32 = buf[ni].to_f32()
+                        let ng: f32 = buf[ni + 1].to_f32()
+                        let nb: f32 = buf[ni + 2].to_f32()
+                        let diff: f32 = (std.f32.abs(nr - cr) + std.f32.abs(ng - cg) + std.f32.abs(nb - cb)) * 0.3333333
+                        if diff < thresh {
+                            let wt: f32 = 1.0 - diff * inv_thresh
+                            sr += nr * wt
+                            sg += ng * wt
+                            sb += nb * wt
+                            sw += wt
+                        }
+                    }
+                }
+                if sw > 0.0 {
+                    let inv_sw: f32 = 1.0 / sw
+                    base.push(clamp_u8(cr * inv_mix + sr * inv_sw * mix))
+                    base.push(clamp_u8(cg * inv_mix + sg * inv_sw * mix))
+                    base.push(clamp_u8(cb * inv_mix + sb * inv_sw * mix))
+                } else {
+                    base.push(buf[ci])
+                    base.push(buf[ci + 1])
+                    base.push(buf[ci + 2])
+                }
+                base.push(buf[ci + 3])
+            }
+        }
+    } else {
+        for i in 0..total {
+            base.push(buf[i])
+        }
+    }
+
+    let do_cas: bool = sharp_pct > 0.0
+    let peak: f32 = -1.0 / (8.0 - (sharp_pct / 100.0) * 3.0)
+    let c_factor: f32 = 1.0 + contrast_pct / 100.0
+    let vib_amt: f32 = vib_pct / 100.0
+    let blend: f32 = std.f32.clamp(blend_pct / 100.0, 0.0, 1.0)
+    let use_orig: bool = orig.len() >= total && blend < 0.999
+
+    for y in 0..h {
+        let ym: u64 = (if y > 0 { y - 1 } else { 0 }) * w
+        let yc: u64 = y * w
+        let yp: u64 = std.num.min(y + 1, h - 1) * w
+        for x in 0..w {
+            let xm: u64 = if x > 0 { x - 1 } else { 0 }
+            let xp: u64 = std.num.min(x + 1, w - 1)
+            let i: u64 = (yc + x) * 4
+            let r: f32 = base[i].to_f32()
+            let g: f32 = base[i + 1].to_f32()
+            let b: f32 = base[i + 2].to_f32()
+
+            if do_cas {
+                let iu: u64 = (ym + x) * 4
+                let id: u64 = (yp + x) * 4
+                let il: u64 = (yc + xm) * 4
+                let ir: u64 = (yc + xp) * 4
+                r = cas_channel(base[i], base[iu], base[id], base[il], base[ir], peak)
+                g = cas_channel(base[i + 1], base[iu + 1], base[id + 1], base[il + 1], base[ir + 1], peak)
+                b = cas_channel(base[i + 2], base[iu + 2], base[id + 2], base[il + 2], base[ir + 2], peak)
+            }
+
+            if contrast_pct != 0.0 {
+                r = (r - 128.0) * c_factor + 128.0
+                g = (g - 128.0) * c_factor + 128.0
+                b = (b - 128.0) * c_factor + 128.0
+            }
+
+            if vib_pct != 0.0 {
+                let mx: f32 = std.f32.max(std.f32.max(r, g), b)
+                let mn: f32 = std.f32.min(std.f32.min(r, g), b)
+                let avg: f32 = (r + g + b) * 0.3333333
+                let sat: f32 = (mx - mn) / 255.0
+                let boost: f32 = vib_amt * (1.0 - sat * 0.75)
+                r += (r - avg) * boost
+                g += (g - avg) * boost
+                b += (b - avg) * boost
+            }
+
+            if use_orig {
+                let inv: f32 = 1.0 - blend
+                r = orig[i].to_f32() * inv + r * blend
+                g = orig[i + 1].to_f32() * inv + g * blend
+                b = orig[i + 2].to_f32() * inv + b * blend
+            }
+
+            buf[i] = clamp_u8(r)
+            buf[i + 1] = clamp_u8(g)
+            buf[i + 2] = clamp_u8(b)
+            buf[i + 3] = base[i + 3]
+        }
+    }
+    0
+}
+
+priv fn cas_channel(c_u: u8, u_u: u8, d_u: u8, l_u: u8, r_u: u8, peak: f32) -> f32 {
+    let c: f32 = c_u.to_f32() / 255.0
+    let u: f32 = u_u.to_f32() / 255.0
+    let d: f32 = d_u.to_f32() / 255.0
+    let l: f32 = l_u.to_f32() / 255.0
+    let rr: f32 = r_u.to_f32() / 255.0
+    let mn: f32 = std.f32.min(std.f32.min(std.f32.min(std.f32.min(c, u), d), l), rr)
+    let mx: f32 = std.f32.max(std.f32.max(std.f32.max(std.f32.max(c, u), d), l), rr)
+    let denom: f32 = std.f32.max(mx, 0.0001)
+    let amp: f32 = std.f32.sqrt(std.f32.max(std.f32.min(mn, 1.0 - mx) / denom, 0.0))
+    let wt: f32 = amp * peak
+    let val: f32 = (c + wt * (u + d + l + rr)) / (1.0 + 4.0 * wt)
+    std.f32.clamp(val, mn, mx) * 255.0
+}
+
+/// Fast PCM RMS energy peak binning for silence cutting and waveform rendering.
+pub fn rms_peaks(pcm: [f32], mut out: [f32]) -> i32 {
+    let sample_len: u64 = pcm.len()
+    let num_bins: u64 = out.len()
+    if sample_len == 0 || num_bins == 0 {
+        return -1
+    }
+    let step: f64 = sample_len.to_f64() / num_bins.to_f64()
+
+    for b in 0..num_bins {
+        let start: u64 = (b.to_f64() * step).to_u64()
+        let end_raw: u64 = ((b + 1).to_f64() * step).to_u64()
+        let end: u64 = std.num.max(std.num.min(end_raw, sample_len), start + 1)
+        let sum: f64 = 0.0
+        for i in start..end {
+            let v: f64 = pcm[i].to_f64()
+            sum += v * v
+        }
+        let count: f64 = (end - start).to_f64()
+        out[b] = std.f64.sqrt(sum / count).to_f32()
+    }
+    0
+}
+
+/// Sample-accurate RMS noise gate + peak loudness normalization in-place.
+pub fn gate_and_normalize(
+    mut pcm: [f32],
+    threshold: f32,
+    attack_coeff: f32,
+    release_coeff: f32,
+    target_peak: f32,
+) -> f32 {
+    let sample_len: u64 = pcm.len()
+    if sample_len == 0 {
+        return 0.0
+    }
+    let env: f32 = 0.0
+    let gain: f32 = 1.0
+    let peak: f32 = 0.0
+
+    for i in 0..sample_len {
+        let s: f32 = pcm[i]
+        let a: f32 = std.f32.abs(s)
+        let coeff: f32 = if a > env { attack_coeff } else { release_coeff }
+        env = coeff * env + (1.0 - coeff) * a
+        let target_g: f32 = if env < threshold { 0.05 } else { 1.0 }
+        gain = gain * 0.995 + target_g * 0.005
+        let ns: f32 = s * gain
+        pcm[i] = ns
+        let pa: f32 = std.f32.abs(ns)
+        if pa > peak {
+            peak = pa
+        }
+    }
+
+    if target_peak > 0.0 && peak > 0.000001 {
+        let norm: f32 = target_peak / peak
+        for i in 0..sample_len {
+            pcm[i] = std.f32.clamp(pcm[i] * norm, -1.0, 1.0)
+        }
+        peak = target_peak
+    }
+    peak
+}
+
+// ---------- C / WebAssembly ABI Exports (zero std.Unsafe!) ----------
+
+@export("lanczos3_resize_rgba")
+pub fn wasm_lanczos3_resize_rgba(
+    src: [u8],
+    src_w: u32,
+    src_h: u32,
+    mut dst: [u8],
+    dst_w: u32,
+    dst_h: u32,
+) -> i32 {
+    resize_lanczos3_rgba(src, src_w.to_u64(), src_h.to_u64(), mut dst, dst_w.to_u64(), dst_h.to_u64())
+}
+
+@export("cas_enhance_rgba")
+pub fn wasm_cas_enhance_rgba(
+    mut buf: [u8],
+    w: u32,
+    h: u32,
+    sharp_pct: f32,
+    contrast_pct: f32,
+    denoise_pct: f32,
+    vib_pct: f32,
+    orig: [u8],
+    blend_pct: f32,
+) -> i32 {
+    enhance_cas_rgba(mut buf, w.to_u64(), h.to_u64(), sharp_pct, contrast_pct, denoise_pct, vib_pct, orig, blend_pct)
+}
+
+@export("compute_rms_peaks")
+pub fn wasm_compute_rms_peaks(pcm: [f32], mut out: [f32]) -> i32 {
+    rms_peaks(pcm, mut out)
+}
+
+@export("apply_gate_and_normalize")
+pub fn wasm_apply_gate_and_normalize(
+    mut pcm: [f32],
+    threshold: f32,
+    attack_coeff: f32,
+    release_coeff: f32,
+    target_peak: f32,
+) -> f32 {
+    gate_and_normalize(mut pcm, threshold, attack_coeff, release_coeff, target_peak)
+}
+
+// ---------- Tests ----------
+
+test "lanczos3 preserves solid color 2x2 to 4x4" {
+    let src: Vec<u8> = Vec.with_capacity(16)
+    for _i in 0..4 {
+        src.push(120)
+        src.push(200)
+        src.push(80)
+        src.push(255)
+    }
+    let dst: Vec<u8> = Vec.filled(64, 0)
+    let rc: i32 = resize_lanczos3_rgba(src.view_of(), 2, 2, mut dst.items.slice_mut(0, 64), 4, 4)
+    assert rc == 0
+    for p in 0..16 {
+        let i: u64 = p * 4
+        assert dst[i] >= 118 && dst[i] <= 122
+        assert dst[i + 1] >= 198 && dst[i + 1] <= 202
+        assert dst[i + 2] >= 78 && dst[i + 2] <= 82
+        assert dst[i + 3] == 255
+    }
+}
+
+test "cas enhance preserves alpha and rejects zero dims" {
+    let empty: Vec<u8> = []
+    let empty_orig: Vec<u8> = []
+    assert enhance_cas_rgba(mut empty.items.slice_mut(0, 0), 0, 0, 50.0, 0.0, 0.0, 0.0, empty_orig.view_of(), 100.0) == -1
+
+    let buf: Vec<u8> = Vec.with_capacity(36)
+    for p in 0..9 {
+        let v: u8 = if p == 4 { 220 } else { 40 }
+        buf.push(v)
+        buf.push(v)
+        buf.push(v)
+        buf.push(200)
+    }
+    let rc: i32 = enhance_cas_rgba(mut buf.items.slice_mut(0, 36), 3, 3, 60.0, 10.0, 20.0, 15.0, empty.view_of(), 100.0)
+    assert rc == 0
+    assert buf[3] == 200
+    assert buf[19] == 200
+}
+
+test "rms peaks computes accurate energy" {
+    let pcm: Vec<f32> = [0.5, -0.5, 0.5, -0.5, 0.0, 0.0, 0.0, 0.0]
+    let out: Vec<f32> = Vec.filled(2, 0.0)
+    let rc: i32 = rms_peaks(pcm.view_of(), mut out.items.slice_mut(0, 2))
+    assert rc == 0
+    assert std.f32.abs(out[0] - 0.5) < 0.001
+    assert std.f32.abs(out[1]) < 0.001
+}
+
+test "gate and normalize hits target peak" {
+    let pcm: Vec<f32> = [0.25, -0.25, 0.1, -0.1, 0.5, -0.5]
+    let peak: f32 = gate_and_normalize(mut pcm.items.slice_mut(0, 6), 0.01, 0.5, 0.9, 0.9)
+    assert std.f32.abs(peak - 0.9) < 0.001
+    let max_abs: f32 = 0.0
+    for i in 0..pcm.len() {
+        max_abs = std.f32.max(max_abs, std.f32.abs(pcm[i]))
+    }
+    assert std.f32.abs(max_abs - 0.9) < 0.001
+}

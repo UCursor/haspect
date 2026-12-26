@@ -235,6 +235,15 @@
     if (mobBtn) mobBtn.onclick = () => layout.classList.toggle('mob-open');
     scrim.onclick = () => layout.classList.remove('mob-open');
 
+    // Track recently used tool (for Command Palette quick access)
+    if (activeId && activeId !== 'home') {
+      try {
+        const prev = JSON.parse(localStorage.getItem('ht-recent') || '[]').filter(x => x !== activeId);
+        prev.unshift(activeId);
+        localStorage.setItem('ht-recent', JSON.stringify(prev.slice(0, 5)));
+      } catch {}
+    }
+
     // Quick tool filter
     const search = document.getElementById('htRailSearch');
     if (search) {
@@ -245,6 +254,123 @@
         });
       };
     }
+
+    // Bind suite-wide Ctrl+K / Cmd+K Command Palette once
+    if (!window.__htCmdkBound) {
+      window.__htCmdkBound = true;
+      document.addEventListener('keydown', e => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          openCommandPalette();
+        }
+      });
+    }
+  }
+
+  let cmdkBackdrop = null;
+  function closeCommandPalette() {
+    if (cmdkBackdrop) { cmdkBackdrop.remove(); cmdkBackdrop = null; }
+  }
+  function openCommandPalette() {
+    if (cmdkBackdrop) { closeCommandPalette(); return; }
+    let recentIds = [];
+    try { recentIds = JSON.parse(localStorage.getItem('ht-recent') || '[]'); } catch {}
+
+    const actions = [
+      { kind: 'action', id: 'act-theme', name: 'Toggle Light / Dark Mode', desc: 'Switch workspace appearance', icon: 'contrast', group: 'Quick', run: () => {
+        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+        const btn = document.querySelector(`#htThemeSeg button[data-theme-val="${isLight ? 'dark' : 'light'}"]`);
+        if (btn) btn.click();
+      }},
+      { kind: 'action', id: 'act-rail', name: 'Toggle Left Sidebar', desc: 'Shortcut: [', icon: 'dock_to_left', group: 'Quick', run: () => {
+        const btn = document.getElementById('htCollapseBtn');
+        if (btn) btn.click();
+      }},
+      { kind: 'action', id: 'act-gh', name: 'Star on GitHub', desc: 'UCursor/helium-tools', icon: 'star', group: 'Quick', run: () => {
+        window.open('https://github.com/UCursor/helium-tools', '_blank', 'noopener');
+      }}
+    ];
+
+    cmdkBackdrop = document.createElement('div');
+    cmdkBackdrop.className = 'ht-cmdk-backdrop';
+    cmdkBackdrop.setAttribute('role', 'dialog');
+    cmdkBackdrop.setAttribute('aria-modal', 'true');
+    cmdkBackdrop.setAttribute('aria-label', 'Command palette');
+    cmdkBackdrop.innerHTML = `
+      <div class="ht-cmdk-dialog">
+        <div class="ht-cmdk-row">
+          <span class="ms sm" style="color:var(--muted);">search</span>
+          <input id="htCmdkInp" type="text" placeholder="Jump to any tool or action..." autocomplete="off" />
+          <kbd style="font-family:var(--font-mono);font-size:10px;color:var(--muted);border:1px solid var(--line);padding:2px 6px;border-radius:5px;">ESC</kbd>
+        </div>
+        <div class="ht-cmdk-list" id="htCmdkList"></div>
+        <div class="ht-cmdk-foot"><span>↑ ↓ navigate · Enter run</span><span>Ctrl K anywhere</span></div>
+      </div>
+    `;
+    cmdkBackdrop.addEventListener('click', e => { if (e.target === cmdkBackdrop) closeCommandPalette(); });
+    document.body.appendChild(cmdkBackdrop);
+
+    const inp = cmdkBackdrop.querySelector('#htCmdkInp');
+    const listEl = cmdkBackdrop.querySelector('#htCmdkList');
+    let sel = 0;
+    let items = [];
+
+    const render = () => {
+      const q = (inp.value || '').trim().toLowerCase();
+      const recentTools = !q ? recentIds.map(id => TOOLS.find(t => t.id === id)).filter(Boolean) : [];
+      const toolMatches = TOOLS.filter(t => !q || (t.name + ' ' + t.desc + ' ' + t.group).toLowerCase().includes(q));
+      const actMatches = actions.filter(a => !q || (a.name + ' ' + a.desc).toLowerCase().includes(q));
+
+      items = [...recentTools, ...toolMatches.filter(t => !recentTools.includes(t)), ...actMatches];
+      sel = Math.min(sel, Math.max(0, items.length - 1));
+
+      if (!items.length) {
+        listEl.innerHTML = `<div style="padding:22px;text-align:center;color:var(--muted);font-size:12px;">No matching tools or actions</div>`;
+        return;
+      }
+
+      let html = '';
+      let idx = 0;
+      const emit = (item, label) => {
+        const cls = 'ht-cmdk-item' + (idx === sel ? ' selected' : '');
+        html += `<button type="button" class="${cls}" data-i="${idx}"><span class="ms sm">${item.icon}</span><span>${item.name}<small>${item.desc}</small></span><span class="ht-cmdk-tag">${label}</span></button>`;
+        idx++;
+      };
+      if (recentTools.length) {
+        html += `<div class="ht-cmdk-sec">Recent</div>`;
+        recentTools.forEach(t => emit(t, 'Recent'));
+      }
+      const restTools = toolMatches.filter(t => !recentTools.includes(t));
+      if (restTools.length) {
+        html += `<div class="ht-cmdk-sec">Tools</div>`;
+        restTools.forEach(t => emit(t, t.group));
+      }
+      if (actMatches.length) {
+        html += `<div class="ht-cmdk-sec">Actions</div>`;
+        actMatches.forEach(a => emit(a, 'Action'));
+      }
+      listEl.innerHTML = html;
+      listEl.querySelectorAll('.ht-cmdk-item').forEach(btn => {
+        btn.addEventListener('click', () => runItem(items[Number(btn.dataset.i)]));
+      });
+    };
+
+    const runItem = item => {
+      if (!item) return;
+      closeCommandPalette();
+      if (item.run) item.run();
+      else if (item.href) window.location.href = item.href;
+    };
+
+    inp.addEventListener('input', () => { sel = 0; render(); });
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { e.preventDefault(); closeCommandPalette(); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); sel = (sel + 1) % Math.max(1, items.length); render(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); sel = (sel - 1 + Math.max(1, items.length)) % Math.max(1, items.length); render(); }
+      else if (e.key === 'Enter' && items[sel]) { e.preventDefault(); runItem(items[sel]); }
+    });
+    render();
+    inp.focus();
   }
 
   let toastTimer = 0;
@@ -379,5 +505,5 @@
     });
   }
 
-  window.HeliumShell = { TOOLS, mountShell, toast, saveBlob, makeFilename, fmtTime, fmtBytes, wireDropzone, LOGO_SVG };
+  window.HeliumShell = { TOOLS, mountShell, openCommandPalette, toast, saveBlob, makeFilename, fmtTime, fmtBytes, wireDropzone, LOGO_SVG };
 })();
