@@ -4,36 +4,18 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="theme-color" content="#000000" />
-<title>Thumbnail &amp; Watermark Studio - Helium Tools</title>
-<meta name="description" content="Design YouTube & Shorts thumbnails locally from any image or video frame. Draggable headlines, snap guides, watermarks, photo adjustments & safe-zone overlay." />
+<title>Image Editor - Helium Tools</title>
+<meta name="description" content="Free local multi-layer Image Editor. Add and rescale multiple images, stickers, text, badges, custom fonts, transparent No-BG PNG export, and video frames with zero uploads." />
 <link rel="canonical" href="https://helium-tools.pages.dev/thumbnail.html" />
 <link rel="icon" type="image/png" href="./shared/logo.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" /></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Anton&family=Bebas+Neue&family=Oswald:wght@700&family=Space+Grotesk:wght@700&family=Cairo:wght@700;900&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Anton&family=Bebas+Neue&family=Oswald:wght@700&family=Space+Grotesk:wght@700&family=Cairo:wght@700;900&display=swap" /></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=block" />
 <link rel="stylesheet" href="./shared/studio.css" />
 <style>
-  .th-stage {
-    padding: 14px;
-    background:
-      radial-gradient(60% 60% at 50% 50%, rgba(255,255,255,0.03), transparent),
-      #040404;
-    min-height: 360px;
-  }
-  .th-stage canvas {
-    max-width: 100%;
-    max-height: 60vh;
-    width: auto;
-    height: auto;
-    border-radius: 8px;
-    border: 1px solid var(--line);
-    box-shadow: 0 20px 56px rgba(0,0,0,0.85);
-    touch-action: none;
-    cursor: default;
-  }
-  .th-stage-top {
+  .ie-stage-top {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -41,134 +23,203 @@
     gap: 8px;
     margin-bottom: 10px;
   }
-  .th-vid-bar {
-    margin-top: 10px;
-    padding: 10px 12px;
-    border-radius: var(--r-md);
+  .ie-stage {
+    position: relative;
+    width: 100%;
+    min-height: 360px;
+    background: repeating-conic-gradient(#121212 0% 25%, #060606 0% 50%) 50% / 18px 18px;
     border: 1px solid var(--line);
-    background: #050505;
+    border-radius: var(--r-md);
     display: flex;
     align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
+    justify-content: center;
+    overflow: hidden;
+    padding: 8px;
+    transition: border-color 140ms ease;
   }
-  .th-vid-bar .ht-range { flex: 1 1 180px; }
-  .th-hint {
-    margin-top: 8px;
+  .ie-stage.drag-over {
+    border-color: #ffffff;
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35);
+  }
+  .ie-stage canvas {
+    display: block;
+    max-width: 100%;
+    max-height: 64vh;
+    width: auto;
+    height: auto;
+    border-radius: 4px;
+    touch-action: none;
+    user-select: none;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
+  }
+  .ie-hint {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    font-size: 11px;
+    margin-top: 8px;
+    font-size: 11.5px;
     color: var(--muted);
   }
-  .th-textarea {
+  .ie-vid-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 8px 10px;
+    background: #050505;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+  }
+  .ie-vid-bar input[type="range"] { flex: 1; }
+  .ie-toggle-chip {
+    height: 30px;
+    padding: 0 10px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--line);
+    background: #050505;
+    color: var(--ink2);
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .ie-toggle-chip.active {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: #ffffff;
+    color: #ffffff;
+  }
+  .ie-layer-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 220px;
+    overflow-y: auto;
+    margin-bottom: 12px;
+  }
+  .ie-layer-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 8px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--line);
+    background: #050505;
+    cursor: pointer;
+    transition: border-color 120ms ease, background 120ms ease;
+  }
+  .ie-layer-item:hover { border-color: var(--line2); }
+  .ie-layer-item.active {
+    border-color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .ie-layer-item .ie-l-name {
+    flex: 1;
+    min-width: 0;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ie-layer-thumb {
+    width: 24px;
+    height: 24px;
+    border-radius: 5px;
+    background: #141414;
+    border: 1px solid var(--line);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    object-fit: cover;
+  }
+  .ie-add-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .ie-divider {
+    height: 1px;
+    background: var(--line);
+    margin: 12px 0;
+  }
+  .ie-color-pick {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 8px;
+    border-radius: var(--r-md);
+    border: 1px solid var(--line);
+    background: #050505;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink2);
+  }
+  .ie-color-pick input[type="color"] {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+  }
+  .ie-bg-presets {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .ie-bg-sw {
+    width: 30px;
+    height: 22px;
+    border-radius: 5px;
+    border: 1px solid var(--line2);
+    cursor: pointer;
+    padding: 0;
+  }
+  .ie-bg-sw.active { border-color: #ffffff; box-shadow: 0 0 0 1px #ffffff; }
+  .ie-textarea {
     width: 100%;
-    min-height: 64px;
+    min-height: 62px;
     padding: 8px 10px;
     border-radius: var(--r-md);
     border: 1px solid var(--line);
     background: #050505;
     color: var(--ink);
     font-family: var(--font-ui);
-    font-size: 13px;
+    font-size: 12.5px;
     resize: vertical;
     outline: none;
   }
-  .th-textarea:focus { border-color: rgba(255,255,255,0.55); }
-  .th-color-pick {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    height: 32px;
-    padding: 0 7px;
-    border-radius: var(--r-md);
-    border: 1px solid var(--line);
-    background: #050505;
-  }
-  .th-color-pick input[type="color"] {
-    width: 20px;
-    height: 20px;
-    border: none;
-    background: transparent;
-    padding: 0;
-    cursor: pointer;
-  }
-  .th-color-pick span {
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    color: var(--ink2);
-  }
-  .th-check {
+  .ie-textarea:focus { border-color: rgba(255, 255, 255, 0.55); }
+  .ie-check {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
     font-size: 12px;
     color: var(--ink2);
     cursor: pointer;
     user-select: none;
   }
-  .th-check input { accent-color: #ffffff; cursor: pointer; }
-  .th-pos-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 4px;
-    width: 120px;
-  }
-  .th-pos-grid button {
-    height: 26px;
-    border-radius: 6px;
-    border: 1px solid var(--line);
-    background: #050505;
-    color: var(--ink2);
-    font-family: var(--font-mono);
-    font-size: 10px;
-    cursor: pointer;
-  }
-  .th-pos-grid button:hover { border-color: var(--line2); color: var(--ink); }
-  .th-pos-grid button.active {
-    background: rgba(255,255,255,0.14);
-    border-color: #ffffff;
-    color: #ffffff;
-  }
-  .th-pane[hidden] { display: none !important; }
-  .th-divider {
-    border-top: 1px solid var(--line);
-    margin: 12px 0;
-    padding-top: 12px;
-  }
-  .th-toggle-chip {
-    height: 28px;
-    padding: 0 9px;
-    border-radius: 7px;
-    border: 1px solid var(--line);
-    background: #050505;
-    color: var(--ink2);
+  .ie-check input { width: 15px; height: 15px; accent-color: #ffffff; cursor: pointer; }
+  .ie-empty {
+    padding: 18px 12px;
+    border: 1px dashed var(--line);
+    border-radius: var(--r-md);
+    text-align: center;
+    color: var(--muted);
     font-size: 11.5px;
-    font-weight: 600;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
   }
-  .th-toggle-chip.active {
-    background: rgba(255,255,255,0.14);
-    border-color: #ffffff;
-    color: #ffffff;
-  }
-  .th-bg-presets {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-  .th-bg-sw {
-    width: 28px;
-    height: 22px;
-    border-radius: 5px;
-    border: 1px solid var(--line2);
-    cursor: pointer;
-    padding: 0;
+  @media (max-width: 600px) {
+    .ie-stage { min-height: 260px; }
+    .ie-add-grid { grid-template-columns: 1fr 1fr; }
   }
 </style>
 </head>
@@ -177,307 +228,277 @@
   <div class="ht-workspace">
     <!-- Left Canvas Stage -->
     <div class="ht-card">
-      <div class="th-stage-top">
-        <div class="ht-seg" id="ratioSeg" style="width:270px;">
-          <button type="button" class="active" data-ratio="16:9">16:9 YT</button>
-          <button type="button" data-ratio="9:16">9:16 Shorts</button>
-          <button type="button" data-ratio="1:1">1:1 Square</button>
+      <div class="ie-stage-top">
+        <div class="ht-seg" id="ieRatioSeg" style="min-width:0;">
+          <button type="button" class="active" data-ratio="16:9">16:9</button>
+          <button type="button" data-ratio="9:16">9:16</button>
+          <button type="button" data-ratio="1:1">1:1</button>
+          <button type="button" data-ratio="4:5">4:5</button>
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-          <button type="button" class="th-toggle-chip" id="safeZoneBtn" title="Toggle YouTube/Shorts UI safe zone preview">
-            <span class="ms sm">visibility</span>Safe Zone
+          <button type="button" class="ie-toggle-chip" id="ieSafeBtn" title="Toggle safe zone guides">
+            <span class="ms sm">visibility</span>Guides
           </button>
-          <button type="button" class="btn btn-xs btn-primary" id="loadMediaBtn">
-            <span class="ms sm">add_photo_alternate</span>Drop / Load Media
+          <button type="button" class="btn btn-xs btn-primary" id="ieAddMediaBtn">
+            <span class="ms sm">add_photo_alternate</span>Add Media
           </button>
-          <input id="mediaInput" type="file" accept="image/*,video/*" hidden />
+          <input id="ieMediaInput" type="file" accept="image/*,video/*" multiple hidden />
         </div>
       </div>
 
-      <div class="ht-stage th-stage" id="dropStage">
-        <canvas id="canvas" width="1280" height="720"></canvas>
+      <!-- Canvas stage: OS file drag-and-drop works, clicking/dragging canvas NEVER opens file picker! -->
+      <div class="ie-stage" id="ieStage">
+        <canvas id="ieCanvas" width="1280" height="720"></canvas>
       </div>
 
-      <!-- Video Frame Scrubber (only visible when video loaded) -->
-      <div class="th-vid-bar" id="videoBar" hidden>
-        <span class="ht-pill tabular" style="border-color:rgba(255,255,255,0.22);"><span class="ms sm">movie</span>Frame</span>
-        <button type="button" class="btn btn-xs btn-icon" id="vidPrevBtn" title="-1 frame"><span class="ms sm">chevron_left</span></button>
-        <input id="vidScrub" class="ht-range" type="range" min="0" max="1" step="0.02" value="0" aria-label="Video frame scrubber" />
-        <button type="button" class="btn btn-xs btn-icon" id="vidNextBtn" title="+1 frame"><span class="ms sm">chevron_right</span></button>
-        <span class="tabular" id="vidTime" style="font-size:11.5px;color:var(--ink2);min-width:48px;text-align:right;">0:00</span>
-        <button type="button" class="btn btn-xs btn-ghost" id="clearMediaBtn" title="Remove background media"><span class="ms sm">close</span></button>
+      <!-- Video Frame Scrubber (only visible when a video backdrop is loaded) -->
+      <div class="ie-vid-bar" id="ieVidBar" hidden>
+        <span class="ht-pill tabular"><span class="ms sm">movie</span>Video BG</span>
+        <button type="button" class="btn btn-xs btn-icon" id="ieVidPrev" title="-1 frame"><span class="ms sm">chevron_left</span></button>
+        <input id="ieVidScrub" class="ht-range" type="range" min="0" max="1" step="0.02" value="0" aria-label="Video frame scrubber" />
+        <button type="button" class="btn btn-xs btn-icon" id="ieVidNext" title="+1 frame"><span class="ms sm">chevron_right</span></button>
+        <span class="tabular" id="ieVidTime" style="font-size:11.5px;color:var(--ink2);min-width:44px;text-align:right;">0:00</span>
+        <button type="button" class="btn btn-xs btn-ghost btn-icon" id="ieVidClear" title="Remove video background"><span class="ms sm">close</span></button>
       </div>
 
-      <div class="th-hint">
-        <span>Drag headline, badge, or watermark directly on canvas · Snap guides appear near center &amp; margins</span>
-        <span class="tabular" id="dimReadout">1280×720 px</span>
+      <div class="ie-hint">
+        <span>Drag any image, text, or badge on canvas · Drag corner handles to rescale · Drop files onto canvas to add</span>
+        <span class="tabular" id="ieDimReadout">1280 x 720 px</span>
       </div>
     </div>
 
-    <!-- Right Controls -->
+    <!-- Right Inspector Sidebar -->
     <div class="ht-card">
-      <div class="ht-seg" id="ctrlTabs" style="margin-bottom:12px;">
-        <button type="button" class="active" data-tab="text">Text</button>
-        <button type="button" data-tab="mark">Mark</button>
-        <button type="button" data-tab="color">Color</button>
+      <div class="ht-seg" id="ieTabs" style="margin-bottom:12px;">
+        <button type="button" class="active" data-tab="layers">Layers</button>
+        <button type="button" data-tab="bg">Canvas</button>
         <button type="button" data-tab="export">Export</button>
       </div>
 
-      <!-- Tab: Text -->
-      <div class="th-pane" data-pane="text">
-        <div class="ht-field">
-          <label class="th-check">
-            <strong style="color:var(--ink);font-size:12px;">No BG (Transparent PNG)</strong>
-            <input type="checkbox" id="bgTransparent" />
-          </label>
+      <!-- TAB: LAYERS -->
+      <div class="ie-pane" data-pane="layers">
+        <div class="ie-add-grid">
+          <button type="button" class="btn btn-xs" id="ieAddImgBtn"><span class="ms sm">image</span>+ Image</button>
+          <button type="button" class="btn btn-xs" id="ieAddTextBtn"><span class="ms sm">title</span>+ Text</button>
+          <button type="button" class="btn btn-xs" id="ieAddBadgeBtn"><span class="ms sm">sell</span>+ Badge</button>
         </div>
 
-        <div class="ht-field">
-          <label class="th-check">
-            <strong style="color:var(--ink);font-size:12px;">Headline</strong>
-            <input type="checkbox" id="hlVisible" checked />
-          </label>
-          <textarea id="hlText" class="th-textarea" placeholder="Enter bold headline…">HOW I EDIT
-10× FASTER</textarea>
+        <div class="ie-layer-list" id="ieLayerList"></div>
+
+        <div id="ieNoSel" class="ie-empty">
+          Click any layer above or directly on the canvas to move, rescale, rotate, or customize it.
         </div>
 
-        <div class="ht-field">
-          <div class="ht-row">
-            <select id="hlFont" class="ht-select">
-              <option value="'Anton', sans-serif" selected>Anton (YouTube)</option>
-              <option value="'Bricolage Grotesque', sans-serif">Bricolage Grotesque</option>
-              <option value="'Archivo Black', sans-serif">Archivo Black</option>
-              <option value="'Bebas Neue', sans-serif">Bebas Neue</option>
-              <option value="'Inter', sans-serif">Inter Black</option>
-              <option value="'Oswald', sans-serif">Oswald</option>
-              <option value="'Space Grotesk', sans-serif">Space Grotesk</option>
-              <option value="'Syne', sans-serif">Syne</option>
-              <option value="'Alexandria', sans-serif">Alexandria (Arabic)</option>
-              <option value="'Cairo', sans-serif">Cairo (Arabic)</option>
-              <option value="'Lalezar', sans-serif">Lalezar (Arabic)</option>
-            </select>
-            <div class="ht-seg" id="hlAlignSeg">
-              <button type="button" data-align="left" title="Align left"><span class="ms sm">format_align_left</span></button>
-              <button type="button" class="active" data-align="center" title="Align center"><span class="ms sm">format_align_center</span></button>
-              <button type="button" data-align="right" title="Align right"><span class="ms sm">format_align_right</span></button>
+        <!-- Selected IMAGE Inspector -->
+        <div id="ieImgProps" hidden>
+          <div class="ht-card-title" style="margin-bottom:8px;">
+            <span>Image Properties</span>
+            <div style="display:flex;gap:4px;">
+              <button type="button" class="btn btn-xs" id="ieFitBgBtn" title="Fit/fill whole canvas">Fill Canvas</button>
+              <button type="button" class="btn btn-xs btn-icon" id="ieDupBtn" title="Duplicate"><span class="ms sm">content_copy</span></button>
+              <button type="button" class="btn btn-xs btn-danger btn-icon" id="ieDelBtn" title="Delete"><span class="ms sm">delete</span></button>
             </div>
           </div>
-          <label class="btn btn-xs" style="width:100%;margin-top:6px;cursor:pointer;">
-            <span class="ms sm">font_download</span>Upload Custom Font (.ttf / .otf / .woff2)
-            <input type="file" id="thCustomFontIn" accept=".ttf,.otf,.woff,.woff2" hidden />
-          </label>
-        </div>
 
-        <div class="ht-field">
-          <div class="ht-row">
-            <div>
-              <div class="ht-label-row"><span>Size</span><span class="tabular" id="hlSizeVal">128px</span></div>
-              <input id="hlSize" class="ht-range" type="range" min="36" max="240" value="128" />
-            </div>
-            <div>
-              <div class="ht-label-row"><span>Outline</span><span class="tabular" id="hlStrokeVal">12px</span></div>
-              <input id="hlStroke" class="ht-range" type="range" min="0" max="32" value="12" />
-            </div>
-          </div>
-        </div>
-
-        <div class="ht-field">
-          <div class="ht-row">
-            <div>
-              <div class="ht-label-row" style="margin-bottom:3px;"><span>Fill</span></div>
-              <div class="th-color-pick"><input id="hlFill" type="color" value="#ffffff" /><span id="hlFillHex">#ffffff</span></div>
-            </div>
-            <div>
-              <div class="ht-label-row" style="margin-bottom:3px;"><span>Outline Color</span></div>
-              <div class="th-color-pick"><input id="hlStrokeCol" type="color" value="#000000" /><span id="hlStrokeHex">#000000</span></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="ht-field">
-          <div class="ht-row">
-            <div>
-              <div class="ht-label-row"><span>Rotate</span><span class="tabular" id="hlRotVal">0°</span></div>
-              <input id="hlRot" class="ht-range" type="range" min="-15" max="15" value="0" />
-            </div>
-            <div>
-              <div class="ht-label-row"><span>Line height</span><span class="tabular" id="hlLhVal">0.98</span></div>
-              <input id="hlLh" class="ht-range" type="range" min="0.8" max="1.4" step="0.02" value="0.98" />
-            </div>
-          </div>
-        </div>
-
-        <div class="ht-field">
-          <div class="ht-row">
-            <label class="th-check"><span>Shadow</span><input type="checkbox" id="hlShadow" checked /></label>
-            <label class="th-check"><span>Box BG</span><input type="checkbox" id="hlBox" /></label>
-          </div>
-        </div>
-
-        <div class="th-divider">
           <div class="ht-field">
-            <label class="th-check">
-              <strong style="color:var(--ink);font-size:12px;">Sub-Badge Pill</strong>
-              <input type="checkbox" id="bdVisible" checked />
-            </label>
-            <input id="bdText" class="ht-input" type="text" value="100% FREE · NO UPLOADS" />
+            <div class="ht-label-row"><span>Scale</span><span class="tabular" id="ipScaleVal">100%</span></div>
+            <input id="ipScale" class="ht-range" type="range" min="10" max="400" step="1" value="100" />
           </div>
+
+          <div class="ht-row">
+            <div class="ht-field">
+              <div class="ht-label-row"><span>Rotation</span><span class="tabular" id="ipRotVal">0°</span></div>
+              <input id="ipRot" class="ht-range" type="range" min="-180" max="180" step="1" value="0" />
+            </div>
+            <div class="ht-field">
+              <div class="ht-label-row"><span>Opacity</span><span class="tabular" id="ipOpVal">100%</span></div>
+              <input id="ipOp" class="ht-range" type="range" min="5" max="100" step="1" value="100" />
+            </div>
+          </div>
+
+          <div class="ht-field">
+            <div class="ht-label-row"><span>Corner Radius</span><span class="tabular" id="ipRadVal">0 px</span></div>
+            <input id="ipRad" class="ht-range" type="range" min="0" max="200" step="1" value="0" />
+          </div>
+
+          <div class="ht-row" style="margin-bottom:10px;">
+            <button type="button" class="btn btn-xs" id="ipFlipX"><span class="ms sm">flip</span>Flip H</button>
+            <button type="button" class="btn btn-xs" id="ipFlipY"><span class="ms sm" style="transform:rotate(90deg);">flip</span>Flip V</button>
+          </div>
+          <div class="ht-row" style="margin-bottom:10px;">
+            <button type="button" class="btn btn-xs" id="ipUp"><span class="ms sm">arrow_upward</span>Forward</button>
+            <button type="button" class="btn btn-xs" id="ipDown"><span class="ms sm">arrow_downward</span>Backward</button>
+          </div>
+          <label class="ie-check"><span>Drop Shadow</span><input type="checkbox" id="ipShadow" /></label>
+        </div>
+
+        <!-- Selected TEXT / BADGE Inspector -->
+        <div id="ieTextProps" hidden>
+          <div class="ht-card-title" style="margin-bottom:8px;">
+            <span id="tpHeading">Text Properties</span>
+            <div style="display:flex;gap:4px;">
+              <button type="button" class="btn btn-xs btn-icon" id="tpDupBtn" title="Duplicate"><span class="ms sm">content_copy</span></button>
+              <button type="button" class="btn btn-xs btn-danger btn-icon" id="tpDelBtn" title="Delete"><span class="ms sm">delete</span></button>
+            </div>
+          </div>
+
+          <div class="ht-field">
+            <textarea id="tpText" class="ie-textarea" placeholder="Enter text..."></textarea>
+          </div>
+
           <div class="ht-field">
             <div class="ht-row">
-              <div>
-                <div class="ht-label-row" style="margin-bottom:3px;"><span>Badge BG</span></div>
-                <div class="th-color-pick"><input id="bdBg" type="color" value="#f59e0b" /><span id="bdBgHex">#f59e0b</span></div>
-              </div>
-              <div>
-                <div class="ht-label-row" style="margin-bottom:3px;"><span>Badge Text</span></div>
-                <div class="th-color-pick"><input id="bdFg" type="color" value="#000000" /><span id="bdFgHex">#000000</span></div>
+              <select id="tpFont" class="ht-select" aria-label="Font family">
+                <option value="'Anton', sans-serif">Anton</option>
+                <option value="'Bricolage Grotesque', sans-serif">Bricolage Grotesque</option>
+                <option value="'Bebas Neue', sans-serif">Bebas Neue</option>
+                <option value="'Inter', sans-serif">Inter</option>
+                <option value="'Oswald', sans-serif">Oswald</option>
+                <option value="'Space Grotesk', sans-serif">Space Grotesk</option>
+                <option value="'Cairo', sans-serif">Cairo (Arabic)</option>
+              </select>
+              <div class="ht-seg" id="tpAlignSeg">
+                <button type="button" data-align="left" title="Left"><span class="ms sm">format_align_left</span></button>
+                <button type="button" data-align="center" title="Center"><span class="ms sm">format_align_center</span></button>
+                <button type="button" data-align="right" title="Right"><span class="ms sm">format_align_right</span></button>
               </div>
             </div>
+            <label class="btn btn-xs" style="width:100%;margin-top:6px;cursor:pointer;">
+              <span class="ms sm">font_download</span>Upload Custom Font (.ttf / .otf / .woff2)
+              <input type="file" id="ieFontInput" accept=".ttf,.otf,.woff,.woff2" hidden />
+            </label>
           </div>
-          <div class="ht-field">
-            <div class="ht-label-row"><span>Badge Size</span><span class="tabular" id="bdSizeVal">30px</span></div>
-            <input id="bdSize" class="ht-range" type="range" min="16" max="68" value="30" />
-          </div>
-        </div>
-      </div>
 
-      <!-- Tab: Watermark -->
-      <div class="th-pane" data-pane="mark" hidden>
-        <div class="ht-field">
-          <div class="ht-label-row"><span>Watermark Mode</span></div>
-          <div class="ht-seg" id="wmModeSeg">
-            <button type="button" data-wm="off">Off</button>
-            <button type="button" class="active" data-wm="text">Text</button>
-            <button type="button" data-wm="logo">PNG Logo</button>
-          </div>
-        </div>
-
-        <div class="ht-field" id="wmTextWrap">
-          <div class="ht-label-row"><span>Watermark Text</span></div>
-          <input id="wmText" class="ht-input" type="text" value="@yourchannel" placeholder="@handle or brand" />
-        </div>
-
-        <div class="ht-field" id="wmLogoWrap" hidden>
-          <div class="ht-label-row"><span>Upload PNG / SVG Logo</span></div>
-          <div style="display:flex;gap:6px;">
-            <button type="button" class="btn btn-xs" style="flex:1;" id="wmPickBtn"><span class="ms sm">upload</span>Choose Logo</button>
-            <button type="button" class="btn btn-xs btn-ghost" id="wmClearLogoBtn" hidden>Clear</button>
-          </div>
-          <input id="wmLogoInput" type="file" accept="image/*" hidden />
-        </div>
-
-        <div class="ht-field">
-          <div class="ht-label-row"><span>Opacity</span><span class="tabular" id="wmOpacityVal">75%</span></div>
-          <input id="wmOpacity" class="ht-range" type="range" min="10" max="100" value="75" />
-        </div>
-
-        <div class="ht-field">
-          <div class="ht-label-row"><span>Size</span><span class="tabular" id="wmSizeVal">28px</span></div>
-          <input id="wmSize" class="ht-range" type="range" min="14" max="120" value="28" />
-        </div>
-
-        <div class="ht-field">
-          <div class="ht-label-row"><span>Quick Snap Position</span></div>
-          <div style="display:flex;align-items:center;gap:12px;">
-            <div class="th-pos-grid" id="wmPosGrid">
-              <button type="button" data-pos="tl">TL</button>
-              <button type="button" data-pos="tc">TC</button>
-              <button type="button" data-pos="tr">TR</button>
-              <button type="button" data-pos="ml">ML</button>
-              <button type="button" data-pos="mc">C</button>
-              <button type="button" data-pos="mr">MR</button>
-              <button type="button" class="active" data-pos="bl">BL</button>
-              <button type="button" data-pos="bc">BC</button>
-              <button type="button" data-pos="br">BR</button>
-            </div>
-            <span style="font-size:11px;color:var(--muted);line-height:1.4;">Or drag the watermark anywhere on the canvas.</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Tab: Color & BG -->
-      <div class="th-pane" data-pane="color" hidden>
-        <div class="ht-field">
-          <div class="ht-label-row"><span>Fallback Gradient / Solid BG</span></div>
-          <div class="th-bg-presets">
-            <button type="button" class="th-bg-sw" data-grad="obsidian" style="background:linear-gradient(135deg,#18181b,#000000)" title="Obsidian"></button>
-            <button type="button" class="th-bg-sw" data-grad="ember" style="background:linear-gradient(135deg,#7c2d12,#09090b)" title="Ember"></button>
-            <button type="button" class="th-bg-sw" data-grad="cobalt" style="background:linear-gradient(135deg,#1e3a8a,#020617)" title="Cobalt"></button>
-            <button type="button" class="th-bg-sw" data-grad="emerald" style="background:linear-gradient(135deg,#064e3b,#020617)" title="Emerald"></button>
-            <button type="button" class="th-bg-sw" data-grad="violet" style="background:linear-gradient(135deg,#4c1d95,#09090b)" title="Violet"></button>
-            <button type="button" class="th-bg-sw" data-grad="crimson" style="background:linear-gradient(135deg,#7f1d1d,#000000)" title="Crimson"></button>
-          </div>
-        </div>
-
-        <div class="ht-field">
-          <div class="ht-label-row"><span>Media Fit &amp; Zoom</span><span class="tabular" id="bgZoomVal">100%</span></div>
           <div class="ht-row">
-            <div class="ht-seg" id="fitSeg">
-              <button type="button" class="active" data-fit="cover">Cover</button>
-              <button type="button" data-fit="contain">Contain</button>
+            <div class="ht-field">
+              <div class="ht-label-row"><span>Size</span><span class="tabular" id="tpSizeVal">96px</span></div>
+              <input id="tpSize" class="ht-range" type="range" min="16" max="280" value="96" />
             </div>
-            <input id="bgZoom" class="ht-range" type="range" min="100" max="200" value="100" />
+            <div class="ht-field">
+              <div class="ht-label-row"><span>Outline</span><span class="tabular" id="tpStrokeVal">10px</span></div>
+              <input id="tpStroke" class="ht-range" type="range" min="0" max="36" value="10" />
+            </div>
           </div>
-        </div>
 
-        <div class="th-divider">
-          <div class="ht-field">
-            <div class="ht-label-row"><span>Brightness</span><span class="tabular" id="adjBrightVal">100%</span></div>
-            <input id="adjBright" class="ht-range" type="range" min="50" max="160" value="100" />
+          <div class="ht-row">
+            <div class="ht-field">
+              <div class="ht-label-row"><span>Text Color</span></div>
+              <div class="ie-color-pick"><input id="tpFill" type="color" value="#ffffff" /><span id="tpFillHex">#ffffff</span></div>
+            </div>
+            <div class="ht-field">
+              <div class="ht-label-row"><span id="tpSecColorLbl">Outline / BG</span></div>
+              <div class="ie-color-pick"><input id="tpStrokeCol" type="color" value="#000000" /><span id="tpStrokeHex">#000000</span></div>
+            </div>
           </div>
-          <div class="ht-field">
-            <div class="ht-label-row"><span>Contrast</span><span class="tabular" id="adjContrastVal">108%</span></div>
-            <input id="adjContrast" class="ht-range" type="range" min="50" max="180" value="108" />
+
+          <div class="ht-row">
+            <div class="ht-field">
+              <div class="ht-label-row"><span>Rotation</span><span class="tabular" id="tpRotVal">0°</span></div>
+              <input id="tpRot" class="ht-range" type="range" min="-180" max="180" value="0" />
+            </div>
+            <div class="ht-field">
+              <div class="ht-label-row"><span>Opacity</span><span class="tabular" id="tpOpVal">100%</span></div>
+              <input id="tpOp" class="ht-range" type="range" min="5" max="100" value="100" />
+            </div>
           </div>
-          <div class="ht-field">
-            <div class="ht-label-row"><span>Saturation</span><span class="tabular" id="adjSatVal">115%</span></div>
-            <input id="adjSat" class="ht-range" type="range" min="0" max="200" value="115" />
+
+          <div class="ht-row" style="margin-bottom:8px;">
+            <label class="ie-check"><span>Shadow</span><input type="checkbox" id="tpShadow" checked /></label>
+            <label class="ie-check"><span>Pill / Box BG</span><input type="checkbox" id="tpBox" /></label>
           </div>
-          <div class="ht-field">
-            <div class="ht-label-row"><span>Blur</span><span class="tabular" id="adjBlurVal">0px</span></div>
-            <input id="adjBlur" class="ht-range" type="range" min="0" max="18" value="0" />
+          <div class="ht-row">
+            <button type="button" class="btn btn-xs" id="tpUp"><span class="ms sm">arrow_upward</span>Forward</button>
+            <button type="button" class="btn btn-xs" id="tpDown"><span class="ms sm">arrow_downward</span>Backward</button>
           </div>
-          <div class="ht-field">
-            <div class="ht-label-row"><span>Vignette</span><span class="tabular" id="adjVigVal">35%</span></div>
-            <input id="adjVig" class="ht-range" type="range" min="0" max="100" value="35" />
-          </div>
-          <div class="ht-field">
-            <div class="ht-label-row"><span>Bottom Scrim (readability)</span><span class="tabular" id="adjScrimVal">25%</span></div>
-            <input id="adjScrim" class="ht-range" type="range" min="0" max="90" value="25" />
-          </div>
-          <button type="button" class="btn btn-xs" style="width:100%;" id="resetAdjBtn">Reset Adjustments</button>
         </div>
       </div>
 
-      <!-- Tab: Export -->
-      <div class="th-pane" data-pane="export" hidden>
+      <!-- TAB: CANVAS & BACKGROUND -->
+      <div class="ie-pane" data-pane="bg" hidden>
         <div class="ht-field">
-          <div class="ht-label-row"><span>File Format</span></div>
+          <label class="ie-check">
+            <strong style="color:var(--ink);font-size:12px;">No BG (Transparent PNG)</strong>
+            <input type="checkbox" id="bgTrans" />
+          </label>
+        </div>
+
+        <div id="bgStyleWrap">
+          <div class="ht-field">
+            <div class="ht-label-row"><span>Background Presets</span></div>
+            <div class="ie-bg-presets" id="bgPresets">
+              <button type="button" class="ie-bg-sw active" data-grad="obsidian" title="Obsidian" style="background:linear-gradient(135deg,#18181b,#000000);"></button>
+              <button type="button" class="ie-bg-sw" data-grad="cobalt" title="Cobalt" style="background:linear-gradient(135deg,#1e3a8a,#020617);"></button>
+              <button type="button" class="ie-bg-sw" data-grad="ember" title="Ember" style="background:linear-gradient(135deg,#7c2d12,#09090b);"></button>
+              <button type="button" class="ie-bg-sw" data-grad="emerald" title="Emerald" style="background:linear-gradient(135deg,#064e3b,#020617);"></button>
+              <button type="button" class="ie-bg-sw" data-grad="violet" title="Violet" style="background:linear-gradient(135deg,#4c1d95,#09090b);"></button>
+              <button type="button" class="ie-bg-sw" data-grad="crimson" title="Crimson" style="background:linear-gradient(135deg,#7f1d1d,#000000);"></button>
+              <button type="button" class="ie-bg-sw" data-grad="paper" title="Clean White" style="background:linear-gradient(135deg,#ffffff,#e5e5e5);"></button>
+            </div>
+          </div>
+          <div class="ht-row">
+            <div class="ht-field">
+              <div class="ht-label-row"><span>Color A</span></div>
+              <div class="ie-color-pick"><input id="bgC1" type="color" value="#18181b" /><span id="bgC1Hex">#18181b</span></div>
+            </div>
+            <div class="ht-field">
+              <div class="ht-label-row"><span>Color B</span></div>
+              <div class="ie-color-pick"><input id="bgC2" type="color" value="#000000" /><span id="bgC2Hex">#000000</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ie-divider"></div>
+        <div class="ht-card-title" style="margin-bottom:8px;"><span>Global Adjustments</span></div>
+        <div class="ht-field">
+          <div class="ht-label-row"><span>Brightness</span><span class="tabular" id="adjBrightVal">100%</span></div>
+          <input id="adjBright" class="ht-range" type="range" min="40" max="160" value="100" />
+        </div>
+        <div class="ht-field">
+          <div class="ht-label-row"><span>Contrast</span><span class="tabular" id="adjContrastVal">100%</span></div>
+          <input id="adjContrast" class="ht-range" type="range" min="50" max="180" value="100" />
+        </div>
+        <div class="ht-field">
+          <div class="ht-label-row"><span>Saturation</span><span class="tabular" id="adjSatVal">100%</span></div>
+          <input id="adjSat" class="ht-range" type="range" min="0" max="200" value="100" />
+        </div>
+        <div class="ht-field">
+          <div class="ht-label-row"><span>Vignette</span><span class="tabular" id="adjVigVal">0%</span></div>
+          <input id="adjVig" class="ht-range" type="range" min="0" max="100" value="0" />
+        </div>
+        <button type="button" class="btn btn-xs" id="ieMatchImgBtn" style="width:100%;margin-top:6px;">
+          <span class="ms sm">aspect_ratio</span>Match Canvas Size to Selected Image
+        </button>
+      </div>
+
+      <!-- TAB: EXPORT -->
+      <div class="ie-pane" data-pane="export" hidden>
+        <div class="ht-field">
+          <div class="ht-label-row"><span>Format</span></div>
           <div class="ht-seg" id="expFmtSeg">
             <button type="button" class="active" data-fmt="image/png" data-ext="png">PNG</button>
-            <button type="button" data-fmt="image/jpeg" data-ext="jpg">JPG</button>
             <button type="button" data-fmt="image/webp" data-ext="webp">WebP</button>
+            <button type="button" data-fmt="image/jpeg" data-ext="jpg">JPG</button>
           </div>
         </div>
         <div class="ht-field" id="expQualWrap" hidden>
           <div class="ht-label-row"><span>Quality</span><span class="tabular" id="expQualVal">94%</span></div>
-          <input id="expQual" class="ht-range" type="range" min="50" max="100" value="94" />
+          <input id="expQual" class="ht-range" type="range" min="60" max="100" value="94" />
         </div>
         <div class="ht-field">
-          <div class="ht-label-row"><span>Export Scale</span></div>
+          <div class="ht-label-row"><span>Resolution Scale</span></div>
           <div class="ht-seg" id="expScaleSeg">
-            <button type="button" class="active" data-scale="1">1× Standard</button>
-            <button type="button" data-scale="2">2× Ultra HD</button>
+            <button type="button" class="active" data-scale="1">1x</button>
+            <button type="button" data-scale="2">2x Ultra HD</button>
           </div>
         </div>
         <div class="ht-field">
-          <div class="ht-label-row"><span>Output dimensions</span><span class="tabular" id="expDims">1280×720 px</span></div>
+          <div class="ht-label-row"><span>Output Size</span><span class="tabular" id="expDims">1280 x 720 px</span></div>
         </div>
         <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
-          <button type="button" class="btn btn-primary" id="downloadBtn">
-            <span class="ms sm">download</span>Download Thumbnail
+          <button type="button" class="btn btn-primary" id="ieDownloadBtn">
+            <span class="ms sm">download</span>Download Image
           </button>
-          <button type="button" class="btn" id="copyImgBtn">
+          <button type="button" class="btn" id="ieCopyBtn">
             <span class="ms sm">content_copy</span>Copy PNG to Clipboard
           </button>
         </div>
@@ -491,354 +512,325 @@
 (() => {
   'use strict';
 
-  HeliumShell.mountShell({
+  const { mountShell, toast, saveBlob, fmtTime, fmtBytes } = window.HeliumShell;
+  mountShell({
     activeId: 'thumbnail',
-    title: 'Thumbnail Studio',
-    subtitle: 'Creator thumbnails, video frame scrubbing & watermarks'
+    title: 'Image Editor',
+    subtitle: 'Multi-layer images, text, stickers, transparent PNG & video frames'
   });
 
   const $ = id => document.getElementById(id);
-  const canvas = $('canvas');
+  const canvas = $('ieCanvas');
   const ctx = canvas.getContext('2d');
+  const stage = $('ieStage');
 
   const RATIOS = {
     '16:9': { w: 1280, h: 720 },
     '9:16': { w: 1080, h: 1920 },
-    '1:1': { w: 1080, h: 1080 }
+    '1:1': { w: 1080, h: 1080 },
+    '4:5': { w: 1080, h: 1350 }
   };
 
   const GRADS = {
-    obsidian: ['#1a1a1d', '#000000'],
-    ember: ['#7c2d12', '#09090b'],
+    obsidian: ['#18181b', '#000000'],
     cobalt: ['#1e3a8a', '#020617'],
+    ember: ['#7c2d12', '#09090b'],
     emerald: ['#064e3b', '#020617'],
     violet: ['#4c1d95', '#09090b'],
-    crimson: ['#7f1d1d', '#000000']
+    crimson: ['#7f1d1d', '#000000'],
+    paper: ['#ffffff', '#e5e5e5']
   };
 
+  let nextId = 1;
   const state = {
-    ratio: '16:9',
     w: 1280,
     h: 720,
-    bgGrad: 'obsidian',
-    fit: 'cover',
-    zoom: 1,
+    ratio: '16:9',
+    transparent: false,
+    bgC1: '#18181b',
+    bgC2: '#000000',
     bright: 100,
-    contrast: 108,
-    sat: 115,
-    blur: 0,
-    vignette: 35,
-    scrim: 25,
+    contrast: 100,
+    sat: 100,
+    vignette: 0,
     safeZone: false,
-    // Headline
-    hlVisible: true,
-    hlText: 'HOW I EDIT\n10× FASTER',
-    hlFont: "'Anton', sans-serif",
-    hlAlign: 'center',
-    hlSize: 128,
-    hlStroke: 12,
-    hlFill: '#ffffff',
-    hlStrokeCol: '#000000',
-    hlRot: 0,
-    hlLh: 0.98,
-    hlShadow: true,
-    hlBox: false,
-    hlX: 0.5,
-    hlY: 0.56,
-    // Sub-badge
-    bdVisible: true,
-    bdText: '100% FREE · NO UPLOADS',
-    bdBg: '#f59e0b',
-    bdFg: '#000000',
-    bdSize: 30,
-    bdX: 0.5,
-    bdY: 0.31,
-    // Watermark
-    wmMode: 'text', // off | text | logo
-    wmText: '@yourchannel',
-    wmOpacity: 0.75,
-    wmSize: 28,
-    wmX: 0.08,
-    wmY: 0.91,
-    // Export
     expMime: 'image/png',
     expExt: 'png',
     expQual: 0.94,
-    expScale: 1
+    expScale: 1,
+    layers: [
+      {
+        id: nextId++,
+        type: 'badge',
+        name: 'Badge',
+        visible: true,
+        x: 0.5,
+        y: 0.36,
+        text: 'MULTI-LAYER EDITOR',
+        font: "'Inter', sans-serif",
+        size: 28,
+        stroke: 0,
+        fill: '#000000',
+        strokeCol: '#f59e0b',
+        rot: 0,
+        opacity: 1,
+        align: 'center',
+        shadow: false,
+        box: true
+      },
+      {
+        id: nextId++,
+        type: 'text',
+        name: 'Headline',
+        visible: true,
+        x: 0.5,
+        y: 0.55,
+        text: 'DROP IMAGES\nTO EDIT',
+        font: "'Anton', sans-serif",
+        size: 118,
+        stroke: 10,
+        fill: '#ffffff',
+        strokeCol: '#000000',
+        rot: 0,
+        opacity: 1,
+        align: 'center',
+        shadow: true,
+        box: false
+      }
+    ],
+    selectedId: null
   };
 
-  // Media sources
-  let bgImage = null;
   let bgVideo = null;
   let bgVideoUrl = '';
-  let wmLogoImg = null;
-  let mediaBaseName = 'helium-thumbnail';
-
-  // Dragging & hit boxes
-  let boxes = {}; // key -> { x, y, w, h }
-  let selectedKey = null;
-  let dragKey = null;
+  let layerBoxes = new Map(); // id -> { cx, cy, w, h, rot, corners: [{x,y}...] }
+  let dragMode = null; // null | 'move' | 'resize'
+  let dragLayerId = null;
   let dragOffsetX = 0;
   let dragOffsetY = 0;
+  let resizeStartDist = 1;
+  let resizeStartScale = 1;
+  let resizeStartSize = 100;
   let snapX = null;
   let snapY = null;
+  const SNAP_PTS = [0.5, 0.25, 0.75, 0.06, 0.94];
+  const SNAP_EPS = 0.014;
 
-  function drawBgGradient(c, w, h) {
-    const [c1, c2] = GRADS[state.bgGrad] || GRADS.obsidian;
-    const g = c.createLinearGradient(0, 0, w, h);
-    g.addColorStop(0, c1);
-    g.addColorStop(1, c2);
-    c.fillStyle = g;
-    c.fillRect(0, 0, w, h);
+  function selectedLayer() {
+    return state.layers.find(l => l.id === state.selectedId) || null;
   }
 
-  function renderTo(c, w, h, showOverlays = true) {
+  function updateDimsUI() {
+    $('ieDimReadout').textContent = `${state.w} x ${state.h} px`;
+    $('expDims').textContent = `${state.w * state.expScale} x ${state.h * state.expScale} px`;
+    canvas.width = state.w;
+    canvas.height = state.h;
+    draw();
+  }
+
+  function roundRect(c, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + rad, y);
+    c.arcTo(x + w, y, x + w, y + h, rad);
+    c.arcTo(x + w, y + h, x, y + h, rad);
+    c.arcTo(x, y + h, x, y, rad);
+    c.arcTo(x, y, x + w, y, rad);
+    c.closePath();
+  }
+
+  function renderTo(c, w, h, showSelection) {
+    const s = w / state.w;
     c.save();
-    // 1. Background (or No BG transparent alpha)
-    const isTransparent = Boolean(document.getElementById('bgTransparent')?.checked);
-    if (isTransparent) {
-      c.clearRect(0, 0, w, h);
-    } else {
-      drawBgGradient(c, w, h);
+    c.clearRect(0, 0, w, h);
 
-      const media = (bgVideo && bgVideo.readyState >= 2) ? bgVideo : bgImage;
-      if (media) {
-        const mw = media.videoWidth || media.naturalWidth || 1;
-        const mh = media.videoHeight || media.naturalHeight || 1;
-        const scaleCover = Math.max(w / mw, h / mh);
-        const scaleContain = Math.min(w / mw, h / mh);
-        const baseScale = state.fit === 'cover' ? scaleCover : scaleContain;
-        const drawW = mw * baseScale * state.zoom;
-        const drawH = mh * baseScale * state.zoom;
-        const dx = (w - drawW) / 2;
-        const dy = (h - drawH) / 2;
-
-        c.save();
-        c.filter = `brightness(${state.bright}%) contrast(${state.contrast}%) saturate(${state.sat}%) blur(${state.blur}px)`;
-        c.drawImage(media, dx, dy, drawW, drawH);
-        c.restore();
-      }
-
-      // 2. Bottom readability scrim
-      if (state.scrim > 0) {
-        const sg = c.createLinearGradient(0, h * 0.35, 0, h);
-        sg.addColorStop(0, 'rgba(0,0,0,0)');
-        sg.addColorStop(1, `rgba(0,0,0,${(state.scrim / 100).toFixed(2)})`);
-        c.fillStyle = sg;
-        c.fillRect(0, 0, w, h);
-      }
-
-      // 3. Vignette
-      if (state.vignette > 0) {
-        const vg = c.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.25, w / 2, h / 2, Math.max(w, h) * 0.72);
-        vg.addColorStop(0, 'rgba(0,0,0,0)');
-        vg.addColorStop(1, `rgba(0,0,0,${(state.vignette / 100 * 0.85).toFixed(2)})`);
-        c.fillStyle = vg;
-        c.fillRect(0, 0, w, h);
-      }
+    // 1. Background
+    if (!state.transparent) {
+      const g = c.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, state.bgC1);
+      g.addColorStop(1, state.bgC2);
+      c.fillStyle = g;
+      c.fillRect(0, 0, w, h);
     }
 
-    const scaleRatio = w / state.w;
-    const hitBoxes = {};
+    // Optional video frame background
+    if (bgVideo && bgVideo.readyState >= 2) {
+      const vw = bgVideo.videoWidth || 1;
+      const vh = bgVideo.videoHeight || 1;
+      const sc = Math.max(w / vw, h / vh);
+      const dw = vw * sc;
+      const dh = vh * sc;
+      c.drawImage(bgVideo, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    }
 
-    // 4. Headline
-    if (state.hlVisible && state.hlText.trim()) {
-      const lines = state.hlText.split('\n');
-      const fontSize = state.hlSize * scaleRatio;
-      const lineH = fontSize * state.hlLh;
-      const cx = state.hlX * w;
-      const cy = state.hlY * h;
+    const newBoxes = new Map();
+    const filterStr = (state.bright !== 100 || state.contrast !== 100 || state.sat !== 100)
+      ? `brightness(${state.bright}%) contrast(${state.contrast}%) saturate(${state.sat}%)`
+      : 'none';
+
+    // 2. Render Layers (bottom to top)
+    for (const l of state.layers) {
+      if (!l.visible) continue;
+      const cx = l.x * w;
+      const cy = l.y * h;
+      const rotRad = (l.rot || 0) * Math.PI / 180;
 
       c.save();
+      c.globalAlpha = l.opacity ?? 1;
       c.translate(cx, cy);
-      c.rotate((state.hlRot * Math.PI) / 180);
-      c.font = `900 ${fontSize}px ${state.hlFont}`;
-      c.textBaseline = 'middle';
-      c.textAlign = state.hlAlign;
-      c.lineJoin = 'round';
-      c.miterLimit = 2;
+      c.rotate(rotRad);
 
-      const maxLineW = Math.max(...lines.map(l => c.measureText(l).width), 40 * scaleRatio);
-      const totalH = lines.length * lineH;
-      const startY = -totalH / 2 + lineH / 2;
-
-      if (state.hlBox) {
-        const px = 26 * scaleRatio;
-        const py = 14 * scaleRatio;
-        const bx = state.hlAlign === 'center' ? -maxLineW / 2 - px : state.hlAlign === 'left' ? -px : -maxLineW - px;
-        c.fillStyle = 'rgba(0,0,0,0.78)';
-        c.beginPath();
-        c.roundRect(bx, -totalH / 2 - py, maxLineW + px * 2, totalH + py * 2, 18 * scaleRatio);
-        c.fill();
-      }
-
-      if (state.hlShadow) {
-        c.shadowColor = 'rgba(0,0,0,0.78)';
-        c.shadowBlur = 24 * scaleRatio;
-        c.shadowOffsetY = 8 * scaleRatio;
-      }
-
-      for (let i = 0; i < lines.length; i++) {
-        const ly = startY + i * lineH;
-        if (state.hlStroke > 0) {
-          c.strokeStyle = state.hlStrokeCol;
-          c.lineWidth = state.hlStroke * scaleRatio * 2;
-          c.strokeText(lines[i], 0, ly);
+      if (l.type === 'image' && l.img) {
+        const iw = l.baseW * (l.scale || 1) * s;
+        const ih = l.baseH * (l.scale || 1) * s;
+        if (l.shadow) {
+          c.shadowColor = 'rgba(0,0,0,0.6)';
+          c.shadowBlur = 28 * s;
+          c.shadowOffsetY = 10 * s;
         }
-        c.fillStyle = state.hlFill;
-        c.fillText(lines[i], 0, ly);
-      }
-      c.restore();
+        c.filter = filterStr;
+        c.save();
+        c.scale(l.flipX ? -1 : 1, l.flipY ? -1 : 1);
+        const rad = (l.radius || 0) * s;
+        if (rad > 0) {
+          roundRect(c, -iw / 2, -ih / 2, iw, ih, rad);
+          c.clip();
+        }
+        c.drawImage(l.img, -iw / 2, -ih / 2, iw, ih);
+        c.restore();
+        c.filter = 'none';
 
-      const bx = state.hlAlign === 'center'
-        ? cx - maxLineW / 2
-        : state.hlAlign === 'left' ? cx : cx - maxLineW;
-      hitBoxes.hl = { x: bx - 12, y: cy - totalH / 2 - 12, w: maxLineW + 24, h: totalH + 24 };
-    }
-
-    // 5. Sub-badge pill
-    if (state.bdVisible && state.bdText.trim()) {
-      const bFont = state.bdSize * scaleRatio;
-      const cx = state.bdX * w;
-      const cy = state.bdY * h;
-      c.save();
-      c.font = `800 ${bFont}px 'Inter', sans-serif`;
-      const tw = c.measureText(state.bdText).width;
-      const padX = bFont * 0.85;
-      const padY = bFont * 0.42;
-      const bw = tw + padX * 2;
-      const bh = bFont + padY * 2;
-
-      c.shadowColor = 'rgba(0,0,0,0.5)';
-      c.shadowBlur = 16 * scaleRatio;
-      c.shadowOffsetY = 5 * scaleRatio;
-      c.fillStyle = state.bdBg;
-      c.beginPath();
-      c.roundRect(cx - bw / 2, cy - bh / 2, bw, bh, bh / 2);
-      c.fill();
-
-      c.shadowBlur = 0;
-      c.shadowOffsetY = 0;
-      c.fillStyle = state.bdFg;
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      c.fillText(state.bdText, cx, cy + 1 * scaleRatio);
-      c.restore();
-
-      hitBoxes.bd = { x: cx - bw / 2, y: cy - bh / 2, w: bw, h: bh };
-    }
-
-    // 6. Watermark / Logo
-    if (state.wmMode !== 'off') {
-      const wx = state.wmX * w;
-      const wy = state.wmY * h;
-      c.save();
-      c.globalAlpha = state.wmOpacity;
-
-      if (state.wmMode === 'logo' && wmLogoImg) {
-        const lh = state.wmSize * 2.2 * scaleRatio;
-        const aspect = (wmLogoImg.naturalWidth || 1) / (wmLogoImg.naturalHeight || 1);
-        const lw = lh * aspect;
-        c.drawImage(wmLogoImg, wx - lw / 2, wy - lh / 2, lw, lh);
-        hitBoxes.wm = { x: wx - lw / 2 - 6, y: wy - lh / 2 - 6, w: lw + 12, h: lh + 12 };
-      } else if (state.wmMode === 'text' && state.wmText.trim()) {
-        const wf = state.wmSize * scaleRatio;
-        c.font = `700 ${wf}px 'Inter', sans-serif`;
-        const tw = c.measureText(state.wmText).width;
-        const px = 14 * scaleRatio;
-        const py = 8 * scaleRatio;
-        c.fillStyle = 'rgba(0,0,0,0.48)';
-        c.beginPath();
-        c.roundRect(wx - tw / 2 - px, wy - wf / 2 - py, tw + px * 2, wf + py * 2, 10 * scaleRatio);
-        c.fill();
-        c.fillStyle = '#ffffff';
-        c.textAlign = 'center';
+        if (showSelection) {
+          newBoxes.set(l.id, { cx: l.x * state.w, cy: l.y * state.h, w: iw / s, h: ih / s, rot: rotRad });
+        }
+      } else if (l.type === 'text' || l.type === 'badge') {
+        const fs = (l.size || 64) * s;
+        const lines = String(l.text || '').split('\n');
+        const fontWeight = l.type === 'badge' ? '700' : '900';
+        c.font = `${fontWeight} ${fs}px ${l.font || "'Inter', sans-serif"}`;
+        c.textAlign = l.align || 'center';
         c.textBaseline = 'middle';
-        c.fillText(state.wmText, wx, wy + 1 * scaleRatio);
-        hitBoxes.wm = { x: wx - tw / 2 - px, y: wy - wf / 2 - py, w: tw + px * 2, h: wf + py * 2 };
+        const lh = fs * (l.type === 'badge' ? 1.15 : 1.02);
+        const maxW = Math.max(40 * s, ...lines.map(ln => c.measureText(ln).width));
+        const totalH = lines.length * lh;
+        const padX = l.type === 'badge' ? 22 * s : (l.box ? 20 * s : 8 * s);
+        const padY = l.type === 'badge' ? 10 * s : (l.box ? 10 * s : 4 * s);
+        const bw = maxW + padX * 2;
+        const bh = totalH + padY * 2;
+
+        if (l.box || l.type === 'badge') {
+          if (l.shadow) {
+            c.shadowColor = 'rgba(0,0,0,0.55)';
+            c.shadowBlur = 18 * s;
+          }
+          c.fillStyle = l.strokeCol || '#f59e0b';
+          roundRect(c, -bw / 2, -bh / 2, bw, bh, l.type === 'badge' ? bh / 2 : 14 * s);
+          c.fill();
+          c.shadowBlur = 0;
+        }
+
+        const startY = -((lines.length - 1) * lh) / 2;
+        const textX = l.align === 'left' ? -maxW / 2 : (l.align === 'right' ? maxW / 2 : 0);
+
+        if (l.shadow && !(l.box || l.type === 'badge')) {
+          c.shadowColor = 'rgba(0,0,0,0.75)';
+          c.shadowBlur = 22 * s;
+          c.shadowOffsetY = 5 * s;
+        }
+        lines.forEach((ln, idx) => {
+          const ly = startY + idx * lh;
+          if (!l.box && l.type === 'text' && l.stroke > 0) {
+            c.lineWidth = l.stroke * s;
+            c.strokeStyle = l.strokeCol || '#000000';
+            c.lineJoin = 'round';
+            c.miterLimit = 2;
+            c.strokeText(ln, textX, ly);
+          }
+          c.fillStyle = l.fill || '#ffffff';
+          c.fillText(ln, textX, ly);
+        });
+
+        if (showSelection) {
+          newBoxes.set(l.id, { cx: l.x * state.w, cy: l.y * state.h, w: bw / s, h: bh / s, rot: rotRad });
+        }
       }
       c.restore();
     }
 
-    // 7. Editor-only overlays (Safe Zones, Snap Guides, Selection Box)
-    if (showOverlays) {
-      boxes = hitBoxes;
+    // 3. Vignette overlay
+    if (state.vignette > 0 && !state.transparent) {
+      const vg = c.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.25, w / 2, h / 2, Math.max(w, h) * 0.72);
+      vg.addColorStop(0, 'rgba(0,0,0,0)');
+      vg.addColorStop(1, `rgba(0,0,0,${(state.vignette / 100 * 0.85).toFixed(2)})`);
+      c.fillStyle = vg;
+      c.fillRect(0, 0, w, h);
+    }
 
+    // 4. Editor overlays (never included in exported PNG/JPG/WebP)
+    if (showSelection) {
+      layerBoxes = newBoxes;
       if (state.safeZone) {
         c.save();
-        if (state.ratio === '16:9') {
-          // YouTube duration badge area (bottom right)
-          const bw = 136 * scaleRatio;
-          const bh = 46 * scaleRatio;
-          const bx = w - bw - 24 * scaleRatio;
-          const by = h - bh - 24 * scaleRatio;
-          c.fillStyle = 'rgba(0, 0, 0, 0.86)';
-          c.strokeStyle = 'rgba(239, 68, 68, 0.85)';
-          c.lineWidth = 2;
-          c.beginPath();
-          c.roundRect(bx, by, bw, bh, 8 * scaleRatio);
-          c.fill();
-          c.stroke();
-          c.fillStyle = '#ffffff';
-          c.font = `700 ${24 * scaleRatio}px 'JetBrains Mono', monospace`;
-          c.textAlign = 'center';
-          c.textBaseline = 'middle';
-          c.fillText('12:34', bx + bw / 2, by + bh / 2);
-
-          // Outer safe margin
-          c.setLineDash([8, 6]);
-          c.strokeStyle = 'rgba(255,255,255,0.28)';
-          c.strokeRect(48 * scaleRatio, 36 * scaleRatio, w - 96 * scaleRatio, h - 72 * scaleRatio);
-        } else if (state.ratio === '9:16') {
-          // Shorts / Reels UI safe zones
-          c.fillStyle = 'rgba(239,68,68,0.16)';
-          c.fillRect(0, 0, w, h * 0.12);
-          c.fillRect(0, h * 0.78, w, h * 0.22);
-          c.fillRect(w * 0.84, h * 0.42, w * 0.16, h * 0.36);
-          c.setLineDash([8, 6]);
-          c.strokeStyle = 'rgba(239,68,68,0.75)';
-          c.lineWidth = 2;
-          c.strokeRect(24, h * 0.12, w - 48, h * 0.66);
+        c.strokeStyle = 'rgba(245, 158, 11, 0.7)';
+        c.setLineDash([8, 6]);
+        c.lineWidth = 2;
+        if (state.ratio === '9:16') {
+          c.strokeRect(w * 0.06, h * 0.14, w * 0.8, h * 0.62);
         } else {
-          c.setLineDash([8, 6]);
-          c.strokeStyle = 'rgba(255,255,255,0.28)';
+          c.strokeRect(w * 0.05, h * 0.08, w * 0.9, h * 0.84);
+        }
+        c.restore();
+      }
+      // Magnetic snap lines
+      if (snapX !== null) {
+        c.save();
+        c.strokeStyle = 'rgba(255,255,255,0.65)';
+        c.lineWidth = 1.5;
+        c.setLineDash([5, 5]);
+        c.beginPath();
+        c.moveTo(snapX * w, 0);
+        c.lineTo(snapX * w, h);
+        c.stroke();
+        c.restore();
+      }
+      if (snapY !== null) {
+        c.save();
+        c.strokeStyle = 'rgba(255,255,255,0.65)';
+        c.lineWidth = 1.5;
+        c.setLineDash([5, 5]);
+        c.beginPath();
+        c.moveTo(0, snapY * h);
+        c.lineTo(w, snapY * h);
+        c.stroke();
+        c.restore();
+      }
+
+      // Selection box + 4 corner rescale handles
+      const selBox = newBoxes.get(state.selectedId);
+      if (selBox) {
+        c.save();
+        c.translate(selBox.cx, selBox.cy);
+        c.rotate(selBox.rot);
+        c.strokeStyle = '#ffffff';
+        c.lineWidth = 2;
+        c.strokeRect(-selBox.w / 2, -selBox.h / 2, selBox.w, selBox.h);
+        const hr = 7;
+        const pts = [
+          [-selBox.w / 2, -selBox.h / 2],
+          [selBox.w / 2, -selBox.h / 2],
+          [selBox.w / 2, selBox.h / 2],
+          [-selBox.w / 2, selBox.h / 2]
+        ];
+        for (const [hx, hy] of pts) {
+          c.fillStyle = '#000000';
+          c.fillRect(hx - hr, hy - hr, hr * 2, hr * 2);
+          c.strokeStyle = '#ffffff';
           c.lineWidth = 2;
-          c.strokeRect(54, 54, w - 108, h - 108);
+          c.strokeRect(hx - hr, hy - hr, hr * 2, hr * 2);
         }
-        c.restore();
-      }
-
-      if (dragKey && (snapX !== null || snapY !== null)) {
-        c.save();
-        c.strokeStyle = 'rgba(245, 158, 11, 0.9)';
-        c.lineWidth = 2;
-        c.setLineDash([7, 5]);
-        if (snapX !== null) {
-          c.beginPath();
-          c.moveTo(snapX * w, 0);
-          c.lineTo(snapX * w, h);
-          c.stroke();
-        }
-        if (snapY !== null) {
-          c.beginPath();
-          c.moveTo(0, snapY * h);
-          c.lineTo(w, snapY * h);
-          c.stroke();
-        }
-        c.restore();
-      }
-
-      if (selectedKey && hitBoxes[selectedKey]) {
-        const b = hitBoxes[selectedKey];
-        c.save();
-        c.strokeStyle = 'rgba(255,255,255,0.75)';
-        c.lineWidth = 2;
-        c.setLineDash([6, 4]);
-        c.strokeRect(b.x, b.y, b.w, b.h);
         c.restore();
       }
     }
-
     c.restore();
   }
 
@@ -846,73 +838,140 @@
     renderTo(ctx, state.w, state.h, true);
   }
 
-  function updateDims() {
-    const r = RATIOS[state.ratio];
-    state.w = r.w;
-    state.h = r.h;
-    canvas.width = r.w;
-    canvas.height = r.h;
-    $('dimReadout').textContent = `${r.w}×${r.h} px`;
-    $('expDims').textContent = `${r.w * state.expScale}×${r.h * state.expScale} px`;
-    draw();
-  }
-
-  // Dragging with snap guides
-  function getCanvasCoords(e) {
-    const rect = canvas.getBoundingClientRect();
+  // ---- Hit testing (corner resize handles + rotated layer bodies) ----
+  function canvasPt(e) {
+    const r = canvas.getBoundingClientRect();
     return {
-      x: ((e.clientX - rect.left) / rect.width) * state.w,
-      y: ((e.clientY - rect.top) / rect.height) * state.h
+      x: ((e.clientX - r.left) / r.width) * state.w,
+      y: ((e.clientY - r.top) / r.height) * state.h
     };
   }
 
-  function hitTest(px, py) {
-    for (const k of ['wm', 'bd', 'hl']) {
-      const b = boxes[k];
-      if (b && px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h) return k;
+  function toLocal(px, py, box) {
+    const dx = px - box.cx;
+    const dy = py - box.cy;
+    const cos = Math.cos(-box.rot);
+    const sin = Math.sin(-box.rot);
+    return { x: dx * cos - dy * sin, y: dx * sin + dy * cos };
+  }
+
+  function hitResizeHandle(px, py) {
+    const box = layerBoxes.get(state.selectedId);
+    if (!box) return false;
+    const loc = toLocal(px, py, box);
+    const tol = 22;
+    const corners = [
+      [-box.w / 2, -box.h / 2],
+      [box.w / 2, -box.h / 2],
+      [box.w / 2, box.h / 2],
+      [-box.w / 2, box.h / 2]
+    ];
+    return corners.some(([cx, cy]) => Math.hypot(loc.x - cx, loc.y - cy) <= tol);
+  }
+
+  function hitLayer(px, py) {
+    for (let i = state.layers.length - 1; i >= 0; i--) {
+      const l = state.layers[i];
+      if (!l.visible) continue;
+      const box = layerBoxes.get(l.id);
+      if (!box) continue;
+      const loc = toLocal(px, py, box);
+      if (Math.abs(loc.x) <= box.w / 2 + 6 && Math.abs(loc.y) <= box.h / 2 + 6) {
+        return l;
+      }
     }
     return null;
   }
 
-  const SNAP_TARGETS = [0.08, 0.5, 0.92];
-  const SNAP_THRESH = 0.018;
-
+  // Canvas pointer events - NEVER opens file picker!
   canvas.addEventListener('pointerdown', e => {
-    const p = getCanvasCoords(e);
-    const hit = hitTest(p.x, p.y);
-    selectedKey = hit;
-    if (!hit) { draw(); return; }
-    dragKey = hit;
-    dragOffsetX = p.x - state[hit + 'X'] * state.w;
-    dragOffsetY = p.y - state[hit + 'Y'] * state.h;
-    canvas.setPointerCapture(e.pointerId);
-    canvas.style.cursor = 'grabbing';
-    draw();
+    e.stopPropagation();
+    const p = canvasPt(e);
+
+    if (state.selectedId && hitResizeHandle(p.x, p.y)) {
+      const l = selectedLayer();
+      if (l) {
+        dragMode = 'resize';
+        dragLayerId = l.id;
+        resizeStartDist = Math.max(12, Math.hypot(p.x - l.x * state.w, p.y - l.y * state.h));
+        resizeStartScale = l.scale || 1;
+        resizeStartSize = l.size || 64;
+        canvas.setPointerCapture(e.pointerId);
+        canvas.style.cursor = 'nwse-resize';
+        return;
+      }
+    }
+
+    const hit = hitLayer(p.x, p.y);
+    if (hit) {
+      state.selectedId = hit.id;
+      dragMode = 'move';
+      dragLayerId = hit.id;
+      dragOffsetX = p.x - hit.x * state.w;
+      dragOffsetY = p.y - hit.y * state.h;
+      canvas.setPointerCapture(e.pointerId);
+      canvas.style.cursor = 'grabbing';
+      syncLayerList();
+      syncInspector();
+      draw();
+    } else {
+      state.selectedId = null;
+      syncLayerList();
+      syncInspector();
+      draw();
+    }
   });
 
   canvas.addEventListener('pointermove', e => {
-    const p = getCanvasCoords(e);
-    if (!dragKey) {
-      canvas.style.cursor = hitTest(p.x, p.y) ? 'grab' : 'default';
+    const p = canvasPt(e);
+    if (!dragMode) {
+      if (state.selectedId && hitResizeHandle(p.x, p.y)) {
+        canvas.style.cursor = 'nwse-resize';
+      } else {
+        canvas.style.cursor = hitLayer(p.x, p.y) ? 'grab' : 'default';
+      }
       return;
     }
-    let nx = Math.max(0.03, Math.min(0.97, (p.x - dragOffsetX) / state.w));
-    let ny = Math.max(0.03, Math.min(0.97, (p.y - dragOffsetY) / state.h));
 
+    const l = state.layers.find(x => x.id === dragLayerId);
+    if (!l) return;
+
+    if (dragMode === 'resize') {
+      const dist = Math.max(12, Math.hypot(p.x - l.x * state.w, p.y - l.y * state.h));
+      const ratio = dist / resizeStartDist;
+      if (l.type === 'image') {
+        l.scale = Math.max(0.1, Math.min(4, resizeStartScale * ratio));
+        $('ipScale').value = String(Math.round(l.scale * 100));
+        $('ipScaleVal').textContent = `${Math.round(l.scale * 100)}%`;
+      } else {
+        l.size = Math.max(16, Math.min(280, Math.round(resizeStartSize * ratio)));
+        $('tpSize').value = String(l.size);
+        $('tpSizeVal').textContent = `${l.size}px`;
+      }
+      draw();
+      return;
+    }
+
+    // Move with magnetic snap guides
+    let nx = Math.max(0.02, Math.min(0.98, (p.x - dragOffsetX) / state.w));
+    let ny = Math.max(0.02, Math.min(0.98, (p.y - dragOffsetY) / state.h));
     snapX = null;
     snapY = null;
-    for (const t of SNAP_TARGETS) {
-      if (Math.abs(nx - t) < SNAP_THRESH) { nx = t; snapX = t; }
-      if (Math.abs(ny - t) < SNAP_THRESH) { ny = t; snapY = t; }
+    if (!e.ctrlKey && !e.metaKey) {
+      for (const t of SNAP_PTS) {
+        if (Math.abs(nx - t) < SNAP_EPS) { nx = t; snapX = t; }
+        if (Math.abs(ny - t) < SNAP_EPS) { ny = t; snapY = t; }
+      }
     }
-    state[dragKey + 'X'] = nx;
-    state[dragKey + 'Y'] = ny;
+    l.x = nx;
+    l.y = ny;
     draw();
   });
 
   function endDrag() {
-    if (!dragKey) return;
-    dragKey = null;
+    if (!dragMode) return;
+    dragMode = null;
+    dragLayerId = null;
     snapX = null;
     snapY = null;
     canvas.style.cursor = 'default';
@@ -921,304 +980,493 @@
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
 
-  // Media Loading (Image OR Video!)
-  function clearVideo() {
-    if (bgVideoUrl) URL.revokeObjectURL(bgVideoUrl);
-    bgVideoUrl = '';
-    bgVideo = null;
-    $('videoBar').hidden = true;
-  }
+  // ---- OS File Drag-and-Drop ONLY (clicking stage NEVER triggers upload!) ----
+  stage.addEventListener('dragover', e => {
+    if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
+      e.preventDefault();
+      stage.classList.add('drag-over');
+    }
+  });
+  stage.addEventListener('dragleave', () => stage.classList.remove('drag-over'));
+  stage.addEventListener('drop', e => {
+    e.preventDefault();
+    stage.classList.remove('drag-over');
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+      addMediaFiles(Array.from(e.dataTransfer.files));
+    }
+  });
 
-  function loadMediaFiles(files) {
-    const file = files[0];
-    if (!file) return;
-    mediaBaseName = (file.name || 'thumbnail').replace(/\.[^.]+$/, '').replace(/[^\w.-]+/g, '_') || 'thumbnail';
-
-    if (file.type.startsWith('image/')) {
-      clearVideo();
-      const img = new Image();
-      const url = URL.createObjectURL(file);
-      img.onload = () => {
-        bgImage = img;
-        URL.revokeObjectURL(url);
-        draw();
-        HeliumShell.toast(`Loaded image ${file.name}`);
-      };
-      img.onerror = () => {
-        URL.revokeObjectURL(url);
-        HeliumShell.toast('Could not read image file.', true);
-      };
-      img.src = url;
-    } else if (file.type.startsWith('video/')) {
-      bgImage = null;
-      clearVideo();
-      const v = document.createElement('video');
-      v.muted = true;
-      v.playsInline = true;
-      v.preload = 'auto';
-      bgVideoUrl = URL.createObjectURL(file);
-      v.src = bgVideoUrl;
-      v.addEventListener('loadedmetadata', () => {
-        bgVideo = v;
-        $('vidScrub').max = String(v.duration || 1);
-        $('videoBar').hidden = false;
-        v.currentTime = Math.min(0.5, (v.duration || 1) * 0.15);
-        HeliumShell.toast(`Loaded video - scrub below to pick a frame`);
-      });
-      v.addEventListener('seeked', () => {
-        $('vidScrub').value = String(v.currentTime);
-        $('vidTime').textContent = HeliumShell.fmtTime(v.currentTime);
-        draw();
-      });
-    } else {
-      HeliumShell.toast('Please drop an image or video file.', true);
+  function addMediaFiles(files) {
+    let added = 0;
+    for (const file of files) {
+      if (file.type.startsWith('image/')) {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          const fitRatio = Math.min((state.w * 0.65) / img.naturalWidth, (state.h * 0.65) / img.naturalHeight, 1);
+          const layer = {
+            id: nextId++,
+            type: 'image',
+            name: file.name.replace(/\.[^.]+$/, '').slice(0, 26) || 'Image',
+            visible: true,
+            img,
+            srcUrl: null,
+            baseW: img.naturalWidth * fitRatio,
+            baseH: img.naturalHeight * fitRatio,
+            natW: img.naturalWidth,
+            natH: img.naturalHeight,
+            scale: 1,
+            x: 0.5 + (added > 0 ? 0.03 * added : 0),
+            y: 0.5 + (added > 0 ? 0.03 * added : 0),
+            rot: 0,
+            opacity: 1,
+            radius: 0,
+            flipX: false,
+            flipY: false,
+            shadow: false
+          };
+          // Put first image at bottom if no image layer exists yet
+          const hasImg = state.layers.some(l => l.type === 'image');
+          if (!hasImg) state.layers.unshift(layer);
+          else state.layers.push(layer);
+          state.selectedId = layer.id;
+          syncLayerList();
+          syncInspector();
+          draw();
+          toast(`Added ${file.name}`);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          toast(`Could not load ${file.name}`, true);
+        };
+        img.src = url;
+        added++;
+      } else if (file.type.startsWith('video/')) {
+        if (bgVideoUrl) URL.revokeObjectURL(bgVideoUrl);
+        bgVideoUrl = URL.createObjectURL(file);
+        const v = document.createElement('video');
+        v.muted = true;
+        v.playsInline = true;
+        v.preload = 'auto';
+        v.src = bgVideoUrl;
+        v.onloadedmetadata = () => {
+          bgVideo = v;
+          $('ieVidScrub').max = String(v.duration || 1);
+          $('ieVidBar').hidden = false;
+          v.currentTime = Math.min(0.5, (v.duration || 1) * 0.1);
+          toast('Video backdrop loaded - scrub below to pick a frame');
+        };
+        v.onseeked = () => {
+          $('ieVidScrub').value = String(v.currentTime);
+          $('ieVidTime').textContent = fmtTime(v.currentTime);
+          draw();
+        };
+      }
     }
   }
 
-  HeliumShell.wireDropzone($('dropStage'), $('mediaInput'), loadMediaFiles);
-  $('loadMediaBtn').onclick = () => $('mediaInput').click();
-  $('clearMediaBtn').onclick = () => { clearVideo(); bgImage = null; draw(); };
-  $('vidScrub').oninput = e => { if (bgVideo) bgVideo.currentTime = Number(e.target.value); };
-  $('vidPrevBtn').onclick = () => { if (bgVideo) bgVideo.currentTime = Math.max(0, bgVideo.currentTime - 1 / 30); };
-  $('vidNextBtn').onclick = () => { if (bgVideo) bgVideo.currentTime = Math.min(bgVideo.duration || 0, bgVideo.currentTime + 1 / 30); };
+  // ---- Layer List & Inspector Sync ----
+  function syncLayerList() {
+    const list = $('ieLayerList');
+    list.innerHTML = '';
+    if (!state.layers.length) {
+      list.innerHTML = '<div class="ie-empty">No layers yet. Add an image, text, or badge above.</div>';
+      return;
+    }
+    // Display top-most layer first
+    for (let i = state.layers.length - 1; i >= 0; i--) {
+      const l = state.layers[i];
+      const row = document.createElement('div');
+      row.className = 'ie-layer-item' + (l.id === state.selectedId ? ' active' : '');
 
-  // Tabs
-  document.querySelectorAll('#ctrlTabs button').forEach(btn => {
-    btn.onclick = () => {
-      document.querySelectorAll('#ctrlTabs button').forEach(x => x.classList.remove('active'));
-      btn.classList.add('active');
-      document.querySelectorAll('.th-pane').forEach(p => { p.hidden = p.dataset.pane !== btn.dataset.tab; });
-    };
-  });
+      const ico = l.type === 'image' ? 'image' : (l.type === 'badge' ? 'sell' : 'title');
+      row.innerHTML = `
+        <span class="ie-layer-thumb"><span class="ms sm">${ico}</span></span>
+        <span class="ie-l-name"></span>
+        <button type="button" class="btn btn-xs btn-ghost btn-icon" data-vis title="Toggle visibility"><span class="ms sm">${l.visible ? 'visibility' : 'visibility_off'}</span></button>
+      `;
+      row.querySelector('.ie-l-name').textContent = l.type === 'image' ? l.name : (String(l.text || l.name).replace(/\n/g, ' '));
+      row.onclick = (e) => {
+        if (e.target.closest('[data-vis]')) {
+          e.stopPropagation();
+          l.visible = !l.visible;
+          syncLayerList();
+          draw();
+          return;
+        }
+        state.selectedId = l.id;
+        syncLayerList();
+        syncInspector();
+        draw();
+      };
+      list.appendChild(row);
+    }
+  }
 
-  // Ratio & Safe Zone
-  document.querySelectorAll('#ratioSeg button').forEach(b => {
-    b.onclick = () => {
-      document.querySelectorAll('#ratioSeg button').forEach(x => x.classList.remove('active'));
-      b.classList.add('active');
-      state.ratio = b.dataset.ratio;
-      updateDims();
-    };
-  });
+  function syncInspector() {
+    const l = selectedLayer();
+    $('ieNoSel').hidden = Boolean(l);
+    $('ieImgProps').hidden = !(l && l.type === 'image');
+    $('ieTextProps').hidden = !(l && (l.type === 'text' || l.type === 'badge'));
+    if (!l) return;
 
-  $('safeZoneBtn').onclick = () => {
-    state.safeZone = !state.safeZone;
-    $('safeZoneBtn').classList.toggle('active', state.safeZone);
+    if (l.type === 'image') {
+      $('ipScale').value = String(Math.round((l.scale || 1) * 100));
+      $('ipScaleVal').textContent = `${Math.round((l.scale || 1) * 100)}%`;
+      $('ipRot').value = String(l.rot || 0);
+      $('ipRotVal').textContent = `${l.rot || 0}°`;
+      $('ipOp').value = String(Math.round((l.opacity ?? 1) * 100));
+      $('ipOpVal').textContent = `${Math.round((l.opacity ?? 1) * 100)}%`;
+      $('ipRad').value = String(l.radius || 0);
+      $('ipRadVal').textContent = `${l.radius || 0} px`;
+      $('ipShadow').checked = Boolean(l.shadow);
+    } else {
+      $('tpHeading').textContent = l.type === 'badge' ? 'Badge Properties' : 'Text Properties';
+      $('tpText').value = l.text || '';
+      $('tpFont').value = l.font || "'Inter', sans-serif";
+      $('tpSize').value = String(l.size || 64);
+      $('tpSizeVal').textContent = `${l.size || 64}px`;
+      $('tpStroke').value = String(l.stroke || 0);
+      $('tpStrokeVal').textContent = `${l.stroke || 0}px`;
+      $('tpFill').value = l.fill || '#ffffff';
+      $('tpFillHex').textContent = l.fill || '#ffffff';
+      $('tpStrokeCol').value = l.strokeCol || '#000000';
+      $('tpStrokeHex').textContent = l.strokeCol || '#000000';
+      $('tpRot').value = String(l.rot || 0);
+      $('tpRotVal').textContent = `${l.rot || 0}°`;
+      $('tpOp').value = String(Math.round((l.opacity ?? 1) * 100));
+      $('tpOpVal').textContent = `${Math.round((l.opacity ?? 1) * 100)}%`;
+      $('tpShadow').checked = Boolean(l.shadow);
+      $('tpBox').checked = Boolean(l.box);
+      document.querySelectorAll('#tpAlignSeg button').forEach(b => b.classList.toggle('active', b.dataset.align === (l.align || 'center')));
+    }
+  }
+
+  function moveLayer(delta) {
+    const idx = state.layers.findIndex(x => x.id === state.selectedId);
+    if (idx === -1) return;
+    const next = Math.max(0, Math.min(state.layers.length - 1, idx + delta));
+    if (next === idx) return;
+    const [item] = state.layers.splice(idx, 1);
+    state.layers.splice(next, 0, item);
+    syncLayerList();
     draw();
-  };
+  }
 
-  // Headline controls
-  $('hlVisible').onchange = e => { state.hlVisible = e.target.checked; draw(); };
-  $('hlText').oninput = e => { state.hlText = e.target.value; draw(); };
-  $('hlFont').onchange = e => {
-    state.hlFont = e.target.value;
-    if (document.fonts && document.fonts.load) {
-      document.fonts.load(`900 80px ${state.hlFont}`).finally(draw);
-    } else draw();
-  };
-  document.querySelectorAll('#hlAlignSeg button').forEach(b => {
-    b.onclick = () => {
-      document.querySelectorAll('#hlAlignSeg button').forEach(x => x.classList.remove('active'));
-      b.classList.add('active');
-      state.hlAlign = b.dataset.align;
-      draw();
-    };
-  });
-  $('hlSize').oninput = e => { state.hlSize = Number(e.target.value); $('hlSizeVal').textContent = `${state.hlSize}px`; draw(); };
-  $('hlStroke').oninput = e => { state.hlStroke = Number(e.target.value); $('hlStrokeVal').textContent = `${state.hlStroke}px`; draw(); };
-  $('hlFill').oninput = e => { state.hlFill = e.target.value; $('hlFillHex').textContent = state.hlFill; draw(); };
-  $('hlStrokeCol').oninput = e => { state.hlStrokeCol = e.target.value; $('hlStrokeHex').textContent = state.hlStrokeCol; draw(); };
-  $('hlRot').oninput = e => { state.hlRot = Number(e.target.value); $('hlRotVal').textContent = `${state.hlRot}°`; draw(); };
-  $('hlLh').oninput = e => { state.hlLh = Number(e.target.value); $('hlLhVal').textContent = state.hlLh.toFixed(2); draw(); };
-  $('hlShadow').onchange = e => { state.hlShadow = e.target.checked; draw(); };
-  $('hlBox').onchange = e => { state.hlBox = e.target.checked; draw(); };
+  function duplicateSelected() {
+    const l = selectedLayer();
+    if (!l) return;
+    const copy = { ...l, id: nextId++, x: Math.min(0.95, l.x + 0.04), y: Math.min(0.95, l.y + 0.04) };
+    state.layers.push(copy);
+    state.selectedId = copy.id;
+    syncLayerList();
+    syncInspector();
+    draw();
+  }
 
-  // Badge controls
-  $('bdVisible').onchange = e => { state.bdVisible = e.target.checked; draw(); };
-  $('bdText').oninput = e => { state.bdText = e.target.value; draw(); };
-  $('bdBg').oninput = e => { state.bdBg = e.target.value; $('bdBgHex').textContent = state.bdBg; draw(); };
-  $('bdFg').oninput = e => { state.bdFg = e.target.value; $('bdFgHex').textContent = state.bdFg; draw(); };
-  $('bdSize').oninput = e => { state.bdSize = Number(e.target.value); $('bdSizeVal').textContent = `${state.bdSize}px`; draw(); };
+  function deleteSelected() {
+    if (!state.selectedId) return;
+    state.layers = state.layers.filter(l => l.id !== state.selectedId);
+    state.selectedId = state.layers.length ? state.layers[state.layers.length - 1].id : null;
+    syncLayerList();
+    syncInspector();
+    draw();
+  }
 
-  // Watermark controls
-  document.querySelectorAll('#wmModeSeg button').forEach(b => {
-    b.onclick = () => {
-      document.querySelectorAll('#wmModeSeg button').forEach(x => x.classList.remove('active'));
-      b.classList.add('active');
-      state.wmMode = b.dataset.wm;
-      $('wmTextWrap').hidden = state.wmMode !== 'text';
-      $('wmLogoWrap').hidden = state.wmMode !== 'logo';
-      draw();
-    };
-  });
-  $('wmText').oninput = e => { state.wmText = e.target.value; draw(); };
-  $('wmPickBtn').onclick = () => $('wmLogoInput').click();
-  $('wmLogoInput').onchange = e => {
-    const f = e.target.files && e.target.files[0];
-    if (!f) return;
-    const img = new Image();
-    const url = URL.createObjectURL(f);
-    img.onload = () => {
-      wmLogoImg = img;
-      URL.revokeObjectURL(url);
-      $('wmClearLogoBtn').hidden = false;
-      draw();
-      HeliumShell.toast('Loaded watermark logo');
-    };
-    img.src = url;
+  // ---- Wire Buttons & Controls ----
+  $('ieAddMediaBtn').onclick = () => $('ieMediaInput').click();
+  $('ieAddImgBtn').onclick = () => $('ieMediaInput').click();
+  $('ieMediaInput').onchange = e => {
+    if (e.target.files && e.target.files.length) addMediaFiles(Array.from(e.target.files));
     e.target.value = '';
   };
-  $('wmClearLogoBtn').onclick = () => { wmLogoImg = null; $('wmClearLogoBtn').hidden = true; draw(); };
-  $('wmOpacity').oninput = e => { state.wmOpacity = Number(e.target.value) / 100; $('wmOpacityVal').textContent = `${e.target.value}%`; draw(); };
-  $('wmSize').oninput = e => { state.wmSize = Number(e.target.value); $('wmSizeVal').textContent = `${e.target.value}px`; draw(); };
 
-  const POS_MAP = {
-    tl: [0.09, 0.08], tc: [0.5, 0.08], tr: [0.91, 0.08],
-    ml: [0.09, 0.5],  mc: [0.5, 0.5],  mr: [0.91, 0.5],
-    bl: [0.09, 0.91], bc: [0.5, 0.91], br: [0.91, 0.91]
-  };
-  document.querySelectorAll('#wmPosGrid button').forEach(b => {
-    b.onclick = () => {
-      document.querySelectorAll('#wmPosGrid button').forEach(x => x.classList.remove('active'));
-      b.classList.add('active');
-      const [x, y] = POS_MAP[b.dataset.pos];
-      state.wmX = x;
-      state.wmY = y;
-      draw();
+  $('ieAddTextBtn').onclick = () => {
+    const layer = {
+      id: nextId++,
+      type: 'text',
+      name: 'Text',
+      visible: true,
+      x: 0.5,
+      y: 0.5,
+      text: 'NEW TEXT',
+      font: "'Anton', sans-serif",
+      size: 92,
+      stroke: 8,
+      fill: '#ffffff',
+      strokeCol: '#000000',
+      rot: 0,
+      opacity: 1,
+      align: 'center',
+      shadow: true,
+      box: false
     };
-  });
-
-  // Color & Adjustments
-  document.querySelectorAll('.th-bg-sw').forEach(sw => {
-    sw.onclick = () => { state.bgGrad = sw.dataset.grad; draw(); };
-  });
-  document.querySelectorAll('#fitSeg button').forEach(b => {
-    b.onclick = () => {
-      document.querySelectorAll('#fitSeg button').forEach(x => x.classList.remove('active'));
-      b.classList.add('active');
-      state.fit = b.dataset.fit;
-      draw();
-    };
-  });
-  $('bgZoom').oninput = e => { state.zoom = Number(e.target.value) / 100; $('bgZoomVal').textContent = `${e.target.value}%`; draw(); };
-  $('adjBright').oninput = e => { state.bright = Number(e.target.value); $('adjBrightVal').textContent = `${state.bright}%`; draw(); };
-  $('adjContrast').oninput = e => { state.contrast = Number(e.target.value); $('adjContrastVal').textContent = `${state.contrast}%`; draw(); };
-  $('adjSat').oninput = e => { state.sat = Number(e.target.value); $('adjSatVal').textContent = `${state.sat}%`; draw(); };
-  $('adjBlur').oninput = e => { state.blur = Number(e.target.value); $('adjBlurVal').textContent = `${state.blur}px`; draw(); };
-  $('adjVig').oninput = e => { state.vignette = Number(e.target.value); $('adjVigVal').textContent = `${state.vignette}%`; draw(); };
-  $('adjScrim').oninput = e => { state.scrim = Number(e.target.value); $('adjScrimVal').textContent = `${state.scrim}%`; draw(); };
-  $('resetAdjBtn').onclick = () => {
-    Object.assign(state, { bright: 100, contrast: 100, sat: 100, blur: 0, vignette: 0, scrim: 0, zoom: 1 });
-    $('adjBright').value = '100'; $('adjBrightVal').textContent = '100%';
-    $('adjContrast').value = '100'; $('adjContrastVal').textContent = '100%';
-    $('adjSat').value = '100'; $('adjSatVal').textContent = '100%';
-    $('adjBlur').value = '0'; $('adjBlurVal').textContent = '0px';
-    $('adjVig').value = '0'; $('adjVigVal').textContent = '0%';
-    $('adjScrim').value = '0'; $('adjScrimVal').textContent = '0%';
-    $('bgZoom').value = '100'; $('bgZoomVal').textContent = '100%';
+    state.layers.push(layer);
+    state.selectedId = layer.id;
+    syncLayerList();
+    syncInspector();
     draw();
+  };
+
+  $('ieAddBadgeBtn').onclick = () => {
+    const layer = {
+      id: nextId++,
+      type: 'badge',
+      name: 'Badge',
+      visible: true,
+      x: 0.5,
+      y: 0.25,
+      text: 'NEW BADGE',
+      font: "'Inter', sans-serif",
+      size: 28,
+      stroke: 0,
+      fill: '#000000',
+      strokeCol: '#f59e0b',
+      rot: 0,
+      opacity: 1,
+      align: 'center',
+      shadow: false,
+      box: true
+    };
+    state.layers.push(layer);
+    state.selectedId = layer.id;
+    syncLayerList();
+    syncInspector();
+    draw();
+  };
+
+  // Tabs
+  document.querySelectorAll('#ieTabs button').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('#ieTabs button').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.ie-pane').forEach(p => { p.hidden = p.dataset.pane !== btn.dataset.tab; });
+    };
+  });
+
+  // Ratio & safe guides
+  document.querySelectorAll('#ieRatioSeg button').forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll('#ieRatioSeg button').forEach(x => x.classList.toggle('active', x === b));
+      state.ratio = b.dataset.ratio;
+      const d = RATIOS[state.ratio];
+      state.w = d.w;
+      state.h = d.h;
+      updateDimsUI();
+    };
+  });
+  $('ieSafeBtn').onclick = () => {
+    state.safeZone = !state.safeZone;
+    $('ieSafeBtn').classList.toggle('active', state.safeZone);
+    draw();
+  };
+
+  // Video backdrop controls
+  $('ieVidScrub').oninput = e => { if (bgVideo) bgVideo.currentTime = Number(e.target.value); };
+  $('ieVidPrev').onclick = () => { if (bgVideo) bgVideo.currentTime = Math.max(0, bgVideo.currentTime - 1 / 30); };
+  $('ieVidNext').onclick = () => { if (bgVideo) bgVideo.currentTime = Math.min(bgVideo.duration || 0, bgVideo.currentTime + 1 / 30); };
+  $('ieVidClear').onclick = () => {
+    if (bgVideoUrl) URL.revokeObjectURL(bgVideoUrl);
+    bgVideoUrl = '';
+    bgVideo = null;
+    $('ieVidBar').hidden = true;
+    draw();
+  };
+
+  // Image Layer Property Handlers
+  $('ieFitBgBtn').onclick = () => {
+    const l = selectedLayer();
+    if (!l || l.type !== 'image') return;
+    const sc = Math.max(state.w / l.baseW, state.h / l.baseH);
+    l.scale = sc;
+    l.x = 0.5;
+    l.y = 0.5;
+    l.rot = 0;
+    syncInspector();
+    draw();
+  };
+  $('ieDupBtn').onclick = duplicateSelected;
+  $('ieDelBtn').onclick = deleteSelected;
+  $('ipUp').onclick = () => moveLayer(1);
+  $('ipDown').onclick = () => moveLayer(-1);
+  $('ipFlipX').onclick = () => { const l = selectedLayer(); if (l) { l.flipX = !l.flipX; draw(); } };
+  $('ipFlipY').onclick = () => { const l = selectedLayer(); if (l) { l.flipY = !l.flipY; draw(); } };
+  $('ipScale').oninput = e => { const l = selectedLayer(); if (l) { l.scale = Number(e.target.value) / 100; $('ipScaleVal').textContent = `${e.target.value}%`; draw(); } };
+  $('ipRot').oninput = e => { const l = selectedLayer(); if (l) { l.rot = Number(e.target.value); $('ipRotVal').textContent = `${e.target.value}°`; draw(); } };
+  $('ipOp').oninput = e => { const l = selectedLayer(); if (l) { l.opacity = Number(e.target.value) / 100; $('ipOpVal').textContent = `${e.target.value}%`; draw(); } };
+  $('ipRad').oninput = e => { const l = selectedLayer(); if (l) { l.radius = Number(e.target.value); $('ipRadVal').textContent = `${e.target.value} px`; draw(); } };
+  $('ipShadow').onchange = e => { const l = selectedLayer(); if (l) { l.shadow = e.target.checked; draw(); } };
+
+  // Text / Badge Property Handlers
+  $('tpDupBtn').onclick = duplicateSelected;
+  $('tpDelBtn').onclick = deleteSelected;
+  $('tpUp').onclick = () => moveLayer(1);
+  $('tpDown').onclick = () => moveLayer(-1);
+  $('tpText').oninput = e => { const l = selectedLayer(); if (l) { l.text = e.target.value; syncLayerList(); draw(); } };
+  $('tpFont').onchange = e => {
+    const l = selectedLayer();
+    if (!l) return;
+    l.font = e.target.value;
+    if (document.fonts && document.fonts.load) document.fonts.load(`900 80px ${l.font}`).finally(draw);
+    else draw();
+  };
+  document.querySelectorAll('#tpAlignSeg button').forEach(b => {
+    b.onclick = () => {
+      const l = selectedLayer();
+      if (!l) return;
+      l.align = b.dataset.align;
+      syncInspector();
+      draw();
+    };
+  });
+  $('tpSize').oninput = e => { const l = selectedLayer(); if (l) { l.size = Number(e.target.value); $('tpSizeVal').textContent = `${e.target.value}px`; draw(); } };
+  $('tpStroke').oninput = e => { const l = selectedLayer(); if (l) { l.stroke = Number(e.target.value); $('tpStrokeVal').textContent = `${e.target.value}px`; draw(); } };
+  $('tpFill').oninput = e => { const l = selectedLayer(); if (l) { l.fill = e.target.value; $('tpFillHex').textContent = e.target.value; draw(); } };
+  $('tpStrokeCol').oninput = e => { const l = selectedLayer(); if (l) { l.strokeCol = e.target.value; $('tpStrokeHex').textContent = e.target.value; draw(); } };
+  $('tpRot').oninput = e => { const l = selectedLayer(); if (l) { l.rot = Number(e.target.value); $('tpRotVal').textContent = `${e.target.value}°`; draw(); } };
+  $('tpOp').oninput = e => { const l = selectedLayer(); if (l) { l.opacity = Number(e.target.value) / 100; $('tpOpVal').textContent = `${e.target.value}%`; draw(); } };
+  $('tpShadow').onchange = e => { const l = selectedLayer(); if (l) { l.shadow = e.target.checked; draw(); } };
+  $('tpBox').onchange = e => { const l = selectedLayer(); if (l) { l.box = e.target.checked; draw(); } };
+
+  // Custom Font Upload
+  $('ieFontInput').onchange = async e => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    try {
+      const fam = 'Custom_' + f.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const face = new FontFace(fam, await f.arrayBuffer());
+      await face.load();
+      document.fonts.add(face);
+      const opt = document.createElement('option');
+      opt.value = `'${fam}', sans-serif`;
+      opt.textContent = `${f.name.replace(/\.[^.]+$/, '')} (Custom)`;
+      $('tpFont').appendChild(opt);
+      $('tpFont').value = opt.value;
+      const l = selectedLayer();
+      if (l && l.type !== 'image') { l.font = opt.value; draw(); }
+      toast(`Loaded font: ${f.name}`);
+    } catch {
+      toast('Could not load font file', true);
+    }
+    e.target.value = '';
+  };
+
+  // Background & Adjustments
+  $('bgTrans').onchange = e => {
+    state.transparent = e.target.checked;
+    $('bgStyleWrap').hidden = state.transparent;
+    if (state.transparent && state.expMime === 'image/jpeg') {
+      document.querySelector('#expFmtSeg button[data-fmt="image/png"]').click();
+    }
+    draw();
+  };
+  document.querySelectorAll('#bgPresets .ie-bg-sw').forEach(sw => {
+    sw.onclick = () => {
+      document.querySelectorAll('#bgPresets .ie-bg-sw').forEach(x => x.classList.toggle('active', x === sw));
+      const [c1, c2] = GRADS[sw.dataset.grad] || GRADS.obsidian;
+      state.bgC1 = c1;
+      state.bgC2 = c2;
+      $('bgC1').value = c1; $('bgC1Hex').textContent = c1;
+      $('bgC2').value = c2; $('bgC2Hex').textContent = c2;
+      draw();
+    };
+  });
+  $('bgC1').oninput = e => { state.bgC1 = e.target.value; $('bgC1Hex').textContent = e.target.value; draw(); };
+  $('bgC2').oninput = e => { state.bgC2 = e.target.value; $('bgC2Hex').textContent = e.target.value; draw(); };
+  [
+    ['adjBright', 'bright', 'adjBrightVal', '%'],
+    ['adjContrast', 'contrast', 'adjContrastVal', '%'],
+    ['adjSat', 'sat', 'adjSatVal', '%'],
+    ['adjVig', 'vignette', 'adjVigVal', '%']
+  ].forEach(([id, key, valId, unit]) => {
+    $(id).oninput = e => {
+      state[key] = Number(e.target.value);
+      $(valId).textContent = `${e.target.value}${unit}`;
+      draw();
+    };
+  });
+  $('ieMatchImgBtn').onclick = () => {
+    const l = selectedLayer();
+    if (!l || l.type !== 'image') { toast('Select an image layer first', true); return; }
+    state.w = l.natW;
+    state.h = l.natH;
+    l.baseW = l.natW;
+    l.baseH = l.natH;
+    l.scale = 1;
+    l.x = 0.5;
+    l.y = 0.5;
+    updateDimsUI();
+    toast(`Canvas resized to ${state.w}x${state.h}`);
   };
 
   // Export
   document.querySelectorAll('#expFmtSeg button').forEach(b => {
     b.onclick = () => {
-      document.querySelectorAll('#expFmtSeg button').forEach(x => x.classList.remove('active'));
-      b.classList.add('active');
+      document.querySelectorAll('#expFmtSeg button').forEach(x => x.classList.toggle('active', x === b));
       state.expMime = b.dataset.fmt;
       state.expExt = b.dataset.ext;
       $('expQualWrap').hidden = state.expMime === 'image/png';
     };
   });
-  $('expQual').oninput = e => {
-    state.expQual = Number(e.target.value) / 100;
-    $('expQualVal').textContent = `${e.target.value}%`;
-  };
+  $('expQual').oninput = e => { state.expQual = Number(e.target.value) / 100; $('expQualVal').textContent = `${e.target.value}%`; };
   document.querySelectorAll('#expScaleSeg button').forEach(b => {
     b.onclick = () => {
-      document.querySelectorAll('#expScaleSeg button').forEach(x => x.classList.remove('active'));
-      b.classList.add('active');
+      document.querySelectorAll('#expScaleSeg button').forEach(x => x.classList.toggle('active', x === b));
       state.expScale = Number(b.dataset.scale);
-      $('expDims').textContent = `${state.w * state.expScale}×${state.h * state.expScale} px`;
+      $('expDims').textContent = `${state.w * state.expScale} x ${state.h * state.expScale} px`;
     };
   });
 
-  function renderExportBlob(mime, qual) {
+  function renderBlob(mime, qual) {
     const out = document.createElement('canvas');
     out.width = state.w * state.expScale;
     out.height = state.h * state.expScale;
-    const octx = out.getContext('2d');
-    renderTo(octx, out.width, out.height, false);
-    return new Promise(resolve => {
-      out.toBlob(blob => resolve(blob ? { blob, w: out.width, h: out.height } : null), mime, mime === 'image/png' ? undefined : qual);
-    });
+    renderTo(out.getContext('2d'), out.width, out.height, false);
+    return new Promise(res => out.toBlob(b => res(b ? { blob: b, w: out.width, h: out.height } : null), mime, mime === 'image/png' ? undefined : qual));
   }
 
-  $('downloadBtn').onclick = async () => {
+  $('ieDownloadBtn').onclick = async () => {
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
-    const res = await renderExportBlob(state.expMime, state.expQual);
-    if (!res) { HeliumShell.toast('Export failed.', true); return; }
-    const name = `${mediaBaseName}_${state.ratio.replace(':', 'x')}.${state.expExt}`;
-    HeliumShell.saveBlob(res.blob, name);
-    HeliumShell.toast(`Saved ${name} (${res.w}×${res.h} · ${HeliumShell.fmtBytes(res.blob.size)})`);
+    const res = await renderBlob(state.expMime, state.expQual);
+    if (!res) { toast('Export failed', true); return; }
+    const name = saveBlob(res.blob, `heliumtools_image_editor.${state.expExt}`);
+    toast(`Saved ${name} (${res.w}x${res.h}, ${fmtBytes(res.blob.size)})`);
   };
-
-  $('copyImgBtn').onclick = async () => {
-    if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
-      HeliumShell.toast('Clipboard image copy is not supported here.', true);
-      return;
-    }
+  $('ieCopyBtn').onclick = async () => {
     try {
-      const res = await renderExportBlob('image/png', 1);
+      const res = await renderBlob('image/png', 1);
       if (!res) throw new Error('empty');
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': res.blob })]);
-      HeliumShell.toast(`Copied PNG (${res.w}×${res.h})`);
+      toast(`Copied PNG (${res.w}x${res.h})`);
     } catch {
-      HeliumShell.toast('Clipboard copy blocked - use Download instead.', true);
+      toast('Clipboard blocked - use Download instead', true);
     }
   };
 
-  const bgTransChk = $('bgTransparent');
-  if (bgTransChk) {
-    bgTransChk.onchange = () => {
-      const on = bgTransChk.checked;
-      const st = $('dropStage');
-      if (st) st.style.background = on ? 'repeating-conic-gradient(#171717 0% 25%, #090909 0% 50%) 50% / 18px 18px' : '';
-      if (on && state.expMime === 'image/jpeg') {
-        const pngBtn = document.querySelector('#expFmtSeg button[data-fmt="image/png"]');
-        if (pngBtn) pngBtn.click();
-      }
+  // Keyboard shortcuts (Delete, Arrow nudge, Escape)
+  document.addEventListener('keydown', e => {
+    if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) return;
+    if (e.key === 'Delete' || e.key === 'Backspace') {
+      if (state.selectedId) { e.preventDefault(); deleteSelected(); }
+    } else if (e.key === 'Escape') {
+      state.selectedId = null; syncLayerList(); syncInspector(); draw();
+    } else if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+      const l = selectedLayer();
+      if (!l) return;
+      e.preventDefault();
+      const step = e.shiftKey ? 0.02 : 0.004;
+      if (e.key === 'ArrowLeft') l.x -= step;
+      if (e.key === 'ArrowRight') l.x += step;
+      if (e.key === 'ArrowUp') l.y -= step;
+      if (e.key === 'ArrowDown') l.y += step;
       draw();
-    };
-  }
-  const customFontIn = $('thCustomFontIn');
-  if (customFontIn) {
-    customFontIn.onchange = async () => {
-      const f = customFontIn.files?.[0];
-      if (!f) return;
-      try {
-        const fam = 'Custom_' + f.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '_');
-        const face = new FontFace(fam, await f.arrayBuffer());
-        await face.load();
-        document.fonts.add(face);
-        const sel = $('hlFont');
-        const opt = document.createElement('option');
-        opt.value = `'${fam}', sans-serif`;
-        opt.textContent = `${f.name.replace(/\.[^.]+$/, '')} (Custom)`;
-        sel.appendChild(opt);
-        sel.value = opt.value;
-        sel.dispatchEvent(new Event('change'));
-        HeliumShell.toast(`Loaded custom font: ${f.name}`);
-      } catch {
-        HeliumShell.toast('Could not load font file', true);
-      }
-      customFontIn.value = '';
-    };
-  }
+    }
+  });
 
-  draw();
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(draw);
-  }
+  syncLayerList();
+  syncInspector();
+  updateDimsUI();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
 })();
 </script>
 </body>

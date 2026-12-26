@@ -21,7 +21,7 @@ Helium Tools runs entirely in your browser with zero uploads, zero accounts, zer
 ### Overlays & Motion
 - **Progress Bar (`/progress-bar.html`)**: Burn sleek retention/progress bars (solid, gradient, glow, segmented, fast-start retention boost) into Shorts and landscape videos.
 - **Countdown & Timer (`/timer.html`)**: Export animated Countdown, Count-Up, and Numeric Counters with draggable multi-element canvas layers (extra text, live badge pills, progress bar/ring), custom font upload, Web Audio cues, and 6 background modes (No BG transparent alpha PNG/WebM, OLED black, chroma green/blue, solid, gradient, image backdrop).
-- **Thumbnail Studio (`/thumbnail.html`)**: Grab a video frame or drop an image, add draggable creator headlines/badges/watermarks, upload custom fonts, toggle No BG transparent PNG or gradient/media backdrops, color adjustments, YouTube/Shorts safe zones, and export full-res PNG/JPG/WebP.
+- **Image Editor (`/thumbnail.html`)**: Multi-layer local image editor. Add and rescale multiple images/stickers, text, badges, custom fonts, video frame backdrops, No-BG transparent PNG export, and safe guides.
 
 ### Convert & Export
 - **Convert & Shrink (`/convert.html`)**: Convert and compress video (MP4/WebM), audio (MP3/WAV/OGG/M4A), and images (WebP/PNG/JPG) with CRF quality or target MB size.

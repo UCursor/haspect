@@ -48,7 +48,7 @@ Every tool shares a collapsible **left navigation sidebar (`[`)**, collapsible *
 |---|---|---|
 | **Progress Bar** | `/progress-bar.html` | Burn retention/progress bars (solid, gradient, glow, segmented, fast-start retention boost) onto video or export as Transparent No-BG Alpha overlays |
 | **Countdown & Timer** | `/timer.html` | Countdown, Count-Up & Numeric Counters with draggable multi-element canvas layers (text, live badges, progress bar/ring), custom font upload, Web Audio cues & 6 background modes (No BG transparent alpha PNG/WebM, OLED black, chroma green/blue, solid, gradient, image) |
-| **Thumbnail Studio** | `/thumbnail.html` | Grab a video frame or drop an image, add draggable creator headlines/badges/watermarks, upload custom fonts, toggle Transparent No-BG PNG, photo adjustments & YouTube/Shorts safe zones |
+| **Image Editor** | `/thumbnail.html` | Multi-layer image editor - add & rescale multiple images, stickers, text, badges, custom fonts, video frame backdrops & Transparent No-BG PNG export |
 
 ### Convert & Export
 | Tool | Route | What it does |

@@ -17,7 +17,7 @@
 
     { group: 'Overlays & Motion', id: 'progress-bar', name: 'Progress Bar', href: './progress-bar.html', icon: 'linear_scale', desc: 'Burn retention bars into Shorts' },
     { group: 'Overlays & Motion', id: 'timer', name: 'Countdown & Timer', href: './timer.html', icon: 'timer', desc: 'Styled animated timers & intros' },
-    { group: 'Overlays & Motion', id: 'thumbnail', name: 'Thumbnail Studio', href: './thumbnail.html', icon: 'photo_filter', desc: 'Creator thumbnails & watermarks' },
+    { group: 'Overlays & Motion', id: 'thumbnail', name: 'Image Editor', href: './thumbnail.html', icon: 'photo_filter', desc: 'Multi-layer images, text & stickers' },
 
     { group: 'Convert & Export', id: 'convert', name: 'Convert & Shrink', href: './convert.html', icon: 'compress', desc: 'Format converter & compressor' },
     { group: 'Convert & Export', id: 'gif-maker', name: 'GIF Maker', href: './gif-maker.html', icon: 'gif_box', desc: 'Clip to crisp looping GIF' },
@@ -65,11 +65,12 @@
 
   let activeServiceId = 'suite';
 
+  const SLUG_MAP = { thumbnail: 'image_editor' };
+
   function sanitizeSlug(s) {
-    return String(s || activeServiceId || 'file')
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '_')
-      .replace(/^_+|_+$/g, '') || 'file';
+    const key = String(s || activeServiceId || 'file').toLowerCase();
+    if (SLUG_MAP[key]) return SLUG_MAP[key];
+    return key.replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'file';
   }
 
   function randomHex(len = 4) {
