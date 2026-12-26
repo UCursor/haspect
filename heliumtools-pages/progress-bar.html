@@ -22,7 +22,7 @@
     position: relative;
     width: 100%;
     min-height: 280px;
-    background: #000000;
+    background: transparent;
     border: 1px solid var(--line);
     border-radius: var(--r-lg);
     padding: 12px;
@@ -195,7 +195,7 @@
 <div id="ht-app">
   <div class="ht-workspace">
     <section class="pb-stack">
-      <div id="drop" class="ht-drop" tabindex="0" role="button" aria-label="Drop a video file to add a progress bar">
+      <div id="drop" class="ht-drop" tabindex="0" role="button" aria-label="Drop a video file to add a progress bar" hidden>
         <span class="ms lg">linear_scale</span>
         <strong>Drop a video to add a progress bar</strong>
         <small>MP4, MOV, WebM, or MKV. Burn retention bars into Shorts, Reels, TikToks, and YouTube videos locally with zero uploads.</small>
@@ -203,30 +203,44 @@
         <input id="fileInput" type="file" accept="video/*,.mkv,.mov,.m4v" hidden />
       </div>
 
-      <div id="editor" hidden class="pb-stack">
+      <div id="editor" class="pb-stack">
         <div class="ht-card">
           <div class="ht-card-title">
             <span>Live preview</span>
-            <div style="display:flex;align-items:center;gap:6px">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
               <span class="ht-pill tabular" id="dimPill">1920x1080</span>
-              <button type="button" class="btn btn-xs" id="replaceBtn"><span class="ms sm">swap_horiz</span>Replace</button>
+              <button type="button" class="btn btn-xs btn-primary" id="replaceBtn"><span class="ms sm">upload_file</span>Upload Video (Optional)</button>
+              <button type="button" class="btn btn-xs btn-ghost" id="clearVidBtn" hidden><span class="ms sm">close</span>Remove Video</button>
             </div>
           </div>
-          <div class="pb-stage">
-            <canvas id="cv" width="1280" height="720"></canvas>
+          <div id="pbStandaloneBar" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px;padding:8px 10px;background:#050505;border:1px solid var(--line);border-radius:var(--r-md);">
+            <div class="ht-seg" id="pbSizeSeg" style="min-width:0">
+              <button type="button" class="active" data-w="1920" data-h="1080">16:9</button>
+              <button type="button" data-w="1080" data-h="1920">9:16</button>
+              <button type="button" data-w="1080" data-h="1080">1:1</button>
+              <button type="button" data-w="1920" data-h="140">Bar Strip</button>
+            </div>
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink2);">
+              Duration
+              <input id="pbDurInput" class="ht-input tabular" type="number" min="1" max="600" step="1" value="10" style="width:68px;height:28px;padding:0 7px;" aria-label="Standalone duration in seconds" />
+              <span style="color:var(--muted);">sec</span>
+            </label>
+          </div>
+          <div class="pb-stage" id="pbStage" style="background:repeating-conic-gradient(#171717 0% 25%, #090909 0% 50%) 50% / 18px 18px;">
+            <canvas id="cv" width="1920" height="1080"></canvas>
           </div>
           <div class="pb-transport">
             <button type="button" class="btn btn-icon" id="playBtn" title="Play / Pause (Space)" aria-label="Play or pause"><span class="ms">play_arrow</span></button>
             <button type="button" class="btn btn-icon btn-ghost" id="backBtn" title="Back 5s" aria-label="Back 5 seconds"><span class="ms">replay_5</span></button>
             <button type="button" class="btn btn-icon btn-ghost" id="fwdBtn" title="Forward 5s" aria-label="Forward 5 seconds"><span class="ms">forward_5</span></button>
-            <input class="ht-range seek" id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek video" />
-            <span class="pb-time" id="timeTxt">0:00.0 / 0:00.0</span>
+            <input class="ht-range seek" id="seek" type="range" min="0" max="1000" value="350" step="1" aria-label="Seek position" />
+            <span class="pb-time" id="timeTxt">0:03.5 / 0:10.0</span>
             <button type="button" class="btn btn-icon btn-ghost" id="muteBtn" title="Mute preview" aria-label="Mute preview"><span class="ms">volume_up</span></button>
             <button type="button" class="btn btn-icon btn-ghost" id="loopBtn" title="Loop preview" aria-label="Loop preview"><span class="ms">repeat</span></button>
           </div>
         </div>
 
-        <div class="ht-card">
+        <div class="ht-card" id="srcDetailsCard" hidden>
           <div class="ht-card-title"><span>Source details</span></div>
           <dl class="pb-info-grid">
             <dt>File</dt><dd id="iName">-</dd>
@@ -370,8 +384,10 @@
           <div class="ht-field">
             <div class="ht-label-row"><span>Background</span></div>
             <div class="ht-seg" id="pbBgSeg">
-              <button type="button" class="active" data-pbbg="video">With Video BG</button>
-              <button type="button" data-pbbg="nobg">No BG (Alpha)</button>
+              <button type="button" class="active" data-pbbg="nobg">No BG</button>
+              <button type="button" data-pbbg="black">Black</button>
+              <button type="button" data-pbbg="chroma">Chroma</button>
+              <button type="button" data-pbbg="video">Video</button>
             </div>
           </div>
           <div class="ht-field">
@@ -400,7 +416,7 @@
         </div>
 
         <div class="pb-btn-row">
-          <button type="button" class="btn btn-primary" id="exportBtn" disabled><span class="ms sm">download</span>Export video</button>
+          <button type="button" class="btn btn-primary" id="exportBtn"><span class="ms sm">download</span>Export</button>
           <button type="button" class="btn btn-danger" id="cancelBtn" hidden><span class="ms sm">close</span>Cancel</button>
         </div>
 
@@ -442,7 +458,7 @@
 
   const $ = id => document.getElementById(id);
   const cv = $('cv');
-  const ctx = cv.getContext('2d', { alpha: false });
+  const ctx = cv.getContext('2d', { alpha: true });
   const ec = document.createElement('canvas');
 
   const vid = document.createElement('video');
@@ -454,10 +470,14 @@
   const state = {
     file: null,
     url: '',
-    vw: 0,
-    vh: 0,
-    duration: 0,
+    vw: 1920,
+    vh: 1080,
+    duration: 10,
     loaded: false,
+    bgMode: 'nobg',
+    simTime: 3.5,
+    simPlaying: false,
+    simLastTs: 0,
     style: 'solid',
     chapMode: 'auto',
     chapCount: 4,
@@ -726,8 +746,15 @@
   }
 
   function drawFrame(c, W, H, curTime) {
+    c.clearRect(0, 0, W, H);
     if (state.bgMode === 'nobg') {
-      c.clearRect(0, 0, W, H);
+      // Pure transparent alpha overlay
+    } else if (state.bgMode === 'chroma') {
+      c.fillStyle = '#00ff00';
+      c.fillRect(0, 0, W, H);
+    } else if (state.bgMode === 'black') {
+      c.fillStyle = '#000000';
+      c.fillRect(0, 0, W, H);
     } else {
       c.fillStyle = '#000000';
       c.fillRect(0, 0, W, H);
@@ -738,10 +765,16 @@
     drawOverlay(c, W, H, curTime, state.duration);
   }
 
+  function currentTimeNow() {
+    return state.loaded ? vid.currentTime : state.simTime;
+  }
+
   function updateTransport() {
-    $('timeTxt').textContent = `${fmtTime(vid.currentTime)} / ${fmtTime(state.duration)}`;
-    $('seek').value = state.duration > 0 ? Math.round((vid.currentTime / state.duration) * 1000) : 0;
-    $('playBtn').querySelector('.ms').textContent = vid.paused ? 'play_arrow' : 'pause';
+    const t = currentTimeNow();
+    const playing = state.loaded ? !vid.paused : state.simPlaying;
+    $('timeTxt').textContent = `${fmtTime(t)} / ${fmtTime(state.duration)}`;
+    $('seek').value = state.duration > 0 ? Math.round((t / state.duration) * 1000) : 0;
+    $('playBtn').querySelector('.ms').textContent = playing ? 'pause' : 'play_arrow';
     $('muteBtn').querySelector('.ms').textContent = state.muted ? 'volume_off' : 'volume_up';
     $('loopBtn').style.opacity = state.loop ? '1' : '0.45';
   }
@@ -767,7 +800,13 @@
       cv.height = state.vh;
       $('drop').hidden = true;
       $('editor').hidden = false;
+      $('pbStandaloneBar').hidden = true;
+      $('srcDetailsCard').hidden = false;
+      $('clearVidBtn').hidden = false;
       $('exportBtn').disabled = false;
+      // Switch to Video BG automatically when a video is uploaded
+      const vb = document.querySelector('#pbBgSeg button[data-pbbg="video"]');
+      if (vb) vb.click();
       $('dimPill').textContent = `${state.vw}x${state.vh}`;
       $('iName').textContent = file.name;
       $('iDim').textContent = `${state.vw}x${state.vh}`;
@@ -787,23 +826,37 @@
   $('replaceBtn').onclick = () => $('fileInput').click();
 
   function togglePlay() {
-    if (!state.loaded || exporting) return;
-    if (vid.paused) {
-      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-      vid.play().catch(() => {});
+    if (exporting) return;
+    if (state.loaded) {
+      if (vid.paused) {
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        vid.play().catch(() => {});
+      } else {
+        vid.pause();
+      }
     } else {
-      vid.pause();
+      state.simPlaying = !state.simPlaying;
+      state.simLastTs = performance.now();
+      if (state.simPlaying && state.simTime >= state.duration - 0.02) state.simTime = 0;
     }
+    dirty = true;
     updateTransport();
   }
 
   $('playBtn').onclick = togglePlay;
   cv.onclick = togglePlay;
-  $('backBtn').onclick = () => { if (state.loaded) vid.currentTime = Math.max(0, vid.currentTime - 5); };
-  $('fwdBtn').onclick = () => { if (state.loaded) vid.currentTime = Math.min(state.duration, vid.currentTime + 5); };
+  $('backBtn').onclick = () => {
+    if (state.loaded) vid.currentTime = Math.max(0, vid.currentTime - 5);
+    else { state.simTime = Math.max(0, state.simTime - 5); dirty = true; updateTransport(); }
+  };
+  $('fwdBtn').onclick = () => {
+    if (state.loaded) vid.currentTime = Math.min(state.duration, vid.currentTime + 5);
+    else { state.simTime = Math.min(state.duration, state.simTime + 5); dirty = true; updateTransport(); }
+  };
   $('seek').oninput = e => {
-    if (!state.loaded) return;
-    vid.currentTime = (Number(e.target.value) / 1000) * state.duration;
+    const t = (Number(e.target.value) / 1000) * state.duration;
+    if (state.loaded) vid.currentTime = t;
+    else { state.simTime = t; updateTransport(); }
     dirty = true;
   };
   $('muteBtn').onclick = () => {
@@ -923,14 +976,32 @@
       : 'Fast WebM records the exact canvas preview (including neon glow, chapters, and time pill) with audio. Convert the output to MP4 right after, or pick FFmpeg MP4 for direct burn-in.';
   });
 
-  // Render loop
-  function loop() {
+  // Render loop (works for BOTH standalone animated overlay AND uploaded video!)
+  function loop(now) {
     requestAnimationFrame(loop);
-    if (exporting || !state.loaded) return;
-    if (!vid.paused || dirty || vid.seeking) {
-      drawFrame(ctx, cv.width, cv.height, vid.currentTime);
-      updateTransport();
-      dirty = false;
+    if (exporting) return;
+    if (state.loaded) {
+      if (!vid.paused || dirty || vid.seeking) {
+        drawFrame(ctx, cv.width, cv.height, vid.currentTime);
+        updateTransport();
+        dirty = false;
+      }
+    } else {
+      if (state.simPlaying) {
+        const dt = Math.min(0.1, Math.max(0, (now - state.simLastTs) / 1000));
+        state.simLastTs = now;
+        state.simTime += dt;
+        if (state.simTime >= state.duration) {
+          if (state.loop) state.simTime = 0;
+          else { state.simTime = state.duration; state.simPlaying = false; }
+        }
+        dirty = true;
+      }
+      if (dirty) {
+        drawFrame(ctx, cv.width, cv.height, state.simTime);
+        updateTransport();
+        dirty = false;
+      }
     }
   }
   requestAnimationFrame(loop);
@@ -996,11 +1067,12 @@
     const mime = pickWebmMime();
     if (!mime) throw new Error('MediaRecorder WebM is unavailable in this browser');
 
-    const W = state.vw, H = state.vh, dur = state.duration;
+    const W = state.vw, H = state.vh, dur = Math.max(0.5, state.duration);
     const saved = { loop: vid.loop, muted: vid.muted, time: vid.currentTime, paused: vid.paused };
+    const wantAlpha = state.bgMode === 'nobg';
     ec.width = W;
     ec.height = H;
-    const ectx = ec.getContext('2d', { alpha: false });
+    const ectx = ec.getContext('2d', { alpha: wantAlpha });
 
     let A = null;
     let recorder = null;
@@ -1008,14 +1080,16 @@
     const chunks = [];
 
     try {
-      vid.pause();
-      vid.loop = false;
-      vid.muted = false;
-      await seekSafe(vid, 0);
+      if (state.loaded) {
+        vid.pause();
+        vid.loop = false;
+        vid.muted = false;
+        await seekSafe(vid, 0);
+      }
       drawFrame(ectx, W, H, 0);
 
       const stream = ec.captureStream(fps);
-      if (keepAudio) {
+      if (state.loaded && keepAudio) {
         try {
           A = ensureAudio();
           if (A) {
@@ -1041,42 +1115,56 @@
       let ended = false;
       const donePromise = new Promise(res => {
         const fin = () => { if (!ended) { ended = true; res(); } };
-        vid.addEventListener('ended', fin, { once: true });
-        ticker = setInterval(() => {
-          if (cancelled) return fin();
-          drawFrame(ectx, W, H, vid.currentTime);
-          setProg(dur > 0 ? vid.currentTime / dur : 0, `Recording ${fmtTime(vid.currentTime)} / ${fmtTime(dur)}...`);
-          if (vid.currentTime >= dur - 0.03) fin();
-        }, Math.round(1000 / fps));
+        if (state.loaded) {
+          vid.addEventListener('ended', fin, { once: true });
+          ticker = setInterval(() => {
+            if (cancelled) return fin();
+            drawFrame(ectx, W, H, vid.currentTime);
+            setProg(dur > 0 ? vid.currentTime / dur : 0, `Recording ${fmtTime(vid.currentTime)} / ${fmtTime(dur)}...`);
+            if (vid.currentTime >= dur - 0.03) fin();
+          }, Math.round(1000 / fps));
+        } else {
+          const startTs = performance.now();
+          ticker = setInterval(() => {
+            if (cancelled) return fin();
+            const el = (performance.now() - startTs) / 1000;
+            const ct = Math.min(dur, el);
+            drawFrame(ectx, W, H, ct);
+            setProg(ct / dur, `Rendering overlay ${fmtTime(ct)} / ${fmtTime(dur)}...`);
+            if (el >= dur) fin();
+          }, Math.round(1000 / fps));
+        }
       });
 
       recorder.start(500);
-      await vid.play();
+      if (state.loaded) await vid.play();
       await donePromise;
       drawFrame(ectx, W, H, dur);
       await new Promise(r => setTimeout(r, 120));
       clearInterval(ticker);
       ticker = null;
-      vid.pause();
+      if (state.loaded) vid.pause();
       if (recorder.state !== 'inactive') recorder.stop();
       await stopped;
 
       if (cancelled) return null;
-      return { blob: new Blob(chunks, { type: (recorder.mimeType || mime).split(';')[0] }), name: `${baseOutName()}.webm` };
+      return { blob: new Blob(chunks, { type: (recorder.mimeType || mime).split(';')[0] }), name: `heliumtools_progress_bar.webm` };
     } finally {
       if (ticker) clearInterval(ticker);
       try { if (recorder && recorder.state !== 'inactive') recorder.stop(); } catch {}
-      vid.pause();
-      vid.loop = saved.loop;
-      vid.muted = saved.muted;
-      if (A) {
-        A.monGain.gain.value = 1;
-        if (A._tempDest) {
-          try { A.recGain.disconnect(A._tempDest); } catch {}
-          A._tempDest = null;
+      if (state.loaded) {
+        vid.pause();
+        vid.loop = saved.loop;
+        vid.muted = saved.muted;
+        if (A) {
+          A.monGain.gain.value = 1;
+          if (A._tempDest) {
+            try { A.recGain.disconnect(A._tempDest); } catch {}
+            A._tempDest = null;
+          }
         }
+        await seekSafe(vid, saved.time);
       }
-      await seekSafe(vid, saved.time);
     }
   }
 
@@ -1264,7 +1352,7 @@
   }
 
   async function doExport() {
-    if (exporting || !state.loaded) return;
+    if (exporting) return;
     exporting = true;
     cancelled = false;
     $('panel').classList.add('pb-locked');
@@ -1275,7 +1363,8 @@
     $('result').hidden = true;
     setProg(0, 'Preparing...');
     try {
-      const out = state.engine === 'ffmpeg' ? await exportFFmpeg() : await exportRealtime();
+      const useFfmpeg = state.loaded && state.engine === 'ffmpeg' && state.bgMode !== 'nobg';
+      const out = useFfmpeg ? await exportFFmpeg() : await exportRealtime();
       if (cancelled) toast('Export cancelled');
       else if (out && out.blob && out.blob.size > 0) showResult(out.blob, out.name);
       else toast('Export produced an empty file', true);
@@ -1293,6 +1382,56 @@
     }
   }
 
+  // Standalone size & duration controls + Remove Video + Stage drop
+  $('pbSizeSeg').addEventListener('click', e => {
+    const b = e.target.closest('button[data-w]');
+    if (!b || state.loaded) return;
+    [...$('pbSizeSeg').children].forEach(x => x.classList.toggle('active', x === b));
+    state.vw = Number(b.dataset.w);
+    state.vh = Number(b.dataset.h);
+    cv.width = state.vw;
+    cv.height = state.vh;
+    $('dimPill').textContent = `${state.vw}x${state.vh}`;
+    dirty = true;
+  });
+  $('pbDurInput').oninput = e => {
+    if (state.loaded) return;
+    const v = Math.max(1, Math.min(600, Number(e.target.value) || 10));
+    state.duration = v;
+    state.simTime = Math.min(state.simTime, v);
+    updateTransport();
+    dirty = true;
+  };
+  $('clearVidBtn').onclick = () => {
+    vid.pause();
+    if (state.url) URL.revokeObjectURL(state.url);
+    state.url = '';
+    state.file = null;
+    state.loaded = false;
+    state.vw = 1920;
+    state.vh = 1080;
+    state.duration = Math.max(1, Number($('pbDurInput').value) || 10);
+    state.simTime = Math.min(3.5, state.duration * 0.35);
+    cv.width = state.vw;
+    cv.height = state.vh;
+    $('dimPill').textContent = `${state.vw}x${state.vh}`;
+    $('pbStandaloneBar').hidden = false;
+    $('srcDetailsCard').hidden = true;
+    $('clearVidBtn').hidden = true;
+    const nb = document.querySelector('#pbBgSeg button[data-pbbg="nobg"]');
+    if (nb) nb.click();
+    updateTransport();
+    dirty = true;
+  };
+  const pbStage = $('pbStage');
+  pbStage.addEventListener('dragover', e => {
+    if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) e.preventDefault();
+  });
+  pbStage.addEventListener('drop', e => {
+    e.preventDefault();
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) loadVideo(e.dataTransfer.files[0]);
+  });
+
   const pbBgSeg = $('pbBgSeg');
   if (pbBgSeg) {
     pbBgSeg.addEventListener('click', e => {
@@ -1300,14 +1439,12 @@
       if (!b) return;
       state.bgMode = b.dataset.pbbg;
       pbBgSeg.querySelectorAll('button').forEach(btn => btn.classList.toggle('active', btn === b));
-      const wrap = document.getElementById('cwrap') || document.getElementById('stage');
-      if (wrap) wrap.style.background = state.bgMode === 'nobg'
+      if (pbStage) pbStage.style.background = state.bgMode === 'nobg'
         ? 'repeating-conic-gradient(#171717 0% 25%, #090909 0% 50%) 50% / 18px 18px'
-        : '';
+        : '#000000';
       if (state.bgMode === 'nobg' && state.engine === 'ffmpeg') {
         const rt = document.querySelector('#engineSeg button[data-engine="realtime"]');
         if (rt) rt.click();
-        toast('Switched to Fast WebM for transparent alpha overlay');
       }
       dirty = true;
     });

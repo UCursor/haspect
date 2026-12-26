@@ -978,11 +978,11 @@
           </div>
 
           <div id="bgImageWrap" hidden>
-            <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px;">
+            <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap;">
               <button type="button" class="btn btn-xs" id="uploadBgImgBtn">
-                <span class="ms sm">image</span>Upload Photo
+                <span class="ms sm">perm_media</span>Upload Photo or Video
               </button>
-              <input id="bgImgInput" class="tm-file-hidden" type="file" accept="image/*" />
+              <input id="bgImgInput" class="tm-file-hidden" type="file" accept="image/*,video/*" />
               <button type="button" class="btn btn-xs btn-danger" id="clearBgImgBtn" hidden>Clear</button>
             </div>
             <div class="tm-img-preview" id="bgImgInfo" hidden>
@@ -1491,8 +1491,8 @@
       ctx.fillRect(0, 0, W, H);
       if (state.bgImage) {
         const img = state.bgImage;
-        const iw = img.naturalWidth || img.width;
-        const ih = img.naturalHeight || img.height;
+        const iw = img.videoWidth || img.naturalWidth || img.width;
+        const ih = img.videoHeight || img.naturalHeight || img.height;
         if (iw > 0 && ih > 0) {
           const pad = state.bgBlur * 2.2;
           const sc = Math.max((W + pad * 2) / iw, (H + pad * 2) / ih);
@@ -3310,6 +3310,29 @@
     const file = e.target.files && e.target.files[0];
     e.target.value = '';
     if (!file) return;
+    if (state.bgVideoUrl) { URL.revokeObjectURL(state.bgVideoUrl); state.bgVideoUrl = ''; }
+    if (file.type.startsWith('video/')) {
+      const v = document.createElement('video');
+      v.muted = true;
+      v.loop = true;
+      v.playsInline = true;
+      v.preload = 'auto';
+      const url = URL.createObjectURL(file);
+      state.bgVideoUrl = url;
+      v.src = url;
+      v.onloadeddata = () => {
+        state.bgImage = v;
+        state.bgImageName = file.name;
+        $('bgImgName').textContent = file.name;
+        $('bgImgInfo').hidden = false;
+        $('clearBgImgBtn').hidden = false;
+        v.play().catch(() => {});
+        renderFrame(elapsed);
+        HeliumShell.toast(`Video backdrop loaded: ${file.name}`);
+      };
+      v.onerror = () => HeliumShell.toast('Could not load video backdrop.', true);
+      return;
+    }
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
@@ -3324,6 +3347,8 @@
     img.src = url;
   };
   $('clearBgImgBtn').onclick = () => {
+    if (state.bgImage && typeof state.bgImage.pause === 'function') state.bgImage.pause();
+    if (state.bgVideoUrl) { URL.revokeObjectURL(state.bgVideoUrl); state.bgVideoUrl = ''; }
     state.bgImage = null;
     state.bgImageName = '';
     $('bgImgInfo').hidden = true;
