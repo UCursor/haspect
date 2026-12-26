@@ -1188,6 +1188,7 @@
     if (state.busy) return;
     const v = Number(targetMb.value);
     state.settings.targetMb = Number.isFinite(v) ? v : 0;
+    updateControlLabels();
     updateBitrateHint();
     updateTargetLine();
     updateButtons();
@@ -1200,6 +1201,7 @@
     const v = clamp(Number.isFinite(raw) && raw > 0 ? raw : 10, 0.5, 500);
     targetMb.value = String(Math.round(v * 10) / 10);
     state.settings.targetMb = Number(targetMb.value);
+    updateControlLabels();
     updateBitrateHint();
     updateTargetLine();
     updateButtons();
