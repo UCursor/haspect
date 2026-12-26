@@ -55,7 +55,7 @@ Every tool shares a collapsible **left navigation sidebar (`[`)**, collapsible *
 |---|---|---|
 | **Convert & Shrink** | `/convert.html` | Convert & compress video (MP4/WebM), audio (MP3/WAV/OGG/M4A), and images (WebP/PNG/JPG) with CRF or target MB size |
 | **GIF Maker** | `/gif-maker.html` | Pick start/end section, width, FPS & boomerang/reverse for crisp palette-optimized GIFs (FFmpeg.wasm) |
-| **Upscaler** | `/upscale.html` | 2×/4× Lanczos + unsharp-mask clarity upscaling for images & video with draggable before/after split preview |
+| **Upscaler** | `/upscale.html` | Real Swin2SR AI 2x/4x super-resolution (incl. JPEG Fix) via tiled local WASM worker, instant Lanczos-3 + CAS, 100%/200% zoom split preview & FFmpeg.wasm video upscaling |
 | **Frame Grabber** | `/frame-grabber.html` | Step frame-by-frame, save native full-resolution frames (PNG/JPG/WebP + copy), or generate multi-frame contact sheets |
 | **Privacy Scrubber** | `/privacy-scrub.html` | Inspect & strip EXIF, GPS, camera, and container metadata from images, videos, and audio locally |
 

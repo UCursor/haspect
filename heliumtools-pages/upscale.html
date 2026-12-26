@@ -4,14 +4,14 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="theme-color" content="#000000" />
-<title>Upscaler - Helium Tools</title>
-<meta name="description" content="Upscale and sharpen images or videos 2x, 4x, to 1080p or 4K locally in your browser with interactive Before/After split comparison." />
+<title>AI Upscaler - Helium Tools</title>
+<meta name="description" content="Upscale images and videos locally with Swin2SR AI super-resolution (2x/4x), JPEG artifact repair, or instant Lanczos-3 + Contrast Adaptive Sharpening. Zero uploads." />
 <link rel="canonical" href="https://helium-tools.pages.dev/upscale.html" />
 <link rel="icon" type="image/png" href="./shared/logo.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" /></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" /></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=block" />
 <link rel="stylesheet" href="./shared/studio.css" />
 <style>
@@ -45,12 +45,18 @@
     touch-action: none;
     cursor: ew-resize;
   }
+  .up-stage.pan-mode { overflow: auto; cursor: grab; display: block; text-align: center; }
   .up-stage canvas {
     display: block;
     max-width: 100%;
     max-height: 64vh;
     width: auto;
     height: auto;
+    margin: 0 auto;
+  }
+  .up-stage.zoomed canvas {
+    max-width: none;
+    max-height: none;
   }
   .up-tag {
     position: absolute;
@@ -62,10 +68,11 @@
     letter-spacing: 0.04em;
     text-transform: uppercase;
     pointer-events: none;
+    z-index: 4;
   }
   .up-tag.left {
     left: 10px;
-    background: rgba(0, 0, 0, 0.78);
+    background: rgba(0, 0, 0, 0.82);
     border: 1px solid var(--line2);
     color: var(--ink2);
   }
@@ -75,6 +82,13 @@
     border: 1px solid #ffffff;
     color: #000000;
   }
+  .up-tag.ai {
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.86);
+    border: 1px solid rgba(245, 158, 11, 0.55);
+    color: #fde68a;
+  }
   .up-split-bar {
     display: flex;
     flex-wrap: wrap;
@@ -83,11 +97,16 @@
     gap: 10px;
     margin-top: 10px;
   }
+  .up-zoom-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
   .up-metrics {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
   .up-metric {
     background: #050505;
@@ -115,14 +134,20 @@
   }
   .up-note {
     font-size: 11px;
+    line-height: 1.45;
     color: var(--muted);
     background: #050505;
     border: 1px solid var(--line);
     border-radius: var(--r-sm);
-    padding: 7px 9px;
+    padding: 8px 10px;
     display: flex;
     align-items: flex-start;
     gap: 6px;
+  }
+  .up-note.warn {
+    border-color: rgba(245, 158, 11, 0.38);
+    background: rgba(245, 158, 11, 0.07);
+    color: #fde68a;
   }
   .up-vid-ctrl {
     display: flex;
@@ -136,6 +161,43 @@
     flex-direction: column;
     gap: 8px;
   }
+  .up-model-card {
+    background: #050505;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: 9px 10px;
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--ink2);
+    margin-top: 6px;
+  }
+  .up-model-card strong { color: var(--ink); font-weight: 600; }
+  .up-adv summary {
+    cursor: pointer;
+    user-select: none;
+    font-size: 11.5px;
+    color: var(--ink2);
+    font-weight: 600;
+    padding: 4px 0;
+  }
+  .up-adv[open] summary { margin-bottom: 8px; color: var(--ink); }
+  .up-check {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--ink2);
+    cursor: pointer;
+    user-select: none;
+    padding: 2px 0;
+  }
+  .up-check input { accent-color: #ffffff; width: 15px; height: 15px; cursor: pointer; }
+  .up-actions-row {
+    display: flex;
+    gap: 6px;
+  }
+  .up-actions-row .btn { flex: 1; }
 </style>
 </head>
 <body>
@@ -144,9 +206,15 @@
     <div id="upDrop" class="ht-drop" role="button" tabindex="0" aria-label="Drop an image or video to upscale">
       <span class="ms lg">hd</span>
       <strong>Drop an image or video to upscale</strong>
-      <small>Multi-pass high-quality scaling with unsharp-mask convolution, clarity boost, and denoise smoothing. Compare Before &amp; After right on the canvas and export locally.</small>
+      <small>Reconstruct real fine detail with local <strong>Swin2SR AI Super-Resolution</strong> (2x / 4x + JPEG Fix), or use instant <strong>Lanczos-3 + Contrast Adaptive Sharpening</strong> for zero-wait enhancement and video export.</small>
       <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
         <button id="upPickBtn" type="button" class="btn btn-primary"><span class="ms sm">folder_open</span>Choose Image or Video</button>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px;">
+        <span class="ht-pill"><span class="ms sm">auto_awesome</span>AI Swin2SR 2x / 4x</span>
+        <span class="ht-pill"><span class="ms sm">bolt</span>Lanczos-3 + CAS</span>
+        <span class="ht-pill"><span class="ms sm">grid_on</span>Tiled Low-RAM</span>
+        <span class="ht-pill"><span class="ms sm">lock</span>100% Local</span>
       </div>
       <input id="upFileInput" type="file" accept="image/*,video/*" hidden />
     </div>
@@ -157,11 +225,16 @@
       <section class="ht-card">
         <div class="up-head-row">
           <div class="up-pills">
-            <span id="upFilePill" class="ht-pill"><span class="ms sm">image</span>-</span>
+            <span id="upFilePill" class="ht-pill"><span class="ms sm">image</span><span>-</span></span>
             <span id="upSizePill" class="ht-pill tabular">-</span>
             <span id="upTypePill" class="ht-pill">-</span>
           </div>
-          <div style="display:flex;gap:6px;">
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <div class="ht-seg up-zoom-row" role="group" aria-label="Preview zoom" style="padding:2px;">
+              <button type="button" class="up-zoom-btn active" data-zoom="fit" style="height:24px;padding:0 8px;font-size:11px;">Fit</button>
+              <button type="button" class="up-zoom-btn" data-zoom="1" style="height:24px;padding:0 8px;font-size:11px;">100%</button>
+              <button type="button" class="up-zoom-btn" data-zoom="2" style="height:24px;padding:0 8px;font-size:11px;">200%</button>
+            </div>
             <button id="upReplaceBtn" type="button" class="btn btn-xs"><span class="ms sm">upload_file</span>Replace</button>
             <button id="upResetBtn" type="button" class="btn btn-xs btn-ghost"><span class="ms sm">restart_alt</span>Reset</button>
           </div>
@@ -170,7 +243,8 @@
         <div id="upStage" class="up-stage" aria-label="Before and after split comparison canvas">
           <canvas id="upCanvas"></canvas>
           <span class="up-tag left">Original</span>
-          <span class="up-tag right">Enhanced</span>
+          <span id="upModeTag" class="up-tag ai" hidden>AI Enhanced</span>
+          <span id="upRightTag" class="up-tag right">Lanczos-3 + CAS</span>
         </div>
 
         <div id="upVidCtrl" class="up-vid-ctrl" hidden>
@@ -180,7 +254,7 @@
         </div>
 
         <div class="up-split-bar">
-          <span style="font-size:11.5px;color:var(--muted);">Drag divider directly on the canvas to compare Before / After.</span>
+          <span style="font-size:11.5px;color:var(--muted);">Drag on the image to compare true upscaled pixels. Switch to 100% / 200% to inspect edges.</span>
           <div style="display:flex;align-items:center;gap:8px;">
             <span style="font-size:11.5px;color:var(--ink2);">Split</span>
             <input id="upSplitRange" class="ht-range" type="range" min="0" max="100" value="50" style="width:120px;" aria-label="Split comparison position" />
@@ -192,16 +266,19 @@
       <section id="upProgCard" class="ht-card" hidden>
         <div class="ht-prog">
           <div class="ht-prog-meta">
-            <span id="upProgText">Processing…</span>
+            <span id="upProgText">Processing...</span>
             <span id="upProgPct" class="tabular">0%</span>
           </div>
           <div class="ht-prog-track"><div id="upProgFill" class="ht-prog-fill"></div></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+          <button id="upCancelBtn" type="button" class="btn btn-danger btn-xs" hidden><span class="ms sm">close</span>Cancel</button>
         </div>
       </section>
     </div>
 
     <aside class="ht-card">
-      <h2 class="ht-card-title"><span>Upscale &amp; Enhance</span><span id="upScaleBadge" class="tabular" style="font-size:11px;color:var(--muted);">2.0×</span></h2>
+      <h2 class="ht-card-title"><span>Upscale Engine</span><span id="upScaleBadge" class="tabular" style="font-size:11px;color:var(--muted);">2.0x</span></h2>
 
       <div class="up-metrics">
         <div class="up-metric">
@@ -214,30 +291,83 @@
         </div>
       </div>
 
-      <div class="ht-field">
+      <div id="upEngineWrap" class="ht-field">
+        <div class="ht-label-row"><span>Engine</span></div>
+        <div class="ht-seg" role="group" aria-label="Upscale engine">
+          <button type="button" class="up-eng-btn active" data-eng="ai"><span class="ms sm">auto_awesome</span>AI Swin2SR</button>
+          <button type="button" class="up-eng-btn" data-eng="classical"><span class="ms sm">bolt</span>Lanczos-3</button>
+        </div>
+      </div>
+
+      <div id="upAiPanel" class="ht-field">
+        <div class="ht-label-row"><span>AI Model</span></div>
+        <select id="upAiModel" class="ht-select" aria-label="AI super-resolution model">
+          <option value="lightweight-2x" selected>Fast AI 2x (~8 MB - best speed)</option>
+          <option value="classical-2x">Crisp AI 2x (~22 MB - text &amp; graphics)</option>
+          <option value="realworld-4x">Real-World AI 4x (photos &amp; blurry media)</option>
+          <option value="compressed-4x">JPEG Fix AI 4x (de-block &amp; restore)</option>
+        </select>
+        <div id="upModelDesc" class="up-model-card">
+          <strong>Swin2SR Lightweight 2x</strong> (~8 MB FP32, cached locally). Fast neural detail reconstruction that works smoothly on laptops &amp; phones.
+        </div>
+        <div id="upAiRunRow" class="up-actions-row" style="margin-top:8px;">
+          <button id="upRunAiBtn" type="button" class="btn btn-primary">
+            <span class="ms sm">auto_awesome</span>Run AI Upscale
+          </button>
+        </div>
+        <div id="upAiWarn" class="up-note warn" hidden style="margin-top:6px;">
+          <span class="ms sm">warning</span>
+          <span id="upAiWarnText">Large image detected. Input will be tiled cleanly to prevent memory crashes.</span>
+        </div>
+      </div>
+
+      <div id="upScaleWrap" class="ht-field">
         <div class="ht-label-row"><span>Scale Target</span></div>
         <div class="ht-seg" role="group" aria-label="Upscale target">
-          <button type="button" class="up-scale-btn active" data-scale="2x">2×</button>
-          <button type="button" class="up-scale-btn" data-scale="4x">4×</button>
+          <button type="button" class="up-scale-btn active" data-scale="2x">2x</button>
+          <button type="button" class="up-scale-btn" data-scale="4x">4x</button>
           <button type="button" class="up-scale-btn" data-scale="1080p">1080p</button>
           <button type="button" class="up-scale-btn" data-scale="4k">4K</button>
         </div>
       </div>
 
+      <div class="up-divider"></div>
+
       <div class="ht-field">
-        <div class="ht-label-row"><span>Sharpness (Unsharp Mask)</span><span id="upSharpVal" class="tabular">45%</span></div>
-        <input id="upSharp" class="ht-range" type="range" min="0" max="100" step="1" value="45" />
+        <div class="ht-label-row"><span>Adaptive Sharpen (CAS)</span><span id="upSharpVal" class="tabular">55%</span></div>
+        <input id="upSharp" class="ht-range" type="range" min="0" max="100" step="1" value="55" />
       </div>
 
       <div class="ht-field">
-        <div class="ht-label-row"><span>Contrast &amp; Clarity</span><span id="upContrastVal" class="tabular">+10%</span></div>
-        <input id="upContrast" class="ht-range" type="range" min="-20" max="50" step="1" value="10" />
+        <div class="ht-label-row"><span>Contrast &amp; Clarity</span><span id="upContrastVal" class="tabular">+6%</span></div>
+        <input id="upContrast" class="ht-range" type="range" min="-20" max="40" step="1" value="6" />
       </div>
 
       <div class="ht-field">
-        <div class="ht-label-row"><span>Denoise Smoothing</span><span id="upDenoiseVal" class="tabular">15%</span></div>
-        <input id="upDenoise" class="ht-range" type="range" min="0" max="100" step="1" value="15" />
+        <div class="ht-label-row"><span>Denoise Smoothing</span><span id="upDenoiseVal" class="tabular">12%</span></div>
+        <input id="upDenoise" class="ht-range" type="range" min="0" max="100" step="1" value="12" />
       </div>
+
+      <details class="up-adv">
+        <summary>Advanced Options</summary>
+        <div id="upTileField" class="ht-field">
+          <div class="ht-label-row"><span>AI Tile Size (lower = less RAM)</span></div>
+          <select id="upTileSize" class="ht-select">
+            <option value="128">128 px (safe for low-RAM devices)</option>
+            <option value="192" selected>192 px (balanced default)</option>
+            <option value="256">256 px (faster on strong PCs)</option>
+          </select>
+        </div>
+        <div class="ht-field">
+          <div class="ht-label-row"><span>Vibrance</span><span id="upVibVal" class="tabular">+4%</span></div>
+          <input id="upVib" class="ht-range" type="range" min="-30" max="40" step="1" value="4" />
+        </div>
+        <label class="up-check" for="upBlendOrig">
+          <span>Blend fine detail with original</span>
+          <span id="upBlendVal" class="tabular">100%</span>
+        </label>
+        <input id="upBlendOrig" class="ht-range" type="range" min="30" max="100" step="1" value="100" />
+      </details>
 
       <div class="up-divider"></div>
 
@@ -247,8 +377,8 @@
       </div>
 
       <div id="upQualField" class="ht-field" hidden>
-        <div class="ht-label-row"><span>Quality</span><span id="upQualVal" class="tabular">92%</span></div>
-        <input id="upQual" class="ht-range" type="range" min="60" max="100" step="1" value="92" />
+        <div class="ht-label-row"><span>Quality</span><span id="upQualVal" class="tabular">94%</span></div>
+        <input id="upQual" class="ht-range" type="range" min="60" max="100" step="1" value="94" />
       </div>
 
       <div class="up-export-stack">
@@ -261,7 +391,7 @@
         </div>
         <div id="upVideoHint" class="up-note" hidden>
           <span class="ms sm">info</span>
-          <span>Video upscaling uses FFmpeg.wasm <code>lanczos</code> scaling + <code>unsharp</code> filter with audio preserved.</span>
+          <span>Video upscaling uses FFmpeg.wasm <code>lanczos+accurate_rnd</code> scaling + gentle <code>hqdn3d</code> denoise + <code>unsharp</code> + <code>eq</code> with audio preserved. Use <strong>AI</strong> on a single frame or grab it in Frame Grabber for Swin2SR photo upscaling.</span>
         </div>
       </div>
     </aside>
@@ -277,52 +407,278 @@
   const { mountShell, toast, saveBlob, fmtTime, fmtBytes, wireDropzone } = window.HeliumShell;
   mountShell({
     activeId: 'upscale',
-    title: 'Upscaler',
-    subtitle: '2x / 4x / 4K sharpen & enhance with split preview'
+    title: 'AI Upscaler',
+    subtitle: 'Swin2SR AI 2x/4x super-resolution & Lanczos-3 + CAS'
   });
 
+  const AI_MODELS = {
+    'lightweight-2x': {
+      id: 'Xenova/swin2SR-lightweight-x2-64',
+      scale: 2,
+      dtype: 'fp32',
+      label: 'Swin2SR Lightweight 2x',
+      desc: '<strong>Swin2SR Lightweight 2x</strong> (~8 MB FP32, cached locally). Fast neural detail reconstruction that works smoothly on laptops &amp; phones.'
+    },
+    'classical-2x': {
+      id: 'Xenova/swin2SR-classical-sr-x2-64',
+      scale: 2,
+      dtype: 'q8',
+      label: 'Swin2SR Classical 2x',
+      desc: '<strong>Swin2SR Classical 2x</strong> (~22 MB quantized, cached locally). Razor-sharp 2x edges for screenshots, text, UI, and clean artwork.'
+    },
+    'realworld-4x': {
+      id: 'Xenova/swin2SR-realworld-sr-x4-64-bsrgan-psnr',
+      scale: 4,
+      dtype: 'q8',
+      label: 'Swin2SR Real-World 4x',
+      desc: '<strong>Swin2SR Real-World 4x</strong> (cached locally). Deep neural 4x reconstruction trained on noisy, blurry real-world photos and thumbnails.'
+    },
+    'compressed-4x': {
+      id: 'Xenova/swin2SR-compressed-sr-x4-48',
+      scale: 4,
+      dtype: 'q8',
+      label: 'Swin2SR JPEG Fix 4x',
+      desc: '<strong>Swin2SR JPEG Fix 4x</strong> (cached locally). Removes heavy JPEG / social-media compression blocks while reconstructing crisp 4x detail.'
+    }
+  };
+
+  // Dedicated module Web Worker for Swin2SR tiled inference so the UI stays 100% responsive
+  const AI_WORKER_SRC = `
+    import { pipeline, RawImage, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2';
+    env.allowLocalModels = false;
+    env.useBrowserCache = true;
+    // Keep ONNX WASM single-threaded or auto safely
+    let cachedModelId = '';
+    let cachedDtype = '';
+    let upscaler = null;
+
+    async function loadModel(modelId, dtype) {
+      if (upscaler && cachedModelId === modelId && cachedDtype === dtype) return upscaler;
+      self.postMessage({ type: 'status', text: 'Downloading AI model (cached after first run)...', pct: 0.04 });
+      const progressCb = (info) => {
+        if (info && info.status === 'progress' && typeof info.progress === 'number') {
+          self.postMessage({
+            type: 'status',
+            text: 'Loading ' + (info.file || 'model') + '...',
+            pct: Math.min(0.98, info.progress / 100)
+          });
+        }
+      };
+      const tryDtypes = dtype === 'fp32' ? ['fp32'] : [dtype, 'fp32'];
+      let lastErr = null;
+      for (const dt of tryDtypes) {
+        try {
+          upscaler = await pipeline('image-to-image', modelId, {
+            device: 'wasm',
+            dtype: dt,
+            progress_callback: progressCb
+          });
+          cachedModelId = modelId;
+          cachedDtype = dt;
+          return upscaler;
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error('Failed to load AI model');
+    }
+
+    function cropRgba(src, srcW, srcH, sx, sy, sw, sh) {
+      const out = new Uint8ClampedArray(sw * sh * 4);
+      for (let y = 0; y < sh; y++) {
+        const cy = Math.min(srcH - 1, Math.max(0, sy + y));
+        for (let x = 0; x < sw; x++) {
+          const cx = Math.min(srcW - 1, Math.max(0, sx + x));
+          const si = (cy * srcW + cx) * 4;
+          const di = (y * sw + x) * 4;
+          out[di] = src[si];
+          out[di + 1] = src[si + 1];
+          out[di + 2] = src[si + 2];
+          out[di + 3] = 255;
+        }
+      }
+      return out;
+    }
+
+    function toRgba(rawImg) {
+      const w = rawImg.width;
+      const h = rawImg.height;
+      const ch = rawImg.channels;
+      const d = rawImg.data;
+      if (ch === 4) return new Uint8ClampedArray(d);
+      const out = new Uint8ClampedArray(w * h * 4);
+      for (let i = 0; i < w * h; i++) {
+        const si = i * ch;
+        const di = i * 4;
+        out[di] = d[si];
+        out[di + 1] = ch >= 2 ? d[si + 1] : d[si];
+        out[di + 2] = ch >= 3 ? d[si + 2] : d[si];
+        out[di + 3] = 255;
+      }
+      return out;
+    }
+
+    self.onmessage = async (e) => {
+      const { modelId, dtype, scale, tileSize, srcW, srcH, rgba } = e.data;
+      try {
+        const pipe = await loadModel(modelId, dtype);
+        const src = new Uint8ClampedArray(rgba);
+
+        const outW = srcW * scale;
+        const outH = srcH * scale;
+        const acc = new Float32Array(outW * outH * 3);
+        const wts = new Float32Array(outW * outH);
+
+        const overlap = Math.min(16, Math.floor(tileSize * 0.12));
+        const step = Math.max(32, tileSize - overlap * 2);
+
+        const xs = [];
+        for (let x = 0; x < srcW; x += step) {
+          xs.push(Math.min(x, Math.max(0, srcW - tileSize)));
+          if (x + tileSize >= srcW) break;
+        }
+        const ys = [];
+        for (let y = 0; y < srcH; y += step) {
+          ys.push(Math.min(y, Math.max(0, srcH - tileSize)));
+          if (y + tileSize >= srcH) break;
+        }
+
+        const total = xs.length * ys.length;
+        let done = 0;
+
+        for (let yi = 0; yi < ys.length; yi++) {
+          for (let xi = 0; xi < xs.length; xi++) {
+            const tx = xs[xi];
+            const ty = ys[yi];
+            const tw = Math.min(tileSize, srcW - tx);
+            const th = Math.min(tileSize, srcH - ty);
+
+            self.postMessage({
+              type: 'status',
+              text: 'AI upscaling tile ' + (done + 1) + ' / ' + total + '...',
+              pct: 0.05 + (done / total) * 0.9
+            });
+
+            const tileRgba = cropRgba(src, srcW, srcH, tx, ty, tw, th);
+            const rawIn = new RawImage(tileRgba, tw, th, 4);
+            const result = await pipe(rawIn);
+            const outImg = Array.isArray(result) ? result[0] : result;
+            const outRgba = toRgba(outImg);
+            const rw = outImg.width;
+            const rh = outImg.height;
+            const sxRatio = rw / tw;
+            const syRatio = rh / th;
+            const fade = Math.max(2, Math.round(overlap * scale));
+
+            const isLeft = tx === 0;
+            const isTop = ty === 0;
+            const isRight = tx + tw >= srcW;
+            const isBottom = ty + th >= srcH;
+
+            for (let oy = 0; oy < th * scale; oy++) {
+              const gy = ty * scale + oy;
+              if (gy >= outH) break;
+              const ry = Math.min(rh - 1, Math.round(oy * (syRatio / scale)));
+              let wy = 1;
+              if (!isTop && oy < fade) wy = Math.min(wy, (oy + 1) / (fade + 1));
+              if (!isBottom && oy >= th * scale - fade) wy = Math.min(wy, (th * scale - oy) / (fade + 1));
+
+              for (let ox = 0; ox < tw * scale; ox++) {
+                const gx = tx * scale + ox;
+                if (gx >= outW) break;
+                const rx = Math.min(rw - 1, Math.round(ox * (sxRatio / scale)));
+                let wx = 1;
+                if (!isLeft && ox < fade) wx = Math.min(wx, (ox + 1) / (fade + 1));
+                if (!isRight && ox >= tw * scale - fade) wx = Math.min(wx, (tw * scale - ox) / (fade + 1));
+
+                const w = Math.max(0.01, wx * wy);
+                const si = (ry * rw + rx) * 4;
+                const di = gy * outW + gx;
+                acc[di * 3] += outRgba[si] * w;
+                acc[di * 3 + 1] += outRgba[si + 1] * w;
+                acc[di * 3 + 2] += outRgba[si + 2] * w;
+                wts[di] += w;
+              }
+            }
+            done++;
+          }
+        }
+
+        const finalRgba = new Uint8ClampedArray(outW * outH * 4);
+        for (let i = 0; i < outW * outH; i++) {
+          const w = wts[i] || 1;
+          finalRgba[i * 4] = Math.round(acc[i * 3] / w);
+          finalRgba[i * 4 + 1] = Math.round(acc[i * 3 + 1] / w);
+          finalRgba[i * 4 + 2] = Math.round(acc[i * 3 + 2] / w);
+          finalRgba[i * 4 + 3] = 255;
+        }
+        self.postMessage({ type: 'done', width: outW, height: outH, rgba: finalRgba.buffer }, [finalRgba.buffer]);
+      } catch (err) {
+        self.postMessage({ type: 'error', message: err && err.message ? err.message : String(err) });
+      }
+    };
+  `;
+
+  const $ = id => document.getElementById(id);
   const els = {
-    dropCard: document.getElementById('upDropCard'),
-    drop: document.getElementById('upDrop'),
-    pickBtn: document.getElementById('upPickBtn'),
-    fileInput: document.getElementById('upFileInput'),
-    workspace: document.getElementById('upWorkspace'),
-    filePill: document.getElementById('upFilePill'),
-    sizePill: document.getElementById('upSizePill'),
-    typePill: document.getElementById('upTypePill'),
-    replaceBtn: document.getElementById('upReplaceBtn'),
-    resetBtn: document.getElementById('upResetBtn'),
-    stage: document.getElementById('upStage'),
-    canvas: document.getElementById('upCanvas'),
-    vidCtrl: document.getElementById('upVidCtrl'),
-    vidPlayBtn: document.getElementById('upVidPlayBtn'),
-    vidPlayIcon: document.getElementById('upVidPlayIcon'),
-    vidScrub: document.getElementById('upVidScrub'),
-    vidTime: document.getElementById('upVidTime'),
-    splitRange: document.getElementById('upSplitRange'),
-    splitVal: document.getElementById('upSplitVal'),
-    progCard: document.getElementById('upProgCard'),
-    progText: document.getElementById('upProgText'),
-    progPct: document.getElementById('upProgPct'),
-    progFill: document.getElementById('upProgFill'),
-    scaleBadge: document.getElementById('upScaleBadge'),
-    inRes: document.getElementById('upInRes'),
-    outRes: document.getElementById('upOutRes'),
-    sharp: document.getElementById('upSharp'),
-    sharpVal: document.getElementById('upSharpVal'),
-    contrast: document.getElementById('upContrast'),
-    contrastVal: document.getElementById('upContrastVal'),
-    denoise: document.getElementById('upDenoise'),
-    denoiseVal: document.getElementById('upDenoiseVal'),
-    format: document.getElementById('upFormat'),
-    qualField: document.getElementById('upQualField'),
-    qual: document.getElementById('upQual'),
-    qualVal: document.getElementById('upQualVal'),
-    exportBtn: document.getElementById('upExportBtn'),
-    exportLabel: document.getElementById('upExportLabel'),
-    capNote: document.getElementById('upCapNote'),
-    capText: document.getElementById('upCapText'),
-    videoHint: document.getElementById('upVideoHint')
+    dropCard: $('upDropCard'),
+    drop: $('upDrop'),
+    pickBtn: $('upPickBtn'),
+    fileInput: $('upFileInput'),
+    workspace: $('upWorkspace'),
+    filePill: $('upFilePill'),
+    sizePill: $('upSizePill'),
+    typePill: $('upTypePill'),
+    replaceBtn: $('upReplaceBtn'),
+    resetBtn: $('upResetBtn'),
+    stage: $('upStage'),
+    canvas: $('upCanvas'),
+    modeTag: $('upModeTag'),
+    rightTag: $('upRightTag'),
+    vidCtrl: $('upVidCtrl'),
+    vidPlayBtn: $('upVidPlayBtn'),
+    vidPlayIcon: $('upVidPlayIcon'),
+    vidScrub: $('upVidScrub'),
+    vidTime: $('upVidTime'),
+    splitRange: $('upSplitRange'),
+    splitVal: $('upSplitVal'),
+    progCard: $('upProgCard'),
+    progText: $('upProgText'),
+    progPct: $('upProgPct'),
+    progFill: $('upProgFill'),
+    cancelBtn: $('upCancelBtn'),
+    scaleBadge: $('upScaleBadge'),
+    inRes: $('upInRes'),
+    outRes: $('upOutRes'),
+    engineWrap: $('upEngineWrap'),
+    aiPanel: $('upAiPanel'),
+    aiModel: $('upAiModel'),
+    modelDesc: $('upModelDesc'),
+    runAiBtn: $('upRunAiBtn'),
+    aiWarn: $('upAiWarn'),
+    aiWarnText: $('upAiWarnText'),
+    scaleWrap: $('upScaleWrap'),
+    sharp: $('upSharp'),
+    sharpVal: $('upSharpVal'),
+    contrast: $('upContrast'),
+    contrastVal: $('upContrastVal'),
+    denoise: $('upDenoise'),
+    denoiseVal: $('upDenoiseVal'),
+    tileField: $('upTileField'),
+    tileSize: $('upTileSize'),
+    vib: $('upVib'),
+    vibVal: $('upVibVal'),
+    blendOrig: $('upBlendOrig'),
+    blendVal: $('upBlendVal'),
+    format: $('upFormat'),
+    qualField: $('upQualField'),
+    qual: $('upQual'),
+    qualVal: $('upQualVal'),
+    exportBtn: $('upExportBtn'),
+    exportLabel: $('upExportLabel'),
+    capNote: $('upCapNote'),
+    capText: $('upCapText'),
+    videoHint: $('upVideoHint')
   };
 
   let state = {
@@ -333,15 +689,23 @@
     video: null,
     srcW: 0,
     srcH: 0,
+    engine: 'ai',
+    aiModelKey: 'lightweight-2x',
     scaleMode: '2x',
-    sharp: 45,
-    contrast: 10,
-    denoise: 15,
+    sharp: 55,
+    contrast: 6,
+    denoise: 12,
+    vib: 4,
+    blend: 100,
+    zoom: 'fit',
     split: 0.5,
-    busy: false
+    busy: false,
+    hasAiResult: false,
+    aiResultKey: ''
   };
 
-  // Cached preview buffers so dragging the split slider is 60fps instant
+  let aiWorker = null;
+  let aiBaseCanvas = null;      // Pure raw Swin2SR neural output canvas
   let previewOrigCanvas = document.createElement('canvas');
   let previewEnhCanvas = document.createElement('canvas');
   let previewW = 0;
@@ -349,19 +713,30 @@
   let renderTimer = 0;
   let vidRaf = 0;
 
+  if (/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
+    els.tileSize.value = '128';
+  }
+
   function computeTargetSize(srcW, srcH, mode, isVideo) {
     let tw = srcW;
     let th = srcH;
+    if (!isVideo && state.engine === 'ai') {
+      const m = AI_MODELS[state.aiModelKey];
+      // For very large photos, gently cap AI input edge so browser stays fast & stable
+      const maxAiIn = m.scale === 4 ? 768 : 1280;
+      const inScale = Math.min(1, maxAiIn / Math.max(srcW, srcH));
+      tw = Math.round(srcW * inScale) * m.scale;
+      th = Math.round(srcH * inScale) * m.scale;
+      return { w: tw, h: th, capped: inScale < 1, inW: Math.round(srcW * inScale), inH: Math.round(srcH * inScale) };
+    }
     if (mode === '2x') { tw = srcW * 2; th = srcH * 2; }
     else if (mode === '4x') { tw = srcW * 4; th = srcH * 4; }
     else if (mode === '1080p') {
-      const targetLong = 1920;
-      const ratio = targetLong / Math.max(srcW, srcH);
+      const ratio = 1920 / Math.max(srcW, srcH);
       tw = Math.round(srcW * ratio);
       th = Math.round(srcH * ratio);
     } else if (mode === '4k') {
-      const targetLong = 3840;
-      const ratio = targetLong / Math.max(srcW, srcH);
+      const ratio = 3840 / Math.max(srcW, srcH);
       tw = Math.round(srcW * ratio);
       th = Math.round(srcH * ratio);
     }
@@ -374,34 +749,64 @@
       th = Math.round(th * s);
       capped = true;
     }
-    // Even dimensions required by H.264 / yuv420p video codecs
     if (isVideo) {
       tw = Math.max(2, tw - (tw % 2));
       th = Math.max(2, th - (th % 2));
     }
-    return { w: Math.max(1, tw), h: Math.max(1, th), capped };
+    return { w: Math.max(1, tw), h: Math.max(1, th), capped, inW: srcW, inH: srcH };
   }
 
   function updateMetrics() {
     if (!state.srcW || !state.srcH) return;
     const t = computeTargetSize(state.srcW, state.srcH, state.scaleMode, state.isVideo);
-    els.inRes.textContent = `${state.srcW} × ${state.srcH}`;
-    els.outRes.textContent = `${t.w} × ${t.h}`;
-    els.scaleBadge.textContent = `${(t.w / state.srcW).toFixed(2)}×`;
+    els.inRes.textContent = `${state.srcW} x ${state.srcH}`;
+    els.outRes.textContent = `${t.w} x ${t.h}`;
+    els.scaleBadge.textContent = `${(t.w / state.srcW).toFixed(2)}x`;
     els.capNote.hidden = !t.capped;
     if (t.capped) {
-      els.capText.textContent = `Capped to max ${state.isVideo ? '3840px' : '6144px'} edge for safe local processing.`;
+      els.capText.textContent = (!state.isVideo && state.engine === 'ai')
+        ? `AI input auto-scaled to ${t.inW}x${t.inH} before ${AI_MODELS[state.aiModelKey].scale}x reconstruction so your browser stays fast.`
+        : `Capped to max ${state.isVideo ? '3840px' : '6144px'} edge for safe local processing.`;
+    }
+    const showAiWarn = !state.isVideo && state.engine === 'ai' && (state.srcW * state.srcH > 640 * 640);
+    els.aiWarn.hidden = !showAiWarn;
+    if (showAiWarn) {
+      els.aiWarnText.textContent = `Running tiled Swin2SR on ${t.inW}x${t.inH}. On CPU/laptop this may take 15-60s (progress shown live, cancelable anytime).`;
     }
     els.sharpVal.textContent = `${state.sharp}%`;
     els.contrastVal.textContent = `${state.contrast >= 0 ? '+' : ''}${state.contrast}%`;
     els.denoiseVal.textContent = `${state.denoise}%`;
+    els.vibVal.textContent = `${state.vib >= 0 ? '+' : ''}${state.vib}%`;
+    els.blendVal.textContent = `${state.blend}%`;
     els.qualVal.textContent = `${els.qual.value}%`;
+
+    const isAiActive = !state.isVideo && state.engine === 'ai' && state.hasAiResult;
+    els.modeTag.hidden = !isAiActive;
+    if (isAiActive) {
+      els.modeTag.textContent = `${AI_MODELS[state.aiModelKey].label} READY`;
+      els.rightTag.textContent = AI_MODELS[state.aiModelKey].label;
+    } else if (!state.isVideo && state.engine === 'ai') {
+      els.rightTag.textContent = 'Preview (Lanczos-3)';
+    } else {
+      els.rightTag.textContent = state.isVideo ? 'Lanczos + Unsharp' : 'Lanczos-3 + CAS';
+    }
+  }
+
+  function syncEngineUi() {
+    const isAi = !state.isVideo && state.engine === 'ai';
+    els.engineWrap.hidden = state.isVideo;
+    els.aiPanel.hidden = !isAi;
+    els.tileField.hidden = !isAi;
+    els.scaleWrap.hidden = isAi;
+    els.modelDesc.innerHTML = AI_MODELS[state.aiModelKey].desc;
+    document.querySelectorAll('.up-eng-btn').forEach(b => b.classList.toggle('active', b.dataset.eng === state.engine));
+    updateMetrics();
   }
 
   function syncExportFormats() {
     els.format.innerHTML = '';
     const opts = state.isVideo
-      ? [{ value: 'mp4', label: 'MP4 (H.264 + Lanczos)' }, { value: 'webm', label: 'WebM (VP9 + Lanczos)' }]
+      ? [{ value: 'mp4', label: 'MP4 (H.264 + Lanczos)' }, { value: 'webm', label: 'WebM (VP8 + Vorbis + Lanczos)' }]
       : [{ value: 'png', label: 'PNG (Lossless)' }, { value: 'webp', label: 'WebP (Crisp & compact)' }, { value: 'jpeg', label: 'JPEG (High compatibility)' }];
     for (const o of opts) {
       const el = document.createElement('option');
@@ -415,52 +820,116 @@
   function syncFormatUi() {
     const fmt = els.format.value;
     els.qualField.hidden = state.isVideo || fmt === 'png';
-    els.exportLabel.textContent = state.isVideo
-      ? `Export Upscaled ${fmt.toUpperCase()}`
-      : `Export Upscaled ${fmt.toUpperCase()}`;
+    els.exportLabel.textContent = `Export Upscaled ${fmt.toUpperCase()}`;
   }
 
-  // Multi-pass progressive canvas upscaling (2x step-ups for crispness)
-  function multiPassDraw(source, srcW, srcH, dstW, dstH) {
-    let curW = srcW;
-    let curH = srcH;
-    let curCanvas = document.createElement('canvas');
-    curCanvas.width = srcW;
-    curCanvas.height = srcH;
-    const c0 = curCanvas.getContext('2d');
-    c0.drawImage(source, 0, 0, srcW, srcH);
-
-    while (curW * 2 < dstW || curH * 2 < dstH) {
-      const nextW = Math.min(dstW, curW * 2);
-      const nextH = Math.min(dstH, curH * 2);
-      const step = document.createElement('canvas');
-      step.width = nextW;
-      step.height = nextH;
-      const sc = step.getContext('2d');
-      sc.imageSmoothingEnabled = true;
-      sc.imageSmoothingQuality = 'high';
-      sc.drawImage(curCanvas, 0, 0, curW, curH, 0, 0, nextW, nextH);
-      curCanvas = step;
-      curW = nextW;
-      curH = nextH;
-      if (curW === dstW && curH === dstH) break;
-    }
-
-    if (curW !== dstW || curH !== dstH) {
-      const finalC = document.createElement('canvas');
-      finalC.width = dstW;
-      finalC.height = dstH;
-      const fc = finalC.getContext('2d');
-      fc.imageSmoothingEnabled = true;
-      fc.imageSmoothingQuality = 'high';
-      fc.drawImage(curCanvas, 0, 0, curW, curH, 0, 0, dstW, dstH);
-      curCanvas = finalC;
-    }
-    return curCanvas;
+  // ---- True Separable Lanczos-3 Resampler (vastly sharper than bilinear drawImage) ----
+  function sinc(x) {
+    if (x === 0) return 1;
+    const px = Math.PI * x;
+    return Math.sin(px) / px;
+  }
+  function lanczos3(x) {
+    const ax = Math.abs(x);
+    if (ax >= 3) return 0;
+    return sinc(x) * sinc(x / 3);
   }
 
-  // Fast 3x3 box-blur / denoise + Unsharp Mask + Contrast/Clarity pixel pipeline
-  function applyEnhancePipeline(canvas, sharpPct, contrastPct, denoisePct) {
+  function buildLanczosWeights(srcLen, dstLen) {
+    const scale = srcLen / dstLen;
+    const support = scale > 1 ? 3 * scale : 3;
+    const normScale = scale > 1 ? 1 / scale : 1;
+    const table = new Array(dstLen);
+    for (let i = 0; i < dstLen; i++) {
+      const center = (i + 0.5) * scale - 0.5;
+      const left = Math.max(0, Math.floor(center - support));
+      const right = Math.min(srcLen - 1, Math.ceil(center + support));
+      const count = right - left + 1;
+      const idx = new Int32Array(count);
+      const wt = new Float32Array(count);
+      let sum = 0;
+      for (let j = 0; j < count; j++) {
+        const s = left + j;
+        const w = lanczos3((s - center) * normScale);
+        idx[j] = s;
+        wt[j] = w;
+        sum += w;
+      }
+      if (sum !== 0) {
+        for (let j = 0; j < count; j++) wt[j] /= sum;
+      }
+      table[i] = { idx, wt };
+    }
+    return table;
+  }
+
+  function lanczosResizeCanvas(source, srcW, srcH, dstW, dstH) {
+    const sc = document.createElement('canvas');
+    sc.width = srcW;
+    sc.height = srcH;
+    const sctx = sc.getContext('2d', { willReadFrequently: true });
+    sctx.drawImage(source, 0, 0, srcW, srcH);
+    const src = sctx.getImageData(0, 0, srcW, srcH).data;
+
+    // Horizontal pass
+    const tmp = new Float32Array(dstW * srcH * 4);
+    const wx = buildLanczosWeights(srcW, dstW);
+    for (let y = 0; y < srcH; y++) {
+      const rowOff = y * srcW;
+      const outOff = y * dstW;
+      for (let x = 0; x < dstW; x++) {
+        const { idx, wt } = wx[x];
+        let r = 0, g = 0, b = 0, a = 0;
+        for (let k = 0; k < idx.length; k++) {
+          const si = (rowOff + idx[k]) * 4;
+          const w = wt[k];
+          r += src[si] * w;
+          g += src[si + 1] * w;
+          b += src[si + 2] * w;
+          a += src[si + 3] * w;
+        }
+        const di = (outOff + x) * 4;
+        tmp[di] = r;
+        tmp[di + 1] = g;
+        tmp[di + 2] = b;
+        tmp[di + 3] = a;
+      }
+    }
+
+    // Vertical pass
+    const outCanvas = document.createElement('canvas');
+    outCanvas.width = dstW;
+    outCanvas.height = dstH;
+    const octx = outCanvas.getContext('2d');
+    const outImg = octx.createImageData(dstW, dstH);
+    const dst = outImg.data;
+    const wy = buildLanczosWeights(srcH, dstH);
+    for (let y = 0; y < dstH; y++) {
+      const { idx, wt } = wy[y];
+      const outOff = y * dstW;
+      for (let x = 0; x < dstW; x++) {
+        let r = 0, g = 0, b = 0, a = 0;
+        for (let k = 0; k < idx.length; k++) {
+          const si = (idx[k] * dstW + x) * 4;
+          const w = wt[k];
+          r += tmp[si] * w;
+          g += tmp[si + 1] * w;
+          b += tmp[si + 2] * w;
+          a += tmp[si + 3] * w;
+        }
+        const di = (outOff + x) * 4;
+        dst[di] = r < 0 ? 0 : r > 255 ? 255 : r;
+        dst[di + 1] = g < 0 ? 0 : g > 255 ? 255 : g;
+        dst[di + 2] = b < 0 ? 0 : b > 255 ? 255 : b;
+        dst[di + 3] = a < 0 ? 0 : a > 255 ? 255 : a;
+      }
+    }
+    octx.putImageData(outImg, 0, 0);
+    return outCanvas;
+  }
+
+  // ---- Edge-Preserving Denoise + AMD FidelityFX-style Contrast Adaptive Sharpening (CAS) ----
+  function applyEnhancePipeline(canvas, sharpPct, contrastPct, denoisePct, vibPct, origCanvas, blendPct) {
     const w = canvas.width;
     const h = canvas.height;
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -468,16 +937,25 @@
     const src = new Uint8ClampedArray(imgData.data);
     const out = imgData.data;
 
-    const doDenoise = denoisePct > 0;
-    const denoiseMix = (denoisePct / 100) * 0.65;
-    const doSharp = sharpPct > 0;
-    const sharpAmt = (sharpPct / 100) * 1.45;
-    const cFactor = 1 + contrastPct / 100;
+    // Optional blend with original (for tuning AI naturalness)
+    let origData = null;
+    if (origCanvas && blendPct < 100) {
+      const oc = document.createElement('canvas');
+      oc.width = w;
+      oc.height = h;
+      const octx = oc.getContext('2d');
+      octx.imageSmoothingEnabled = true;
+      octx.imageSmoothingQuality = 'high';
+      octx.drawImage(origCanvas, 0, 0, w, h);
+      origData = octx.getImageData(0, 0, w, h).data;
+    }
 
-    // Step 1: Edge-preserving light denoise smoothing when enabled
+    // 1. Bilateral-like denoise smoothing
     let base = src;
-    if (doDenoise) {
+    if (denoisePct > 0) {
       const smoothed = new Uint8ClampedArray(src.length);
+      const mix = (denoisePct / 100) * 0.65;
+      const thresh = 14 + denoisePct * 0.42;
       for (let y = 0; y < h; y++) {
         const y0 = Math.max(0, y - 1);
         const y1 = Math.min(h - 1, y + 1);
@@ -487,14 +965,10 @@
           const ci = (y * w + x) * 4;
           const cr = src[ci], cg = src[ci + 1], cb = src[ci + 2];
           let sr = 0, sg = 0, sb = 0, sw = 0;
-          const thresh = 14 + denoisePct * 0.45;
           for (let ny = y0; ny <= y1; ny++) {
             for (let nx = x0; nx <= x1; nx++) {
               const ni = (ny * w + nx) * 4;
-              const dr = Math.abs(src[ni] - cr);
-              const dg = Math.abs(src[ni + 1] - cg);
-              const db = Math.abs(src[ni + 2] - cb);
-              const diff = (dr + dg + db) * 0.333;
+              const diff = (Math.abs(src[ni] - cr) + Math.abs(src[ni + 1] - cg) + Math.abs(src[ni + 2] - cb)) * 0.3333;
               if (diff < thresh) {
                 const wt = 1 - diff / thresh;
                 sr += src[ni] * wt;
@@ -505,9 +979,9 @@
             }
           }
           if (sw > 0) {
-            smoothed[ci] = cr * (1 - denoiseMix) + (sr / sw) * denoiseMix;
-            smoothed[ci + 1] = cg * (1 - denoiseMix) + (sg / sw) * denoiseMix;
-            smoothed[ci + 2] = cb * (1 - denoiseMix) + (sb / sw) * denoiseMix;
+            smoothed[ci] = cr * (1 - mix) + (sr / sw) * mix;
+            smoothed[ci + 1] = cg * (1 - mix) + (sg / sw) * mix;
+            smoothed[ci + 2] = cb * (1 - mix) + (sb / sw) * mix;
           } else {
             smoothed[ci] = cr;
             smoothed[ci + 1] = cg;
@@ -519,7 +993,13 @@
       base = smoothed;
     }
 
-    // Step 2: 3x3 Unsharp mask (sharpen) + contrast/clarity around mid-gray
+    // 2. Contrast Adaptive Sharpening (CAS) with anti-ringing clamp + Contrast + Vibrance
+    const peak = -1 / (8 - (sharpPct / 100) * 3.0); // higher sharpPct -> stronger adaptive gain
+    const doCas = sharpPct > 0;
+    const cFactor = 1 + contrastPct / 100;
+    const vibAmt = vibPct / 100;
+    const aiBlend = blendPct / 100;
+
     for (let y = 0; y < h; y++) {
       const ym = Math.max(0, y - 1) * w;
       const yc = y * w;
@@ -532,23 +1012,52 @@
         let g = base[i + 1];
         let b = base[i + 2];
 
-        if (doSharp) {
-          const iL = (yc + xm) * 4;
-          const iR = (yc + xp) * 4;
+        if (doCas) {
           const iU = (ym + x) * 4;
           const iD = (yp + x) * 4;
-          const blurR = (base[iL] + base[iR] + base[iU] + base[iD] + r * 2) / 6;
-          const blurG = (base[iL + 1] + base[iR + 1] + base[iU + 1] + base[iD + 1] + g * 2) / 6;
-          const blurB = (base[iL + 2] + base[iR + 2] + base[iU + 2] + base[iD + 2] + b * 2) / 6;
-          r += (r - blurR) * sharpAmt;
-          g += (g - blurG) * sharpAmt;
-          b += (b - blurB) * sharpAmt;
+          const iL = (yc + xm) * 4;
+          const iR = (yc + xp) * 4;
+          for (let ch = 0; ch < 3; ch++) {
+            const c = base[i + ch] / 255;
+            const u = base[iU + ch] / 255;
+            const d = base[iD + ch] / 255;
+            const l = base[iL + ch] / 255;
+            const rr = base[iR + ch] / 255;
+            const mn = Math.min(c, u, d, l, rr);
+            const mx = Math.max(c, u, d, l, rr);
+            // Adaptive amplitude prevents clipping halos on high-contrast edges
+            const amp = Math.sqrt(Math.max(0, Math.min(mn, 1 - mx) / Math.max(0.0001, mx)));
+            const wt = amp * peak;
+            const val = (c + wt * (u + d + l + rr)) / (1 + 4 * wt);
+            // Anti-ringing clamp to local neighborhood min..max
+            const clamped = Math.max(mn, Math.min(mx, val)) * 255;
+            if (ch === 0) r = clamped;
+            else if (ch === 1) g = clamped;
+            else b = clamped;
+          }
         }
 
         if (contrastPct !== 0) {
           r = (r - 128) * cFactor + 128;
           g = (g - 128) * cFactor + 128;
           b = (b - 128) * cFactor + 128;
+        }
+
+        if (vibPct !== 0) {
+          const mx = Math.max(r, g, b);
+          const mn = Math.min(r, g, b);
+          const avg = (r + g + b) / 3;
+          const sat = (mx - mn) / 255;
+          const boost = vibAmt * (1 - sat * 0.75);
+          r += (r - avg) * boost;
+          g += (g - avg) * boost;
+          b += (b - avg) * boost;
+        }
+
+        if (origData && aiBlend < 1) {
+          r = origData[i] * (1 - aiBlend) + r * aiBlend;
+          g = origData[i + 1] * (1 - aiBlend) + g * aiBlend;
+          b = origData[i + 2] * (1 - aiBlend) + b * aiBlend;
         }
 
         out[i] = r;
@@ -564,27 +1073,58 @@
     return state.isVideo ? state.video : state.img;
   }
 
+  // Build TRUE upscaled preview buffers (fixes old bug where preview was capped to 1x source size!)
   function rebuildPreviewBuffers() {
     const src = currentSource();
     if (!src || !state.srcW || !state.srcH) return;
 
-    const maxPreview = 1080;
-    const scale = Math.min(1, maxPreview / Math.max(state.srcW, state.srcH));
-    // Preview keeps crisp detail proportional to output without blocking UI
-    previewW = Math.max(120, Math.round(state.srcW * scale));
-    previewH = Math.max(120, Math.round(state.srcH * scale));
+    const target = computeTargetSize(state.srcW, state.srcH, state.scaleMode, state.isVideo);
+    const maxPreviewEdge = 1600;
+    const pScale = Math.min(1, maxPreviewEdge / Math.max(target.w, target.h));
+    previewW = Math.max(120, Math.round(target.w * pScale));
+    previewH = Math.max(120, Math.round(target.h * pScale));
 
+    // Left side: ORIGINAL (crisp nearest/pixelated when zoomed in so difference is crystal clear!)
     previewOrigCanvas.width = previewW;
     previewOrigCanvas.height = previewH;
     const octx = previewOrigCanvas.getContext('2d');
     octx.imageSmoothingEnabled = false;
     octx.drawImage(src, 0, 0, previewW, previewH);
 
-    // Enhanced preview uses smooth multi-pass draw + enhancement filters
-    previewEnhCanvas = multiPassDraw(src, state.srcW, state.srcH, previewW, previewH);
-    applyEnhancePipeline(previewEnhCanvas, state.sharp, state.contrast, state.denoise);
+    // Right side: AI result if computed for current model, else TRUE Lanczos-3 + CAS!
+    const useAi = !state.isVideo && state.engine === 'ai' && state.hasAiResult && aiBaseCanvas;
+    if (useAi) {
+      previewEnhCanvas = document.createElement('canvas');
+      previewEnhCanvas.width = previewW;
+      previewEnhCanvas.height = previewH;
+      const ectx = previewEnhCanvas.getContext('2d');
+      ectx.imageSmoothingEnabled = true;
+      ectx.imageSmoothingQuality = 'high';
+      ectx.drawImage(aiBaseCanvas, 0, 0, previewW, previewH);
+      applyEnhancePipeline(previewEnhCanvas, Math.round(state.sharp * 0.35), state.contrast, 0, state.vib, src, state.blend);
+    } else {
+      previewEnhCanvas = lanczosResizeCanvas(src, state.srcW, state.srcH, previewW, previewH);
+      applyEnhancePipeline(previewEnhCanvas, state.sharp, state.contrast, state.denoise, state.vib, null, 100);
+    }
 
+    updateMetrics();
     drawSplit();
+  }
+
+  function applyZoomLayout() {
+    const c = els.canvas;
+    if (!previewW || !previewH) return;
+    if (state.zoom === 'fit') {
+      els.stage.classList.remove('zoomed', 'pan-mode');
+      c.style.width = '';
+      c.style.height = '';
+    } else {
+      const z = Number(state.zoom) || 1;
+      els.stage.classList.add('zoomed', 'pan-mode');
+      c.style.width = `${Math.round(previewW * z)}px`;
+      c.style.height = `${Math.round(previewH * z)}px`;
+    }
+    document.querySelectorAll('.up-zoom-btn').forEach(b => b.classList.toggle('active', b.dataset.zoom === String(state.zoom)));
   }
 
   function drawSplit() {
@@ -598,7 +1138,6 @@
     const splitX = Math.round(previewW * state.split);
 
     ctx.clearRect(0, 0, previewW, previewH);
-    // Left half: Original
     ctx.save();
     ctx.beginPath();
     ctx.rect(0, 0, splitX, previewH);
@@ -606,7 +1145,6 @@
     ctx.drawImage(previewOrigCanvas, 0, 0);
     ctx.restore();
 
-    // Right half: Enhanced
     ctx.save();
     ctx.beginPath();
     ctx.rect(splitX, 0, previewW - splitX, previewH);
@@ -614,12 +1152,11 @@
     ctx.drawImage(previewEnhCanvas, 0, 0);
     ctx.restore();
 
-    // Divider line & monochrome drag handle
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(splitX - 1, 0, 2, previewH);
 
     const hy = previewH / 2;
-    const hr = Math.max(12, Math.min(20, previewW * 0.022));
+    const hr = Math.max(12, Math.min(20, previewW * 0.02));
     ctx.beginPath();
     ctx.arc(splitX, hy, hr, 0, Math.PI * 2);
     ctx.fillStyle = '#000000';
@@ -628,7 +1165,6 @@
     ctx.strokeStyle = '#ffffff';
     ctx.stroke();
 
-    // Left / right chevron arrows inside handle
     const aw = hr * 0.34;
     ctx.beginPath();
     ctx.moveTo(splitX - aw * 0.6, hy - aw * 0.9);
@@ -642,79 +1178,183 @@
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.stroke();
+
+    applyZoomLayout();
   }
 
   function schedulePreviewRebuild() {
     clearTimeout(renderTimer);
-    renderTimer = setTimeout(rebuildPreviewBuffers, 45);
+    renderTimer = setTimeout(rebuildPreviewBuffers, 50);
   }
 
-  function setProgress(text, frac) {
+  function setProgress(text, frac, showCancel = false) {
     els.progCard.hidden = false;
     els.progText.textContent = text;
     const pct = Math.max(0, Math.min(100, Math.round(frac * 100)));
     els.progPct.textContent = `${pct}%`;
     els.progFill.style.width = `${pct}%`;
+    els.cancelBtn.hidden = !showCancel;
   }
 
-  function hideProgress() { els.progCard.hidden = true; }
+  function hideProgress() {
+    els.progCard.hidden = true;
+    els.cancelBtn.hidden = true;
+  }
 
   function setBusy(b) {
     state.busy = b;
     els.exportBtn.disabled = b;
+    els.runAiBtn.disabled = b;
   }
 
-  function baseName(name) {
-    return (name || 'upscaled').replace(/\.[^.]+$/, '');
+  function stopAiWorker() {
+    if (aiWorker) {
+      try { aiWorker.terminate(); } catch {}
+      aiWorker = null;
+    }
+    setBusy(false);
+    hideProgress();
+  }
+
+  async function runAiUpscale() {
+    if (!state.img || state.isVideo || state.busy) return;
+    const model = AI_MODELS[state.aiModelKey];
+    const target = computeTargetSize(state.srcW, state.srcH, state.scaleMode, false);
+    const tileSz = Number(els.tileSize.value) || 192;
+
+    setBusy(true);
+    setProgress(`Starting ${model.label}...`, 0.02, true);
+
+    try {
+      // Draw input at safe AI resolution (preserving aspect)
+      const inCanvas = document.createElement('canvas');
+      inCanvas.width = target.inW;
+      inCanvas.height = target.inH;
+      const ictx = inCanvas.getContext('2d');
+      ictx.imageSmoothingEnabled = true;
+      ictx.imageSmoothingQuality = 'high';
+      ictx.drawImage(state.img, 0, 0, target.inW, target.inH);
+      const rgba = ictx.getImageData(0, 0, target.inW, target.inH).data;
+
+      if (!aiWorker) {
+        const blobUrl = URL.createObjectURL(new Blob([AI_WORKER_SRC], { type: 'text/javascript' }));
+        aiWorker = new Worker(blobUrl, { type: 'module' });
+      }
+
+      const result = await new Promise((resolve, reject) => {
+        aiWorker.onmessage = (e) => {
+          const msg = e.data;
+          if (msg.type === 'status') {
+            setProgress(msg.text, msg.pct, true);
+          } else if (msg.type === 'done') {
+            resolve(msg);
+          } else if (msg.type === 'error') {
+            reject(new Error(msg.message || 'AI upscaling error'));
+          }
+        };
+        aiWorker.onerror = (err) => reject(new Error(err.message || 'AI worker crashed'));
+        const copy = new Uint8ClampedArray(rgba);
+        aiWorker.postMessage({
+          modelId: model.id,
+          dtype: model.dtype,
+          scale: model.scale,
+          tileSize: tileSz,
+          srcW: target.inW,
+          srcH: target.inH,
+          rgba: copy.buffer
+        }, [copy.buffer]);
+      });
+
+      const outC = document.createElement('canvas');
+      outC.width = result.width;
+      outC.height = result.height;
+      const octx = outC.getContext('2d');
+      const imgData = new ImageData(new Uint8ClampedArray(result.rgba), result.width, result.height);
+      octx.putImageData(imgData, 0, 0);
+
+      aiBaseCanvas = outC;
+      state.hasAiResult = true;
+      state.aiResultKey = state.aiModelKey;
+
+      setProgress(`${model.label} complete - ${result.width}x${result.height}`, 1, false);
+      toast(`AI upscaled to ${result.width}x${result.height}! Drag split to compare.`);
+      rebuildPreviewBuffers();
+      setTimeout(hideProgress, 2000);
+    } catch (err) {
+      console.error(err);
+      hideProgress();
+      toast(`AI upscale failed: ${err.message}`, true);
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function handleExport() {
     if (!state.file || state.busy) return;
-    setBusy(true);
     const fmt = els.format.value;
+    const ext = fmt === 'jpeg' ? 'jpg' : fmt;
     const target = computeTargetSize(state.srcW, state.srcH, state.scaleMode, state.isVideo);
 
+    // If user chose AI mode and hasn't run AI yet, run it automatically first!
+    if (!state.isVideo && state.engine === 'ai' && (!state.hasAiResult || state.aiResultKey !== state.aiModelKey)) {
+      await runAiUpscale();
+      if (!state.hasAiResult || state.aiResultKey !== state.aiModelKey) return;
+    }
+
+    setBusy(true);
     try {
       if (!state.isVideo) {
-        setProgress(`Upscaling to ${target.w} × ${target.h}…`, 0.25);
-        await new Promise(r => setTimeout(r, 20));
-        const outCanvas = multiPassDraw(state.img, state.srcW, state.srcH, target.w, target.h);
-        setProgress('Applying unsharp mask, clarity & denoise…', 0.62);
-        await new Promise(r => setTimeout(r, 20));
-        applyEnhancePipeline(outCanvas, state.sharp, state.contrast, state.denoise);
-        setProgress(`Encoding ${fmt.toUpperCase()}…`, 0.9);
+        let outCanvas;
+        if (state.engine === 'ai' && aiBaseCanvas) {
+          setProgress('Applying finishing clarity & exporting...', 0.75);
+          outCanvas = document.createElement('canvas');
+          outCanvas.width = aiBaseCanvas.width;
+          outCanvas.height = aiBaseCanvas.height;
+          const octx = outCanvas.getContext('2d');
+          octx.drawImage(aiBaseCanvas, 0, 0);
+          applyEnhancePipeline(outCanvas, Math.round(state.sharp * 0.35), state.contrast, 0, state.vib, state.img, state.blend);
+        } else {
+          setProgress(`Upscaling with Lanczos-3 to ${target.w}x${target.h}...`, 0.3);
+          await new Promise(r => setTimeout(r, 20));
+          outCanvas = lanczosResizeCanvas(state.img, state.srcW, state.srcH, target.w, target.h);
+          setProgress('Applying Contrast Adaptive Sharpening...', 0.7);
+          await new Promise(r => setTimeout(r, 20));
+          applyEnhancePipeline(outCanvas, state.sharp, state.contrast, state.denoise, state.vib, null, 100);
+        }
+
         const mime = fmt === 'png' ? 'image/png' : fmt === 'webp' ? 'image/webp' : 'image/jpeg';
         const q = fmt === 'png' ? undefined : Number(els.qual.value) / 100;
         const blob = await new Promise((resolve, reject) => {
           outCanvas.toBlob(b => b ? resolve(b) : reject(new Error('Canvas encoding failed')), mime, q);
         });
-        saveBlob(blob, `${baseName(state.file.name)}-${target.w}x${target.h}.${fmt === 'jpeg' ? 'jpg' : fmt}`);
+        const saved = saveBlob(blob, `heliumtools_upscale.${ext}`);
         setProgress('Export complete', 1);
-        toast(`Saved ${target.w}×${target.h} ${fmt.toUpperCase()} (${fmtBytes(blob.size)})`);
+        toast(`Saved ${saved} (${outCanvas.width}x${outCanvas.height}, ${fmtBytes(blob.size)})`);
         setTimeout(hideProgress, 1800);
       } else {
         const ff = await window.HeliumFFmpeg.getFFmpeg({
-          onStatus: s => setProgress(s, 0.14),
-          onProgress: p => setProgress(`Upscaling video to ${target.w}×${target.h}…`, 0.14 + p * 0.82)
+          onStatus: s => setProgress(s, 0.12),
+          onProgress: p => setProgress(`Upscaling video to ${target.w}x${target.h}...`, 0.12 + p * 0.84)
         });
-        const ext = window.HeliumFFmpeg.extOf(state.file.name, 'mp4');
-        const inName = `up_in.${ext}`;
+        const inExt = window.HeliumFFmpeg.extOf(state.file.name, 'mp4');
+        const inName = `up_in.${inExt}`;
         const outName = `up_out.${fmt}`;
         await window.HeliumFFmpeg.writeFile(ff, inName, state.file);
 
         const buildVf = (includeDenoise) => {
-          const filters = [`scale=${target.w}:${target.h}:flags=lanczos`];
+          const filters = [`scale=${target.w}:${target.h}:flags=lanczos+accurate_rnd+full_chroma_int`];
           if (includeDenoise && state.denoise > 0) {
-            const luma = ((state.denoise / 100) * 3.5).toFixed(2);
+            const luma = ((state.denoise / 100) * 3.0).toFixed(2);
             filters.push(`hqdn3d=${luma}:${(luma * 0.7).toFixed(2)}:4:3`);
           }
           if (state.sharp > 0) {
-            const amt = ((state.sharp / 100) * 1.8).toFixed(2);
+            const amt = ((state.sharp / 100) * 1.4).toFixed(2);
             filters.push(`unsharp=5:5:${amt}:5:5:0.0`);
           }
-          if (state.contrast !== 0) {
+          if (state.contrast !== 0 || state.vib !== 0) {
             const c = (1 + state.contrast / 100).toFixed(2);
-            filters.push(`eq=contrast=${c}`);
+            const sat = (1 + state.vib / 100).toFixed(2);
+            filters.push(`eq=contrast=${c}:saturation=${sat}`);
           }
           return filters.join(',');
         };
@@ -722,10 +1362,10 @@
         const runCmd = async (includeDenoise) => {
           const args = ['-y', '-i', inName, '-vf', buildVf(includeDenoise)];
           if (fmt === 'mp4') {
-            args.push('-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart');
+            args.push('-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart');
           } else {
             // @ffmpeg/core@0.12.6 traps on libvpx-vp9 and flaky libopus; use VP8 + Vorbis
-        args.push('-c:v', 'libvpx', '-crf', '28', '-b:v', '1500k', '-c:a', 'libvorbis', '-q:a', '4');
+            args.push('-c:v', 'libvpx', '-crf', '24', '-b:v', '2200k', '-c:a', 'libvorbis', '-q:a', '5');
           }
           args.push(outName);
           await ff.exec(args);
@@ -734,7 +1374,7 @@
         try {
           await runCmd(true);
         } catch {
-          setProgress('Retrying with core Lanczos + unsharp filters…', 0.25);
+          setProgress('Retrying with core Lanczos + unsharp filters...', 0.25);
           await runCmd(false);
         }
 
@@ -742,9 +1382,9 @@
         await window.HeliumFFmpeg.safeDelete(ff, inName);
         await window.HeliumFFmpeg.safeDelete(ff, outName);
         const blob = new Blob([data.buffer], { type: fmt === 'mp4' ? 'video/mp4' : 'video/webm' });
-        saveBlob(blob, `${baseName(state.file.name)}-${target.w}x${target.h}.${fmt}`);
+        const saved = saveBlob(blob, `heliumtools_upscale.${fmt}`);
         setProgress('Video upscale complete', 1);
-        toast(`Saved ${target.w}×${target.h} ${fmt.toUpperCase()} (${fmtBytes(blob.size)})`);
+        toast(`Saved ${saved} (${target.w}x${target.h}, ${fmtBytes(blob.size)})`);
         setTimeout(hideProgress, 1800);
       }
     } catch (err) {
@@ -758,6 +1398,7 @@
 
   function loadFile(file) {
     if (!file) return;
+    stopAiWorker();
     if (state.objectUrl) URL.revokeObjectURL(state.objectUrl);
     if (state.video) {
       state.video.pause();
@@ -767,6 +1408,9 @@
     state.file = file;
     state.objectUrl = url;
     state.isVideo = file.type.startsWith('video/') || /\.(mp4|mov|webm|mkv|avi)$/i.test(file.name);
+    state.hasAiResult = false;
+    state.aiResultKey = '';
+    aiBaseCanvas = null;
 
     els.filePill.innerHTML = `<span class="ms sm">${state.isVideo ? 'movie' : 'image'}</span><span></span>`;
     els.filePill.lastChild.textContent = file.name;
@@ -775,6 +1419,7 @@
     els.videoHint.hidden = !state.isVideo;
     els.vidCtrl.hidden = !state.isVideo;
     syncExportFormats();
+    syncEngineUi();
 
     if (state.isVideo) {
       const v = document.createElement('video');
@@ -793,13 +1438,12 @@
         els.dropCard.hidden = true;
         els.workspace.hidden = false;
         rebuildPreviewBuffers();
-        toast('Video ready - drag the split slider to inspect');
+        toast('Video ready - drag split slider or zoom to inspect');
       };
       v.onseeked = () => {
         els.vidTime.textContent = `${fmtTime(v.currentTime)} / ${fmtTime(v.duration)}`;
         rebuildPreviewBuffers();
       };
-      v.onerror = () => toast('Could not decode that video in the browser.', true);
     } else {
       const img = new Image();
       img.onload = () => {
@@ -810,31 +1454,96 @@
         els.dropCard.hidden = true;
         els.workspace.hidden = false;
         rebuildPreviewBuffers();
-        toast('Image loaded - drag the split slider to compare');
+        toast('Image loaded - click Run AI Upscale for neural detail');
       };
-      img.onerror = () => toast('Could not decode that image file.', true);
+      img.onerror = () => toast('Could not decode image file', true);
       img.src = url;
     }
   }
 
-  // Interactive draggable Before/After split slider on the canvas
-  let dragging = false;
+  // Split divider drag on canvas
+  let draggingSplit = false;
   function updateSplitFromPointer(e) {
-    const rect = els.canvas.getBoundingClientRect();
-    if (!rect.width) return;
-    state.split = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    const pct = Math.round(state.split * 100);
-    els.splitRange.value = String(pct);
-    els.splitVal.textContent = `${pct}%`;
+    const r = els.canvas.getBoundingClientRect();
+    if (!r.width) return;
+    state.split = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    els.splitRange.value = String(Math.round(state.split * 100));
+    els.splitVal.textContent = `${Math.round(state.split * 100)}%`;
     drawSplit();
   }
   els.stage.addEventListener('pointerdown', e => {
-    dragging = true;
+    if (e.target.closest('button') || state.zoom !== 'fit') return;
+    draggingSplit = true;
     els.stage.setPointerCapture(e.pointerId);
     updateSplitFromPointer(e);
   });
-  els.stage.addEventListener('pointermove', e => { if (dragging) updateSplitFromPointer(e); });
-  els.stage.addEventListener('pointerup', () => { dragging = false; });
+  els.stage.addEventListener('pointermove', e => {
+    if (!draggingSplit) return;
+    updateSplitFromPointer(e);
+  });
+  els.stage.addEventListener('pointerup', () => { draggingSplit = false; });
+
+  // Events
+  wireDropzone(els.drop, els.fileInput, files => loadFile(files[0]));
+  els.pickBtn.onclick = e => { e.stopPropagation(); els.fileInput.click(); };
+  els.replaceBtn.onclick = () => els.fileInput.click();
+  els.resetBtn.onclick = () => {
+    state.sharp = 55;
+    state.contrast = 6;
+    state.denoise = 12;
+    state.vib = 4;
+    state.blend = 100;
+    state.split = 0.5;
+    state.zoom = 'fit';
+    els.sharp.value = '55';
+    els.contrast.value = '6';
+    els.denoise.value = '12';
+    els.vib.value = '4';
+    els.blendOrig.value = '100';
+    els.splitRange.value = '50';
+    els.splitVal.textContent = '50%';
+    updateMetrics();
+    rebuildPreviewBuffers();
+  };
+
+  document.querySelectorAll('.up-eng-btn').forEach(b => {
+    b.onclick = () => {
+      state.engine = b.dataset.eng;
+      syncEngineUi();
+      rebuildPreviewBuffers();
+    };
+  });
+
+  els.aiModel.onchange = () => {
+    state.aiModelKey = els.aiModel.value;
+    if (state.aiResultKey !== state.aiModelKey) {
+      state.hasAiResult = false;
+    }
+    syncEngineUi();
+    rebuildPreviewBuffers();
+  };
+
+  document.querySelectorAll('.up-scale-btn').forEach(b => {
+    b.onclick = () => {
+      state.scaleMode = b.dataset.scale;
+      document.querySelectorAll('.up-scale-btn').forEach(x => x.classList.toggle('active', x === b));
+      updateMetrics();
+      schedulePreviewRebuild();
+    };
+  });
+
+  document.querySelectorAll('.up-zoom-btn').forEach(b => {
+    b.onclick = () => {
+      state.zoom = b.dataset.zoom;
+      applyZoomLayout();
+    };
+  });
+
+  els.runAiBtn.onclick = runAiUpscale;
+  els.cancelBtn.onclick = () => {
+    stopAiWorker();
+    toast('AI upscaling cancelled');
+  };
 
   els.splitRange.oninput = () => {
     state.split = Number(els.splitRange.value) / 100;
@@ -842,61 +1551,55 @@
     drawSplit();
   };
 
-  // Controls
-  wireDropzone(els.drop, els.fileInput, files => loadFile(files[0]));
-  els.pickBtn.onclick = () => els.fileInput.click();
-  els.replaceBtn.onclick = () => els.fileInput.click();
-  els.resetBtn.onclick = () => {
-    state.scaleMode = '2x';
-    state.sharp = 45;
-    state.contrast = 10;
-    state.denoise = 15;
-    els.sharp.value = 45;
-    els.contrast.value = 10;
-    els.denoise.value = 15;
-    document.querySelectorAll('.up-scale-btn').forEach(b => b.classList.toggle('active', b.dataset.scale === '2x'));
-    updateMetrics();
-    schedulePreviewRebuild();
-  };
-
-  document.querySelectorAll('.up-scale-btn').forEach(btn => {
-    btn.onclick = () => {
-      state.scaleMode = btn.dataset.scale;
-      document.querySelectorAll('.up-scale-btn').forEach(b => b.classList.toggle('active', b === btn));
+  [
+    [els.sharp, 'sharp'],
+    [els.contrast, 'contrast'],
+    [els.denoise, 'denoise'],
+    [els.vib, 'vib'],
+    [els.blendOrig, 'blend']
+  ].forEach(([el, key]) => {
+    el.oninput = () => {
+      state[key] = Number(el.value);
       updateMetrics();
+      schedulePreviewRebuild();
     };
   });
 
-  els.sharp.oninput = () => { state.sharp = Number(els.sharp.value); updateMetrics(); schedulePreviewRebuild(); };
-  els.contrast.oninput = () => { state.contrast = Number(els.contrast.value); updateMetrics(); schedulePreviewRebuild(); };
-  els.denoise.oninput = () => { state.denoise = Number(els.denoise.value); updateMetrics(); schedulePreviewRebuild(); };
   els.format.onchange = syncFormatUi;
   els.qual.oninput = updateMetrics;
   els.exportBtn.onclick = handleExport;
 
+  // Video playback preview controls
+  function tickVid() {
+    if (!state.video || state.video.paused || state.video.ended) {
+      els.vidPlayIcon.textContent = 'play_arrow';
+      return;
+    }
+    els.vidScrub.value = String(state.video.currentTime);
+    els.vidTime.textContent = `${fmtTime(state.video.currentTime)} / ${fmtTime(state.video.duration)}`;
+    rebuildPreviewBuffers();
+    vidRaf = requestAnimationFrame(tickVid);
+  }
+  els.vidPlayBtn.onclick = () => {
+    if (!state.video) return;
+    if (state.video.paused) {
+      state.video.play();
+      els.vidPlayIcon.textContent = 'pause';
+      tickVid();
+    } else {
+      state.video.pause();
+      els.vidPlayIcon.textContent = 'play_arrow';
+    }
+  };
   els.vidScrub.oninput = () => {
     if (!state.video) return;
     state.video.currentTime = Number(els.vidScrub.value);
   };
-  els.vidPlayBtn.onclick = () => {
-    const v = state.video;
-    if (!v) return;
-    if (v.paused) {
-      v.play();
-      els.vidPlayIcon.textContent = 'pause';
-      const loop = () => {
-        if (!v || v.paused) { els.vidPlayIcon.textContent = 'play_arrow'; return; }
-        els.vidScrub.value = String(v.currentTime);
-        els.vidTime.textContent = `${fmtTime(v.currentTime)} / ${fmtTime(v.duration)}`;
-        rebuildPreviewBuffers();
-        vidRaf = requestAnimationFrame(loop);
-      };
-      vidRaf = requestAnimationFrame(loop);
-    } else {
-      v.pause();
-      els.vidPlayIcon.textContent = 'play_arrow';
-    }
-  };
+
+  window.addEventListener('beforeunload', () => {
+    stopAiWorker();
+    if (state.objectUrl) URL.revokeObjectURL(state.objectUrl);
+  });
 })();
 </script>
 </body>

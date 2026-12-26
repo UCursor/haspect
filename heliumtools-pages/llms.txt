@@ -26,7 +26,7 @@ Helium Tools runs entirely in your browser with zero uploads, zero accounts, zer
 ### Convert & Export
 - **Convert & Shrink (`/convert.html`)**: Convert and compress video (MP4/WebM), audio (MP3/WAV/OGG/M4A), and images (WebP/PNG/JPG) with CRF quality or target MB size.
 - **GIF Maker (`/gif-maker.html`)**: Pick any video section, set width, FPS, and boomerang/reverse, and export crisp palette-optimized GIFs via FFmpeg.wasm.
-- **Upscaler (`/upscale.html`)**: 2x/4x Lanczos + unsharp-mask clarity upscaling for images and video with interactive before/after split preview.
+- **Upscaler (`/upscale.html`)**: Real Swin2SR AI super-resolution (2x Lightweight, 2x Classical, 4x Real-World, 4x JPEG Fix) via tiled local WASM worker plus instant separable Lanczos-3 + Contrast Adaptive Sharpening (CAS), 100%/200% zoom split preview, and FFmpeg.wasm video upscaling.
 - **Frame Grabber (`/frame-grabber.html`)**: Step frame-by-frame, export native full-resolution frames (PNG/JPG/WebP + copy), or generate multi-frame contact sheets.
 - **Privacy Scrubber (`/privacy-scrub.html`)**: Inspect and strip EXIF, GPS, camera, and container metadata from images, videos, and audio locally before sharing.
 
