@@ -228,6 +228,48 @@
     toastTimer = setTimeout(() => el.classList.remove('show'), isError ? 4200 : 2400);
   }
 
+  function microBurst() {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    try {
+      const cv = document.createElement('canvas');
+      cv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:10000;';
+      cv.width = window.innerWidth;
+      cv.height = window.innerHeight;
+      document.body.appendChild(cv);
+      const c = cv.getContext('2d');
+      const ox = cv.width * 0.5;
+      const oy = cv.height * 0.86;
+      const colors = ['#ffffff', '#d4d4d8', '#a3a3a3', '#f59e0b'];
+      const parts = Array.from({ length: 24 }, (_, i) => {
+        const ang = -Math.PI * 0.5 + (Math.random() - 0.5) * 1.45;
+        const spd = 4 + Math.random() * 6.5;
+        return { x: ox, y: oy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: 2 + Math.random() * 2.5, col: colors[i % colors.length], life: 1 };
+      });
+      let alive = true;
+      function step() {
+        c.clearRect(0, 0, cv.width, cv.height);
+        alive = false;
+        for (const p of parts) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.22;
+          p.life -= 0.026;
+          if (p.life > 0) {
+            alive = true;
+            c.globalAlpha = Math.max(0, p.life);
+            c.fillStyle = p.col;
+            c.beginPath();
+            c.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            c.fill();
+          }
+        }
+        if (alive) requestAnimationFrame(step);
+        else cv.remove();
+      }
+      requestAnimationFrame(step);
+    } catch {}
+  }
+
   function saveBlob(blob, filename) {
     const finalName = ensureHeliumFilename(filename);
     const url = URL.createObjectURL(blob);
@@ -237,6 +279,7 @@
     document.body.appendChild(a);
     a.click();
     a.remove();
+    microBurst();
     setTimeout(() => URL.revokeObjectURL(url), 1500);
     return finalName;
   }

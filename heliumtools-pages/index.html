@@ -104,6 +104,53 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=block" />
 <link rel="stylesheet" href="./shared/studio.css" />
 <style>
+  /* GPU Aurora + Spotlight Bento + Stagger Entrance + Subtle 3D Tilt */
+  @keyframes auroraDrift {
+    0%, 100% { transform: translate(-6%, -6%) scale(1); opacity: 0.55; }
+    50% { transform: translate(6%, 4%) scale(1.08); opacity: 0.85; }
+  }
+  @keyframes riseIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .home-hero::before {
+    content: '';
+    position: absolute;
+    inset: -35% -15% auto -15%;
+    height: 110%;
+    background: radial-gradient(50% 60% at 50% 25%, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.025) 45%, transparent 75%);
+    pointer-events: none;
+    animation: auroraDrift 11s ease-in-out infinite;
+  }
+  .home-hero-inner, .home-stats { position: relative; z-index: 1; }
+  .home-dot {
+    animation: pulseDot 2.2s ease-in-out infinite;
+  }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(255,255,255,0.45); }
+    50% { opacity: 0.65; box-shadow: 0 0 0 5px rgba(255,255,255,0); }
+  }
+  .tool-card {
+    --mx: 50%;
+    --my: 50%;
+    overflow: hidden;
+    will-change: transform;
+    animation: riseIn 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .tool-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(280px circle at var(--mx) var(--my), rgba(255,255,255,0.09), transparent 65%);
+    opacity: 0;
+    transition: opacity 220ms ease;
+    pointer-events: none;
+  }
+  .tool-card:hover::before { opacity: 1; }
+  .tool-card.featured {
+    transform-style: preserve-3d;
+    transition: border-color 180ms ease, background 180ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
   .home-hero {
     position: relative;
     padding: clamp(28px, 5vw, 56px) clamp(20px, 4vw, 44px);
@@ -748,11 +795,13 @@
       return;
     }
 
-    for (const t of list) {
+    for (let idx = 0; idx < list.length; idx++) {
+      const t = list[idx];
       const a = document.createElement('a');
       a.href = t.href;
       const spanFeatured = t.featured && activeCat === 'All' && !q;
       a.className = 'tool-card' + (spanFeatured ? ' featured' : '');
+      a.style.animationDelay = `${Math.min(idx * 28, 320)}ms`;
       a.innerHTML = `
         <div class="tool-top">
           <div class="tool-ico"><span class="ms">${t.icon}</span></div>
@@ -766,7 +815,68 @@
           <p class="tool-desc">${t.desc}</p>
         </div>
       `;
+      // Cursor-tracking spotlight (Aceternity/Magic UI) + subtle 3D tilt on flagship card
+      a.addEventListener('pointermove', e => {
+        const r = a.getBoundingClientRect();
+        const px = e.clientX - r.left;
+        const py = e.clientY - r.top;
+        a.style.setProperty('--mx', `${px}px`);
+        a.style.setProperty('--my', `${py}px`);
+        if (spanFeatured && !prefersReduced) {
+          const rx = ((py / r.height) - 0.5) * -5;
+          const ry = ((px / r.width) - 0.5) * 5;
+          a.style.transform = `perspective(700px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
+        }
+      });
+      a.addEventListener('pointerleave', () => {
+        if (spanFeatured) a.style.transform = '';
+      });
       gridEl.appendChild(a);
+    }
+  }
+
+  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Magic UI-style Number Ticker on stat count
+  if (!prefersReduced) {
+    const statEl = document.querySelector('.home-stat strong');
+    if (statEl && /^\d+$/.test(statEl.textContent.trim())) {
+      const target = Number(statEl.textContent.trim());
+      const start = performance.now();
+      const dur = 680;
+      const tickNum = now => {
+        const p = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        statEl.textContent = String(Math.round(target * eased));
+        if (p < 1) requestAnimationFrame(tickNum);
+      };
+      requestAnimationFrame(tickNum);
+    }
+  }
+
+  // Baffle.js-style subtle scramble reveal on hero eyebrow pill
+  const eyebrow = document.querySelector('.home-eyebrow');
+  if (eyebrow && !prefersReduced) {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    const textNode = Array.from(eyebrow.childNodes).find(n => n.nodeType === 3 && n.textContent.trim());
+    if (textNode) {
+      const finalTxt = textNode.textContent;
+      let frame = 0;
+      const scramble = () => {
+        frame++;
+        const doneCount = Math.floor((frame / 18) * finalTxt.length);
+        let out = '';
+        for (let i = 0; i < finalTxt.length; i++) {
+          const ch = finalTxt[i];
+          if (i < doneCount || ch === ' ' || ch === '·') out += ch;
+          else out += chars[(i * 7 + frame * 3) % chars.length];
+        }
+        textNode.textContent = out;
+        if (doneCount < finalTxt.length) requestAnimationFrame(scramble);
+        else textNode.textContent = finalTxt;
+      };
+      requestAnimationFrame(scramble);
+      eyebrow.addEventListener('pointerenter', () => { frame = 0; requestAnimationFrame(scramble); });
     }
   }
 
