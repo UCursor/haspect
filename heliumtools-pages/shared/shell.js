@@ -109,6 +109,12 @@
     if (localStorage.getItem('ht-right-collapsed') === '1') {
       layout.classList.add('right-collapsed');
     }
+    const savedTheme = localStorage.getItem('ht-theme') || 'oled';
+    if (savedTheme === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
 
     const rail = buildSidebar(activeId);
     const scrim = document.createElement('div');
@@ -134,8 +140,14 @@
           ${subtitle ? `<span class="ht-topbar-sub">${subtitle}</span>` : ''}
         </div>
         <div class="ht-topbar-right">
-          <span class="ht-pill ht-badge-local"><span class="ms sm">lock</span>100% Local</span>
           ${actionsHtml}
+          <a class="btn btn-xs btn-ghost" href="https://github.com/UCursor/helium-tools" target="_blank" rel="noopener" title="Star Helium Tools on GitHub" aria-label="Star Helium Tools on GitHub" style="border-color:var(--line);height:30px;padding:0 10px;">
+            <span class="ms sm" style="color:var(--amber);">star</span>
+            <span class="ht-star-label">Star</span>
+          </a>
+          <button id="htThemeBtn" type="button" class="btn btn-ghost btn-icon" title="Switch OLED Black / Dark Mode" aria-label="Toggle OLED Black or Dark Mode" style="width:30px;height:30px;border-color:var(--line);">
+            <span class="ms sm" id="htThemeIcon">${savedTheme === 'dark' ? 'dark_mode' : 'contrast'}</span>
+          </button>
           ${hasRightPanel ? `<button id="htRightCollapseBtn" type="button" class="btn btn-ghost btn-icon ht-right-toggle" title="Toggle right sidebar (])" aria-label="Toggle right sidebar"><span class="ms sm">dock_to_right</span></button>` : ''}
         </div>
       `;
@@ -150,6 +162,26 @@
 
     root.innerHTML = '';
     root.appendChild(layout);
+
+    // OLED Black / Soft Dark Mode toggle
+    const themeBtn = document.getElementById('htThemeBtn');
+    const themeIcon = document.getElementById('htThemeIcon');
+    if (themeBtn) {
+      themeBtn.onclick = () => {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        if (isDark) {
+          document.documentElement.removeAttribute('data-theme');
+          try { localStorage.setItem('ht-theme', 'oled'); } catch {}
+          if (themeIcon) themeIcon.textContent = 'contrast';
+          toast('Switched to OLED Black');
+        } else {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          try { localStorage.setItem('ht-theme', 'dark'); } catch {}
+          if (themeIcon) themeIcon.textContent = 'dark_mode';
+          toast('Switched to Dark Mode');
+        }
+      };
+    }
 
     // Collapse toggle (left sidebar)
     const colBtn = document.getElementById('htCollapseBtn');

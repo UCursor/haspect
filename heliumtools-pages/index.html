@@ -124,13 +124,6 @@
     animation: auroraDrift 11s ease-in-out infinite;
   }
   .home-hero-inner, .home-stats { position: relative; z-index: 1; }
-  .home-dot {
-    animation: pulseDot 2.2s ease-in-out infinite;
-  }
-  @keyframes pulseDot {
-    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(255,255,255,0.45); }
-    50% { opacity: 0.65; box-shadow: 0 0 0 5px rgba(255,255,255,0); }
-  }
   .tool-card {
     --mx: 50%;
     --my: 50%;
@@ -589,11 +582,105 @@
   }
   .home-footer-links a:hover { color: var(--ink); }
 
+  /* Workflows, Engine Chips & Shortcut Strip */
+  .wf-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .wf-card {
+    padding: 16px;
+    border-radius: var(--r-lg);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color 160ms ease, background 160ms ease;
+  }
+  .wf-card:hover { border-color: var(--line2); background: var(--surface2); }
+  .wf-head { display: flex; align-items: center; gap: 9px; }
+  .wf-head .ms { color: var(--ink); }
+  .wf-head h3 { margin: 0; font-family: var(--font-display); font-size: 14px; font-weight: 700; letter-spacing: -0.01em; }
+  .wf-card p { margin: 0; font-size: 12px; color: var(--ink2); line-height: 1.45; }
+  .wf-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+  .wf-links a {
+    font-size: 11px;
+    color: var(--ink);
+    text-decoration: none;
+    padding: 4px 8px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: var(--ctrl);
+    transition: background 120ms ease, border-color 120ms ease;
+  }
+  .wf-links a:hover { background: var(--ctrl-hover); border-color: var(--line2); }
+
+  .eng-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .eng-card {
+    padding: 12px;
+    border-radius: var(--r-md);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .eng-card strong {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .eng-card strong::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.65);
+  }
+  .eng-card span { font-size: 10.5px; color: var(--muted); }
+
+  .kbd-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: var(--r-lg);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    font-size: 12px;
+    color: var(--ink2);
+  }
+  .kbd-list { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .kbd-item { display: inline-flex; align-items: center; gap: 6px; }
+  .kbd-item kbd {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    padding: 2px 6px;
+    border-radius: 5px;
+    border: 1px solid var(--line2);
+    background: var(--ctrl);
+    color: var(--ink);
+  }
+
   @media (max-width: 1120px) {
     .home-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .eng-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
   @media (max-width: 820px) {
     .home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .wf-grid { grid-template-columns: 1fr; }
+    .eng-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .tool-card.featured { grid-column: span 2; }
     .why-grid { grid-template-columns: 1fr; }
     .home-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; }
@@ -612,10 +699,10 @@
   <!-- Hero -->
   <section class="home-hero" aria-label="Helium Tools overview">
     <div class="home-hero-inner">
-      <span class="home-eyebrow"><span class="home-dot" aria-hidden="true"></span>Open Source · MIT License · 15 Local Tools</span>
-      <h2 class="home-h1" data-splitting>Every creator tool.<br /><span>Zero uploads.</span></h2>
+      <span class="home-eyebrow"><span class="home-dot" aria-hidden="true"></span>Open Source · MIT License · Creator Suite</span>
+      <h2 class="home-h1" data-splitting>Edit faster.<br /><span>Stay in one tab.</span></h2>
       <p class="home-sub">
-        Powered by local Whisper, FFmpeg.wasm &amp; Rust WASM: <strong id="typedTools" style="color:#fff;font-weight:600;">Auto Captions</strong>
+        Subtitles, audio cleanup, upscaling, motion overlays &amp; edits: <strong id="typedTools" style="color:#fff;font-weight:600;">Auto Captions</strong>
       </p>
       <div class="home-cta-row">
         <a class="btn btn-primary" href="./captions.html">
@@ -624,14 +711,18 @@
         </a>
         <a class="btn" href="#tools">
           <span class="ms sm">grid_view</span>
-          Browse all 15 tools
+          Browse tools
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/UCursor/helium-tools" target="_blank" rel="noopener" style="border-color:var(--line);">
+          <span class="ms sm" style="color:var(--amber);">star</span>
+          Star on GitHub
         </a>
       </div>
     </div>
     <div class="home-stats" aria-label="Suite highlights">
-      <div class="home-stat"><strong>15</strong><span>Creator tools in one hub</span></div>
-      <div class="home-stat"><strong>0 KB</strong><span>Uploaded to any server</span></div>
+      <div class="home-stat"><strong>0 KB</strong><span>Sent to servers</span></div>
       <div class="home-stat"><strong>$0</strong><span>No paywalls or watermarks</span></div>
+      <div class="home-stat"><strong>WASM</strong><span>Rust + FFmpeg + Whisper</span></div>
       <div class="home-stat"><strong>MIT</strong><span>Personal &amp; commercial use</span></div>
     </div>
   </section>
@@ -653,7 +744,73 @@
     <div class="home-grid" id="toolGrid"></div>
   </section>
 
-  <!-- Why 100% Local -->
+  <!-- Workflow Stacks -->
+  <section aria-label="Creator workflows" style="display:flex;flex-direction:column;gap:10px;">
+    <div class="home-meta-row">
+      <h2>Workflow Stacks</h2>
+      <span>Jump straight into paired tools</span>
+    </div>
+    <div class="wf-grid">
+      <div class="wf-card">
+        <div class="wf-head"><span class="ms">electric_bolt</span><h3>Shorts &amp; Reels Pack</h3></div>
+        <p>Reframe landscape clips, cut dead air, add styled captions, and layer a transparent retention bar.</p>
+        <div class="wf-links">
+          <a href="./reframe.html">Reframer</a>
+          <a href="./silence-cut.html">Silence Cutter</a>
+          <a href="./captions.html">Captions</a>
+          <a href="./progress-bar.html">Progress Bar</a>
+        </div>
+      </div>
+      <div class="wf-card">
+        <div class="wf-head"><span class="ms">podcasts</span><h3>Podcast Cleanup</h3></div>
+        <p>Clean voice audio with live EQ and -14 LUFS targeting, trim silences, and export Premiere EDL cuts.</p>
+        <div class="wf-links">
+          <a href="./audio-clean.html">Audio Cleaner</a>
+          <a href="./silence-cut.html">Silence Cutter</a>
+          <a href="./waveform.html">Waveform</a>
+        </div>
+      </div>
+      <div class="wf-card">
+        <div class="wf-head"><span class="ms">layers</span><h3>Visuals &amp; Overlays</h3></div>
+        <p>Design multi-layer thumbnails, build transparent countdowns, grab crisp frames, and upscale photos.</p>
+        <div class="wf-links">
+          <a href="./thumbnail.html">Image Editor</a>
+          <a href="./timer.html">Timers</a>
+          <a href="./upscale.html">Upscaler</a>
+          <a href="./frame-grabber.html">Frames</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Engine Strip -->
+  <section aria-label="Core engines" style="display:flex;flex-direction:column;gap:10px;">
+    <div class="home-meta-row">
+      <h2>Built-In Engines</h2>
+      <span>Direct client-side runtimes</span>
+    </div>
+    <div class="eng-grid">
+      <div class="eng-card"><strong>Whisper AI</strong><span>Speech to word timings</span></div>
+      <div class="eng-card"><strong>Swin2SR</strong><span>2x / 4x neural upscale</span></div>
+      <div class="eng-card"><strong>Rust WASM</strong><span>Lanczos-3, CAS &amp; DSP</span></div>
+      <div class="eng-card"><strong>FFmpeg.wasm</strong><span>Encode, trim &amp; GIF</span></div>
+      <div class="eng-card"><strong>Web Audio</strong><span>EQ, gate &amp; loudness</span></div>
+      <div class="eng-card"><strong>Canvas 2D</strong><span>Alpha overlays &amp; edits</span></div>
+    </div>
+  </section>
+
+  <!-- Keyboard Shortcuts Strip -->
+  <section class="kbd-strip" aria-label="Keyboard shortcuts">
+    <div class="kbd-list">
+      <span class="kbd-item"><kbd>/</kbd> Search tools</span>
+      <span class="kbd-item"><kbd>[</kbd> Toggle left rail</span>
+      <span class="kbd-item"><kbd>]</kbd> Toggle inspector</span>
+      <span class="kbd-item"><kbd>Space</kbd> Play / pause</span>
+    </div>
+    <a class="btn btn-xs" href="./timer.html"><span class="ms sm">timer</span>Try Counter Studio</a>
+  </section>
+
+  <!-- Why Local 3-col strip -->
   <section aria-label="Why 100% Local">
     <div class="why-grid">
       <div class="why-card">
@@ -716,7 +873,7 @@
   HeliumShell.mountShell({
     activeId: 'home',
     title: 'All Tools',
-    subtitle: '15 local creator utilities · zero uploads'
+    subtitle: 'Creator studio & utilities'
   });
 
   const CATEGORIES = [
@@ -837,6 +994,14 @@
         scale: 1.01
       });
     }
+    // Smooth GSAP tween on filtered/rendered cards
+    if (!prefersReduced && typeof window.gsap !== 'undefined') {
+      window.gsap.fromTo(
+        gridEl.querySelectorAll('.tool-card'),
+        { y: 14, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.36, stagger: 0.022, ease: 'power2.out', clearProps: 'opacity,transform' }
+      );
+    }
   }
 
   const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -874,6 +1039,25 @@
         clearProps: 'transform,opacity'
       });
       if (typeof window.ScrollTrigger !== 'undefined') {
+        window.gsap.from('.wf-card', {
+          y: 20,
+          opacity: 0,
+          duration: 0.5,
+          stagger: 0.09,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: '.wf-grid', start: 'top 90%', once: true }
+        });
+        window.gsap.from('.eng-card', {
+          scale: 0.94,
+          y: 12,
+          opacity: 0,
+          duration: 0.4,
+          stagger: 0.05,
+          ease: 'back.out(1.4)',
+          clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: '.eng-grid', start: 'top 92%', once: true }
+        });
         window.gsap.from('.why-card', {
           y: 22,
           opacity: 0,
@@ -893,6 +1077,15 @@
           scrollTrigger: { trigger: '.faq-list', start: 'top 90%', once: true }
         });
       }
+      // Subtle ambient breathing tween on hero eyebrow dot
+      window.gsap.to('.home-dot', {
+        scale: 1.45,
+        opacity: 0.45,
+        duration: 1.35,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut'
+      });
     }
 
     // 2. Typed.js cycling live creator tools inside hero

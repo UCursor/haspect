@@ -41,6 +41,21 @@ html, body {
   text-rendering: optimizeLegibility;
 }
 
+/* Soft Dark Mode Theme (toggled via top-right OLED Black / Dark toggle) */
+:root[data-theme="dark"] {
+  --bg: #0f1115;
+  --surface: #161920;
+  --surface2: #1d212b;
+  --ctrl: rgba(255, 255, 255, 0.08);
+  --ctrl-hover: rgba(255, 255, 255, 0.14);
+  --line: rgba(255, 255, 255, 0.11);
+  --line2: rgba(255, 255, 255, 0.24);
+  --ink: #f8fafc;
+  --ink2: #b4bccb;
+  --muted: #8490a5;
+}
+:root[data-theme="dark"] .ht-topbar { background: rgba(15, 17, 21, 0.88); }
+
 /* Native Cross-Page View Transitions API (0 KB, zero-JS morphing) */
 @view-transition { navigation: auto; }
 ::view-transition-old(root) {
@@ -596,8 +611,7 @@ html, body {
   .ht-input, .ht-select { font-size: 16px; min-height: 38px; }
 }
 @media (max-width: 520px) {
-  .ht-badge-local { padding: 4px 6px; font-size: 0; gap: 0; }
-  .ht-badge-local .ms { font-size: 15px; }
+  .ht-star-label { display: none; }
   .ht-seg button { font-size: 11px; padding: 0 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
