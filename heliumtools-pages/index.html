@@ -102,912 +102,71 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" /></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=block" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/splitting@1.1.0/dist/splitting.css" />
 <link rel="stylesheet" href="./shared/studio.css?v=20261226d" />
 <style>
-  /* --- Aceternity UI & Simple UI Components --- */
-  @property --beam-angle {
-    syntax: '<angle>';
-    initial-value: 0deg;
-    inherits: false;
-  }
-  @keyframes borderBeamSpin {
-    to { --beam-angle: 360deg; }
-  }
-  @keyframes marqueeScroll {
-    0% { transform: translateX(0); }
-    100% { transform: translateX(-50%); }
+  .ht-page {
+    max-width: 1240px;
+    padding: 28px 24px 56px;
+    gap: 20px;
   }
 
-  /* 1. Dot-Grid Backdrop (Aceternity) */
-  .ht-main {
-    background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px);
-    background-size: 24px 24px;
-  }
-  :root[data-theme="light"] .ht-main {
-    background-image: radial-gradient(rgba(0,0,0,0.065) 1px, transparent 1px);
-  }
-
-  /* 2. Rotating Border Beam (Aceternity) on Hero & Flagship card */
-  .beam-card {
-    position: relative;
-  }
-  .beam-card::after {
-    content: '';
-    position: absolute;
-    inset: -1px;
-    border-radius: inherit;
-    padding: 1.5px;
-    background: conic-gradient(from var(--beam-angle), transparent 0deg, transparent 275deg, rgba(255,255,255,0.65) 325deg, transparent 360deg);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
-    animation: borderBeamSpin 7s linear infinite;
-    opacity: 0.75;
-    z-index: 3;
-  }
-  :root[data-theme="light"] .beam-card::after {
-    background: conic-gradient(from var(--beam-angle), transparent 0deg, transparent 275deg, rgba(0,0,0,0.45) 325deg, transparent 360deg);
-  }
-
-  /* 3. Infinite Format Marquee Ribbon (Magic/Aceternity) */
-  .marquee-wrap {
-    position: relative;
-    overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    corner-shape: squircle;
-    background: var(--surface);
-    padding: 11px 0;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-  }
-  .marquee-track {
+  /* Compact, calm header: zero hero bloat, zero fake previews */
+  .home-head {
     display: flex;
-    width: max-content;
-    gap: 10px;
-    animation: marqueeScroll 28s linear infinite;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
   }
-  .marquee-wrap:hover .marquee-track { animation-play-state: paused; }
-  .mq-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 12px;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background: var(--ctrl);
-    font-family: var(--font-display);
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--ink2);
-    white-space: nowrap;
-  }
-  .mq-pill .ms { color: var(--ink); font-size: 14px; }
-
-  /* 4. Floating Glass Quick Dock (Aceternity Floating Dock, centered in main column) */
-  .ht-dock {
-    position: fixed;
-    left: calc(50% + var(--rail-w) / 2);
-    bottom: 18px;
-    transform: translateX(-50%);
-    z-index: 70;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 7px 10px;
-    border-radius: 20px;
-    corner-shape: squircle;
-    border: 1px solid var(--line2);
-    background: rgba(20, 22, 27, 0.84);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.48);
-    transition: left 160ms ease;
-  }
-  .ht-layout.rail-collapsed ~ .ht-dock,
-  body.rail-collapsed .ht-dock { left: calc(50% + var(--rail-collapsed) / 2); }
-  @media (max-width: 900px) {
-    .ht-dock { left: 50% !important; }
-  }
-
-  /* 5. Top Scroll Progress Beam (Magic UI) */
-  .ht-scroll-beam {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: linear-gradient(90deg, rgba(255,255,255,0.25), #ffffff, rgba(255,255,255,0.65));
-    transform-origin: 0 50%;
-    transform: scaleX(0);
-    z-index: 120;
-    pointer-events: none;
-  }
-  :root[data-theme="light"] .ht-scroll-beam {
-    background: linear-gradient(90deg, rgba(0,0,0,0.2), #0a0a0a, rgba(0,0,0,0.55));
-  }
-
-  /* 6. Shimmer Primary CTA Button (Magic UI) */
-  .btn-shimmer {
-    position: relative;
-    overflow: hidden;
-  }
-  .btn-shimmer::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    width: 45%;
-    background: linear-gradient(90deg, transparent, rgba(0,0,0,0.18), transparent);
-    transform: translateX(-140%) skewX(-18deg);
-    animation: htShimmer 3.6s ease-in-out infinite;
-    pointer-events: none;
-  }
-  :root[data-theme="light"] .btn-shimmer::after {
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.34), transparent);
-  }
-
-  /* 7. Number Ticker Stat Cards (Magic UI) */
-  .ticker-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px;
-  }
-  .ticker-card {
-    position: relative;
-    padding: 16px 18px;
-    border-radius: 20px;
-    corner-shape: squircle;
-    border: 1px solid var(--line);
-    background: var(--surface);
+  .home-head-text {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    overflow: hidden;
-    transition: border-color 150ms ease, transform 160ms ease;
+    gap: 6px;
+    min-width: 0;
   }
-  .ticker-card:hover { border-color: var(--line2); transform: translateY(-2px); }
-  .ticker-card .tk-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    color: var(--muted);
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-  }
-  .ticker-card .tk-val {
+  .home-title {
+    margin: 0;
     font-family: var(--font-display);
-    font-size: clamp(1.5rem, 2.5vw, 2rem);
+    font-size: clamp(1.75rem, 3vw, 2.3rem);
     font-weight: 800;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.035em;
     line-height: 1.05;
     color: var(--ink);
-    font-variant-numeric: tabular-nums;
   }
-  .ticker-card .tk-sub {
-    font-size: 11.5px;
+  .home-sub {
+    margin: 0;
+    font-size: 13.5px;
     color: var(--ink2);
   }
-
-  /* 8. Interactive Showcase Tabs + Live Compare Card (Aceternity) */
-  .showcase-wrap {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.85fr);
-    gap: 14px;
-    align-items: stretch;
-  }
-  .showcase-panel {
-    border-radius: 24px;
-    corner-shape: squircle;
-    border: 1px solid var(--line);
-    background: var(--surface);
-    padding: 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-  .seg-tabs {
-    position: relative;
-    display: inline-grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 1fr;
-    padding: 4px;
-    border-radius: 14px;
-    corner-shape: squircle;
-    border: 1px solid var(--line);
-    background: var(--ctrl);
-    gap: 2px;
-  }
-  .seg-tabs button {
-    position: relative;
-    z-index: 1;
-    border: 0;
-    background: transparent;
-    color: var(--ink2);
-    font-family: var(--font-display);
-    font-size: 12px;
-    font-weight: 700;
-    padding: 7px 12px;
-    border-radius: 10px;
-    corner-shape: squircle;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: color 160ms ease;
-  }
-  .seg-tabs button.active { color: var(--bg); }
-  .seg-thumb {
-    position: absolute;
-    z-index: 0;
-    top: 4px;
-    bottom: 4px;
-    left: 4px;
-    border-radius: 10px;
-    corner-shape: squircle;
-    background: var(--ink);
-    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), width 240ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .showcase-stage {
-    position: relative;
-    flex: 1;
-    min-height: 210px;
-    border-radius: 18px;
-    corner-shape: squircle;
-    border: 1px solid var(--line);
-    background:
-      radial-gradient(circle at 20% 20%, rgba(255,255,255,0.06), transparent 55%),
-      var(--bg);
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 18px;
-  }
-  .showcase-preview-box {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    text-align: center;
-    animation: riseIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  .sc-caption-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 16px;
-    border-radius: 12px;
-    background: rgba(255,255,255,0.95);
-    color: #0a0a0a;
-    font-family: var(--font-display);
-    font-size: 18px;
-    font-weight: 800;
-    letter-spacing: -0.025em;
-    box-shadow: 0 10px 28px rgba(0,0,0,0.35);
-  }
-  .sc-caption-pill .hl {
-    background: #f59e0b;
-    color: #000;
-    padding: 1px 7px;
-    border-radius: 6px;
-  }
-  .sc-timer-face {
-    font-family: var(--font-mono);
-    font-size: clamp(2rem, 4vw, 2.9rem);
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    color: var(--ink);
-    padding: 8px 18px;
-    border-radius: 16px;
-    border: 1px solid var(--line2);
-    background: var(--surface);
-  }
-  .sc-bars {
-    display: flex;
-    align-items: flex-end;
-    gap: 5px;
-    height: 44px;
-  }
-  .sc-bars span {
-    width: 6px;
-    border-radius: 99px;
-    background: var(--ink);
-    opacity: 0.85;
-    animation: scWave 1.1s ease-in-out infinite alternate;
-  }
-  @keyframes scWave {
-    from { height: 18%; opacity: 0.45; }
-    to { height: 100%; opacity: 1; }
-  }
-  .sc-layer-stack {
+  .home-head-actions {
     display: flex;
     align-items: center;
-    justify-content: center;
     gap: 8px;
     flex-wrap: wrap;
   }
-  .sc-layer-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 6px 11px;
-    border-radius: 10px;
-    border: 1px solid var(--line2);
-    background: var(--surface);
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--ink);
-  }
-  .showcase-foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding-top: 12px;
-    border-top: 1px solid var(--line);
-    font-size: 12px;
-    color: var(--ink2);
-  }
-
-  /* 9. Aceternity Split Before/After Compare Card */
-  .compare-card {
-    position: relative;
-    border-radius: 24px;
-    corner-shape: squircle;
-    border: 1px solid var(--line);
-    background: var(--surface);
-    padding: 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .compare-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .compare-head h3 {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: 14px;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-  }
-  .compare-head span {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    color: var(--muted);
-    padding: 2px 7px;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background: var(--ctrl);
-  }
-  .compare-stage {
-    position: relative;
-    flex: 1;
-    min-height: 210px;
-    border-radius: 16px;
-    corner-shape: squircle;
-    border: 1px solid var(--line);
-    overflow: hidden;
-    background: var(--bg);
-    cursor: ew-resize;
-    user-select: none;
-    touch-action: none;
-  }
-  .compare-stage canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    display: block;
-  }
-  .compare-after-wrap {
-    position: absolute;
-    inset: 0;
-    clip-path: inset(0 0 0 50%);
-    pointer-events: none;
-  }
-  .compare-divider {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 50%;
-    width: 2px;
-    background: var(--ink);
-    box-shadow: 0 0 14px rgba(255,255,255,0.6);
-    pointer-events: none;
-  }
-  .compare-handle {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 30px;
-    height: 30px;
-    border-radius: 999px;
-    background: var(--ink);
-    color: var(--bg);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 4px 18px rgba(0,0,0,0.45);
-    pointer-events: none;
-  }
-  .compare-tag {
-    position: absolute;
-    bottom: 10px;
-    padding: 3px 8px;
-    border-radius: 999px;
-    font-family: var(--font-mono);
-    font-size: 10px;
-    font-weight: 600;
-    background: rgba(13,14,17,0.82);
-    color: #f4f4f6;
-    border: 1px solid rgba(255,255,255,0.16);
-    pointer-events: none;
-  }
-  .compare-tag.left { left: 10px; }
-  .compare-tag.right { right: 10px; }
-
-  /* 10. Command Palette Modal (Linear / Simple UI / Aceternity) */
-  .cmdk-trigger {
-    height: 36px;
-    padding: 0 12px;
-    border-radius: var(--r-md);
-    border: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--ink2);
-    font-family: var(--font-display);
-    font-size: 12px;
-    font-weight: 600;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-    transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
-  }
-  .cmdk-trigger:hover { color: var(--ink); border-color: var(--line2); background: var(--surface2); }
-  .cmdk-trigger kbd {
+  .home-cmdk-kbd {
     font-family: var(--font-mono);
     font-size: 10px;
     padding: 1px 5px;
     border-radius: 5px;
-    border: 1px solid var(--line2);
-    background: var(--ctrl);
-    color: var(--muted);
-  }
-  .cmdk-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 150;
-    background: rgba(0, 0, 0, 0.58);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    padding: 10vh 16px 24px;
-    animation: htFadeIn 160ms ease both;
-  }
-  .cmdk-dialog {
-    width: min(560px, 100%);
-    border-radius: 22px;
-    corner-shape: squircle;
-    border: 1px solid var(--line2);
-    background: var(--surface);
-    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-  }
-  .cmdk-input-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 13px 16px;
-    border-bottom: 1px solid var(--line);
-  }
-  .cmdk-input-row input {
-    flex: 1;
-    border: 0;
-    outline: none;
-    background: transparent;
-    color: var(--ink);
-    font-family: var(--font-display);
-    font-size: 14px;
-    font-weight: 600;
-  }
-  .cmdk-list {
-    max-height: 340px;
-    overflow-y: auto;
-    padding: 8px;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  .cmdk-item {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    padding: 9px 11px;
-    border-radius: 12px;
-    corner-shape: squircle;
-    color: var(--ink);
-    text-decoration: none;
-    font-family: var(--font-display);
-    font-size: 13px;
-    font-weight: 600;
-    border: 1px solid transparent;
-    transition: background 110ms ease, border-color 110ms ease;
-  }
-  .cmdk-item:hover, .cmdk-item.selected {
-    background: var(--ctrl-hover);
-    border-color: var(--line);
-  }
-  .cmdk-item small {
-    display: block;
-    font-family: var(--font-ui);
-    font-size: 11px;
-    font-weight: 400;
-    color: var(--muted);
-  }
-  .cmdk-item .cmdk-cat {
-    margin-left: auto;
-    font-family: var(--font-mono);
-    font-size: 10px;
-    color: var(--muted);
-    white-space: nowrap;
-  }
-  .cmdk-foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 14px;
-    border-top: 1px solid var(--line);
-    font-size: 11px;
-    color: var(--muted);
-    font-family: var(--font-mono);
-  }
-  @media (max-width: 960px) {
-    .showcase-wrap { grid-template-columns: minmax(0, 1fr); }
-    .ticker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  @media (max-width: 480px) {
-    .ticker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .seg-tabs button { font-size: 11px; padding: 6px 8px; }
-  }
-  :root[data-theme="light"] .ht-dock {
-    background: rgba(255, 255, 255, 0.86);
-    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.14);
-  }
-  .dock-item {
-    position: relative;
-    width: 40px;
-    height: 40px;
-    border-radius: 13px;
-    corner-shape: squircle;
-    border: 1px solid transparent;
-    background: var(--ctrl);
-    color: var(--ink2);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    text-decoration: none;
-    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), background 140ms ease, color 140ms ease, border-color 140ms ease;
-  }
-  .dock-item:hover {
-    transform: translateY(-6px) scale(1.12);
-    background: var(--ink);
-    color: var(--bg);
-    border-color: var(--ink);
-  }
-  .dock-item::before {
-    content: attr(data-tip);
-    position: absolute;
-    bottom: calc(100% + 9px);
-    left: 50%;
-    transform: translateX(-50%) translateY(4px);
-    padding: 3px 8px;
-    border-radius: 8px;
-    background: var(--ink);
-    color: var(--bg);
-    font-family: var(--font-display);
-    font-size: 11px;
-    font-weight: 700;
-    white-space: nowrap;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 140ms ease, transform 160ms ease;
-  }
-  .dock-item:hover::before { opacity: 1; transform: translateX(-50%) translateY(0); }
-  .dock-sep { width: 1px; height: 22px; background: var(--line2); margin: 0 2px; }
-  .ht-page { padding-bottom: 92px; }
-  @media (max-width: 640px) {
-    .ht-dock { bottom: 12px; gap: 4px; padding: 6px 8px; }
-    .dock-item { width: 36px; height: 36px; }
-  }
-
-  /* GPU Aurora + Spotlight Bento + Stagger Entrance + Subtle 3D Tilt */
-  @keyframes auroraDrift {
-    0%, 100% { transform: translate(-6%, -6%) scale(1); opacity: 0.55; }
-    50% { transform: translate(6%, 4%) scale(1.08); opacity: 0.85; }
-  }
-  @keyframes riseIn {
-    from { opacity: 0; transform: translateY(12px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  .home-hero::before {
-    content: '';
-    position: absolute;
-    inset: -35% -15% auto -15%;
-    height: 110%;
-    background: radial-gradient(50% 60% at 50% 25%, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.025) 45%, transparent 75%);
-    pointer-events: none;
-    animation: auroraDrift 11s ease-in-out infinite;
-  }
-  .home-hero-inner, .home-stats { position: relative; z-index: 1; }
-  .tool-card {
-    --mx: 50%;
-    --my: 50%;
-    overflow: hidden;
-    will-change: transform;
-    animation: riseIn 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  .tool-card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(280px circle at var(--mx) var(--my), rgba(255,255,255,0.09), transparent 65%);
-    opacity: 0;
-    transition: opacity 220ms ease;
-    pointer-events: none;
-  }
-  .tool-card:hover::before { opacity: 1; }
-  .tool-card.featured {
-    transform-style: preserve-3d;
-    transition: border-color 180ms ease, background 180ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  /* Full-fluid home canvas: eliminate empty side gutters on desktop/wide monitors */
-  .ht-page {
-    max-width: 1760px;
-    padding: 18px 20px 88px;
-    gap: 14px;
-  }
-  .home-hero {
-    position: relative;
-    padding: clamp(22px, 3vw, 32px) clamp(20px, 3vw, 32px);
     border: 1px solid var(--line);
-    border-radius: 26px;
-    corner-shape: squircle;
-    background:
-      radial-gradient(65% 85% at 20% 0%, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 70%),
-      var(--surface);
-    overflow: hidden;
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
-  }
-  .home-hero-grid {
-    position: relative;
-    z-index: 1;
-    display: grid;
-    grid-template-columns: minmax(0, 1.38fr) minmax(290px, 0.62fr);
-    gap: 22px;
-    align-items: stretch;
-  }
-  .home-hero-inner {
-    max-width: none;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 14px;
-  }
-  .hero-mini-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 8px;
-    padding-top: 6px;
-  }
-  .hero-mini {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 9px 11px;
-    border-radius: 13px;
-    corner-shape: squircle;
-    border: 1px solid var(--line);
-    background: var(--ctrl);
-    color: var(--ink2);
-    font-size: 11.5px;
-    text-decoration: none;
-    transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
-  }
-  .hero-mini:hover { border-color: var(--line2); background: var(--ctrl-hover); color: var(--ink); }
-  .hero-mini .ms { color: var(--ink); }
-  .hero-mini strong { display: block; font-family: var(--font-display); font-size: 12px; color: var(--ink); line-height: 1.15; }
-  .hero-mini span { display: block; font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .preset-strip {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 10px;
-  }
-  .preset-pill {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 12px 14px;
-    border-radius: 16px;
-    corner-shape: squircle;
-    border: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--ink);
-    text-decoration: none;
-    transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
-  }
-  .preset-pill:hover { border-color: var(--line2); background: var(--surface2); transform: translateY(-1px); }
-  .preset-pill .ms {
-    width: 30px;
-    height: 30px;
-    border-radius: 10px;
-    corner-shape: squircle;
-    background: var(--ctrl);
-    color: var(--ink);
-  }
-  .preset-pill strong { display: block; font-family: var(--font-display); font-size: 12.5px; font-weight: 700; line-height: 1.15; }
-  .preset-pill small { display: block; font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
-  @media (max-width: 1180px) {
-    .hero-mini-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .preset-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  }
-  @media (max-width: 640px) {
-    .preset-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  .hero-quick {
-    background: var(--ctrl);
-    border: 1px solid var(--line);
-    border-radius: 20px;
-    corner-shape: squircle;
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .hero-quick-lbl {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--muted);
-    padding: 2px 6px 6px;
-  }
-  .hero-qlink {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 9px 10px;
-    border-radius: 14px;
-    corner-shape: squircle;
-    border: 1px solid transparent;
-    background: var(--surface);
-    color: var(--ink);
-    text-decoration: none;
-    transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
-  }
-  .hero-qlink:hover {
-    border-color: var(--line2);
-    background: var(--surface2);
-    transform: translateX(2px);
-  }
-  .hero-qlink .ms { color: var(--ink); }
-  .hero-qlink-text {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    flex: 1;
-  }
-  .hero-qlink-text strong { font-family: var(--font-display); font-size: 13px; font-weight: 700; line-height: 1.2; letter-spacing: -0.015em; }
-  .hero-qlink-text small { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  @media (max-width: 960px) {
-    .home-hero-grid { grid-template-columns: minmax(0, 1fr); }
-  }
-  .home-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    align-self: flex-start;
-    padding: 4px 10px;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background: rgba(255, 255, 255, 0.03);
-    color: var(--ink2);
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-  .home-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 999px;
-    background: var(--ink);
-  }
-  .home-h1 {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: clamp(2.15rem, 5vw, 3.65rem);
-    font-weight: 800;
-    line-height: 1.02;
-    letter-spacing: -0.04em;
-    text-wrap: balance;
-    color: var(--ink);
-  }
-  .home-h1 span { color: var(--muted); }
-  .home-sub {
-    margin: 0;
-    max-width: 660px;
-    min-height: 3.1em;
-    font-size: clamp(13.5px, 1.4vw, 15.5px);
-    line-height: 1.55;
-    color: var(--ink2);
-  }
-  .home-cta-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-    padding-top: 4px;
-  }
-  .home-cta-row .btn {
-    height: 40px;
-    padding: 0 18px;
-    font-size: 13px;
-  }
-  .home-stats {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1px;
-    margin-top: 26px;
-    padding-top: 22px;
-    border-top: 1px solid var(--line);
-  }
-  .home-stat {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding-right: 12px;
-  }
-  .home-stat strong {
-    font-family: var(--font-display);
-    font-variant-numeric: tabular-nums;
-    font-size: 22px;
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    color: var(--ink);
-  }
-  .home-stat span {
-    font-size: 11.5px;
     color: var(--muted);
   }
 
-  /* Filter Toolbar */
+  /* Search & category filters */
   .home-toolbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding-top: 6px;
   }
   .home-search-wrap {
     position: relative;
     flex: 1 1 240px;
-    max-width: 340px;
+    max-width: 320px;
   }
   .home-search-wrap .ms {
     position: absolute;
@@ -1020,19 +179,19 @@
   .home-search-wrap input {
     width: 100%;
     height: 36px;
-    padding: 0 36px 0 34px;
-    border-radius: var(--r-md);
+    padding: 0 38px 0 34px;
+    border-radius: 12px;
+    corner-shape: squircle;
     border: 1px solid var(--line);
     background: var(--surface);
     color: var(--ink);
     font-family: var(--font-ui);
     font-size: 12.5px;
     outline: none;
-    transition: border-color 140ms ease, background 140ms ease;
+    transition: border-color 140ms ease, box-shadow 140ms ease;
   }
   .home-search-wrap input:focus {
     border-color: var(--ink);
-    background: var(--surface2);
     box-shadow: 0 0 0 3px var(--ctrl);
   }
   .home-kbd {
@@ -1056,73 +215,51 @@
   }
   .home-chip {
     height: 32px;
-    padding: 0 11px;
+    padding: 0 12px;
     border-radius: 999px;
     border: 1px solid var(--line);
     background: var(--surface);
     color: var(--ink2);
-    font-family: var(--font-ui);
+    font-family: var(--font-display);
     font-size: 12px;
-    font-weight: 500;
+    font-weight: 600;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
   }
-  .home-chip:hover {
-    color: var(--ink);
-    border-color: var(--line2);
-  }
+  .home-chip:hover { color: var(--ink); border-color: var(--line2); }
   .home-chip.active {
     background: var(--ink);
     color: var(--bg);
     border-color: var(--ink);
-    font-weight: 600;
   }
   .home-chip .chip-n {
     font-family: var(--font-mono);
     font-size: 10px;
     opacity: 0.65;
   }
-  .home-meta-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 11.5px;
-    color: var(--muted);
-  }
-  .home-meta-row h2 {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    color: var(--ink);
-  }
 
-  /* Balanced 4-Column Dense Bento Grid (14 + 1 span-2 featured = exact 4x4 rectangle!) */
+  /* Clean, balanced 3-column grid (15 tools = 5 exact rows) */
   .home-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-auto-flow: dense;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
   }
   .tool-card {
-    position: relative;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: 16px 18px;
-    min-height: 138px;
-    border-radius: 20px;
+    gap: 14px;
+    padding: 18px;
+    min-height: 132px;
+    border-radius: 16px;
     corner-shape: squircle;
     border: 1px solid var(--line);
     background: var(--surface);
     color: var(--ink);
     text-decoration: none;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
-    transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
+    transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
   }
   .tool-card:hover {
     background: var(--surface2);
@@ -1133,37 +270,24 @@
     outline: 2px solid var(--ink);
     outline-offset: 2px;
   }
-  .tool-card.featured {
-    grid-column: span 2;
-    background: var(--surface);
-    border-color: var(--line2);
-  }
-  .tool-card.featured:hover {
-    border-color: var(--ink);
-  }
   .tool-top {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     gap: 10px;
   }
   .tool-ico {
-    width: 38px;
-    height: 38px;
-    border-radius: 13px;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
     corner-shape: squircle;
     border: 1px solid var(--line);
-    background: rgba(255, 255, 255, 0.04);
+    background: var(--ctrl);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     color: var(--ink);
     flex-shrink: 0;
-  }
-  .tool-card.featured .tool-ico {
-    background: var(--ink);
-    color: var(--bg);
-    border-color: var(--ink);
   }
   .tool-badges {
     display: flex;
@@ -1172,19 +296,18 @@
   }
   .tool-engine {
     padding: 2px 7px;
-    border-radius: 7px;
+    border-radius: 6px;
     border: 1px solid var(--line);
     background: var(--ctrl);
-    color: var(--ink2);
+    color: var(--muted);
     font-family: var(--font-mono);
     font-size: 10px;
     font-weight: 500;
-    letter-spacing: 0.01em;
     white-space: nowrap;
   }
   .tool-arrow {
     color: var(--muted);
-    transition: transform 150ms ease, color 150ms ease;
+    transition: transform 140ms ease, color 140ms ease;
   }
   .tool-card:hover .tool-arrow {
     color: var(--ink);
@@ -1199,26 +322,9 @@
   .tool-name {
     margin: 0;
     font-family: var(--font-display);
-    font-size: 17px;
-    font-weight: 800;
-    letter-spacing: -0.025em;
-    color: var(--ink);
-    display: flex;
-    align-items: center;
-    gap: 7px;
-  }
-  .tool-card.featured .tool-name {
-    font-size: 18px;
-  }
-  .tool-flag {
-    font-family: var(--font-mono);
-    font-size: 9.5px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    padding: 1px 6px;
-    border-radius: 4px;
-    background: rgba(255, 255, 255, 0.12);
+    font-size: 15.5px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
     color: var(--ink);
   }
   .tool-desc {
@@ -1231,7 +337,8 @@
     grid-column: 1 / -1;
     padding: 40px 20px;
     border: 1px dashed var(--line2);
-    border-radius: var(--r-lg);
+    border-radius: 16px;
+    corner-shape: squircle;
     text-align: center;
     color: var(--muted);
     display: flex;
@@ -1240,86 +347,10 @@
     gap: 10px;
   }
 
-  /* Why Local 3-col strip */
-  .why-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-    margin-top: 8px;
-  }
-  .why-card {
-    padding: 18px;
-    border-radius: var(--r-lg);
-    border: 1px solid var(--line);
-    background: var(--surface);
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .why-card .ms { color: var(--ink); }
-  .why-card h3 {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: 14.5px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-  }
-  .why-card p {
-    margin: 0;
-    font-size: 12.5px;
-    line-height: 1.5;
-    color: var(--ink2);
-  }
-
-  /* FAQ compact 2x2 grid (fills full width, zero orphan space) */
-  .faq-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-  .faq-item {
-    border: 1px solid var(--line);
-    border-radius: var(--r-lg);
-    corner-shape: squircle;
-    background: var(--surface);
-    overflow: hidden;
-  }
-  .faq-item:last-child { border-bottom: 1px solid var(--line); }
-  .faq-item summary {
-    list-style: none;
-    padding: 14px 18px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 13.5px;
-    letter-spacing: -0.015em;
-    color: var(--ink);
-  }
-  .faq-item summary::-webkit-details-marker { display: none; }
-  .faq-item summary .ms {
-    color: var(--muted);
-    transition: transform 150ms ease;
-  }
-  .faq-item[open] summary .ms { transform: rotate(180deg); color: var(--ink); }
-  .faq-item p {
-    margin: 0;
-    padding: 0 18px 14px;
-    font-size: 12.2px;
-    line-height: 1.5;
-    color: var(--ink2);
-  }
-  @media (max-width: 820px) {
-    .faq-list { grid-template-columns: minmax(0, 1fr); }
-  }
-
-  /* Footer */
+  /* Minimal 1-line footer */
   .home-footer {
     margin-top: 8px;
-    padding-top: 18px;
+    padding-top: 16px;
     border-top: 1px solid var(--line);
     display: flex;
     flex-wrap: wrap;
@@ -1338,123 +369,16 @@
   .home-footer-links a {
     color: var(--ink2);
     text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
     transition: color 120ms ease;
   }
   .home-footer-links a:hover { color: var(--ink); }
 
-  /* Workflows, Engine Chips & Shortcut Strip */
-  .wf-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-  }
-  .wf-card {
-    padding: 18px;
-    border-radius: 22px;
-    corner-shape: squircle;
-    border: 1px solid var(--line);
-    background: var(--surface);
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    transition: border-color 160ms ease, background 160ms ease;
-  }
-  .wf-card:hover { border-color: var(--line2); background: var(--surface2); }
-  .wf-head { display: flex; align-items: center; gap: 9px; }
-  .wf-head .ms { color: var(--ink); }
-  .wf-head h3 { margin: 0; font-family: var(--font-display); font-size: 14px; font-weight: 700; letter-spacing: -0.01em; }
-  .wf-card p { margin: 0; font-size: 12px; color: var(--ink2); line-height: 1.45; }
-  .wf-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
-  .wf-links a {
-    font-size: 11px;
-    color: var(--ink);
-    text-decoration: none;
-    padding: 4px 8px;
-    border-radius: 7px;
-    border: 1px solid var(--line);
-    background: var(--ctrl);
-    transition: background 120ms ease, border-color 120ms ease;
-  }
-  .wf-links a:hover { background: var(--ctrl-hover); border-color: var(--line2); }
-
-  .eng-grid {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 8px;
-  }
-  .eng-card {
-    padding: 12px;
-    border-radius: var(--r-md);
-    border: 1px solid var(--line);
-    background: var(--surface);
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-  .eng-card strong {
-    font-family: var(--font-display);
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: -0.015em;
-    color: var(--ink);
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .eng-card strong::before {
-    content: '';
-    width: 5px;
-    height: 5px;
-    border-radius: 99px;
-    background: rgba(255,255,255,0.65);
-  }
-  .eng-card span { font-size: 10.5px; color: var(--muted); }
-
-  .kbd-strip {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 12px 16px;
-    border-radius: var(--r-lg);
-    border: 1px solid var(--line);
-    background: var(--surface);
-    font-size: 12px;
-    color: var(--ink2);
-  }
-  .kbd-list { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
-  .kbd-item { display: inline-flex; align-items: center; gap: 6px; }
-  .kbd-item kbd {
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    padding: 2px 6px;
-    border-radius: 5px;
-    border: 1px solid var(--line2);
-    background: var(--ctrl);
-    color: var(--ink);
-  }
-
-  @media (max-width: 1120px) {
-    .home-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .tool-card.featured { grid-column: span 1; }
-    .eng-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  }
-  @media (max-width: 820px) {
+  @media (max-width: 900px) {
     .home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .wf-grid { grid-template-columns: 1fr; }
-    .eng-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .tool-card.featured { grid-column: span 2; }
-    .why-grid { grid-template-columns: 1fr; }
-    .home-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; }
   }
-  @media (max-width: 540px) {
+  @media (max-width: 560px) {
+    .ht-page { padding: 18px 14px 40px; }
     .home-grid { grid-template-columns: minmax(0, 1fr); }
-    .tool-card.featured { grid-column: span 1; }
-    .home-eyebrow { flex-wrap: wrap; max-width: 100%; }
     .home-search-wrap { max-width: none; width: 100%; }
     .home-kbd { display: none; }
   }
@@ -1462,305 +386,46 @@
 </head>
 <body>
 <div id="ht-app">
-  <!-- Hero -->
-  <section class="home-hero beam-card" aria-label="Helium Tools overview">
-    <div class="home-hero-grid">
-      <div class="home-hero-inner">
-        <h2 class="home-h1" data-splitting>Helium Tools</h2>
-        <p class="home-sub">
-          Fast video, audio &amp; image tools in one workspace. <strong id="typedTools" style="color:var(--ink);font-weight:700;">Auto Captions</strong>
-        </p>
-        <div class="home-cta-row">
-          <a class="btn btn-primary btn-shimmer" href="./captions.html">
-            <span class="ms sm">subtitles</span>
-            Open Auto Captions
-          </a>
-          <a class="btn" href="#tools">
-            <span class="ms sm">apps</span>
-            All tools
-          </a>
-          <button type="button" class="cmdk-trigger" id="openCmdkHero" aria-label="Open quick launcher">
-            <span class="ms sm">search</span>
-            Quick Jump
-            <kbd>Ctrl K</kbd>
-          </button>
-          <a class="btn" href="https://github.com/UCursor/helium-tools" target="_blank" rel="noopener">
-            <span class="ms sm" style="color:var(--amber);">star</span>
-            Star on GitHub
-          </a>
-        </div>
-        <div class="hero-mini-grid" aria-label="Suite quick capabilities">
-          <a class="hero-mini" href="./captions.html"><span class="ms sm">translate</span><div><strong>Arabic &amp; RTL</strong><span>31 caption styles</span></div></a>
-          <a class="hero-mini" href="./upscale.html"><span class="ms sm">hd</span><div><strong>2x / 4x Neural</strong><span>Swin2SR + CAS</span></div></a>
-          <a class="hero-mini" href="./progress-bar.html"><span class="ms sm">layers_clear</span><div><strong>Alpha No-BG</strong><span>Transparent WebM</span></div></a>
-          <a class="hero-mini" href="./audio-clean.html"><span class="ms sm">graphic_eq</span><div><strong>-14 LUFS</strong><span>Gate, EQ &amp; EDL</span></div></a>
-        </div>
-      </div>
+  <header class="home-head">
+    <div class="home-head-text">
+      <h2 class="home-title">Helium Tools</h2>
+      <p class="home-sub">15 free video, audio &amp; image tools. Runs in your browser, MIT licensed.</p>
+    </div>
+    <div class="home-head-actions">
+      <button type="button" class="btn" id="openCmdkBtn" aria-label="Quick search tools">
+        <span class="ms sm">search</span>
+        Search
+        <kbd class="home-cmdk-kbd">Ctrl K</kbd>
+      </button>
+      <a class="btn btn-primary" href="./captions.html">
+        <span class="ms sm">subtitles</span>
+        Open Captions
+      </a>
+    </div>
+  </header>
 
-      <div class="hero-quick" aria-label="Popular tools">
-        <div class="hero-quick-lbl">Popular</div>
-        <a class="hero-qlink" href="./captions.html">
-          <span class="ms sm">subtitles</span>
-          <span class="hero-qlink-text"><strong>Auto Captions</strong><small>Subtitles &amp; styles</small></span>
-          <span class="ms sm" style="color:var(--muted);">arrow_forward</span>
-        </a>
-        <a class="hero-qlink" href="./upscale.html">
-          <span class="ms sm">auto_fix_high</span>
-          <span class="hero-qlink-text"><strong>Upscaler</strong><small>2x / 4x sharpen &amp; resize</small></span>
-          <span class="ms sm" style="color:var(--muted);">arrow_forward</span>
-        </a>
-        <a class="hero-qlink" href="./thumbnail.html">
-          <span class="ms sm">layers</span>
-          <span class="hero-qlink-text"><strong>Image Editor</strong><small>Layers, text &amp; PNG</small></span>
-          <span class="ms sm" style="color:var(--muted);">arrow_forward</span>
-        </a>
-        <a class="hero-qlink" href="./timer.html">
-          <span class="ms sm">timer</span>
-          <span class="hero-qlink-text"><strong>Timers &amp; Counters</strong><small>Count up, down &amp; numbers</small></span>
-          <span class="ms sm" style="color:var(--muted);">arrow_forward</span>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- Animated Number Ticker Bento Stats (Magic UI) -->
-  <section class="ticker-grid" aria-label="Suite highlights">
-    <div class="ticker-card">
-      <div class="tk-top"><span>Creator Tools</span><span class="ms sm">apps</span></div>
-      <div class="tk-val" data-count="15" data-suffix="">15</div>
-      <div class="tk-sub">Video, audio &amp; image studios</div>
-    </div>
-    <div class="ticker-card">
-      <div class="tk-top"><span>Caption Styles</span><span class="ms sm">subtitles</span></div>
-      <div class="tk-val" data-count="31" data-suffix="">31</div>
-      <div class="tk-sub">RTL, Arabic &amp; custom fonts</div>
-    </div>
-    <div class="ticker-card">
-      <div class="tk-top"><span>Super-Resolution</span><span class="ms sm">auto_fix_high</span></div>
-      <div class="tk-val" data-count="4" data-suffix="x">4x</div>
-      <div class="tk-sub">Swin2SR AI + Lanczos-3 CAS</div>
-    </div>
-    <div class="ticker-card">
-      <div class="tk-top"><span>Server Uploads</span><span class="ms sm">shield_lock</span></div>
-      <div class="tk-val" data-count="0" data-suffix="">0</div>
-      <div class="tk-sub">MIT open source, no accounts</div>
-    </div>
-  </section>
-
-  <!-- Interactive Tabbed Studio Showcase + Split Compare Card (Aceternity UI) -->
-  <section class="showcase-wrap" aria-label="Interactive previews">
-    <div class="showcase-panel">
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
-        <div class="seg-tabs" id="showcaseTabs" role="tablist" aria-label="Studio preview tabs">
-          <div class="seg-thumb" id="segThumb"></div>
-          <button type="button" class="active" data-tab="captions" role="tab" aria-selected="true">Captions</button>
-          <button type="button" data-tab="timer" role="tab" aria-selected="false">Counters</button>
-          <button type="button" data-tab="audio" role="tab" aria-selected="false">Audio</button>
-          <button type="button" data-tab="editor" role="tab" aria-selected="false">Layers</button>
-        </div>
-        <span style="font-family:var(--font-mono);font-size:10.5px;color:var(--muted);">LIVE PREVIEW</span>
-      </div>
-      <div class="showcase-stage" id="showcaseStage"></div>
-    </div>
-
-    <div class="compare-card">
-      <div class="compare-head">
-        <h3>Upscaler Sharpen Compare</h3>
-        <span>Drag slider</span>
-      </div>
-      <div class="compare-stage" id="compareStage" role="slider" aria-label="Before and after sharpness comparison" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0">
-        <canvas id="cmpBefore" width="480" height="240"></canvas>
-        <div class="compare-after-wrap" id="cmpAfterWrap">
-          <canvas id="cmpAfter" width="480" height="240"></canvas>
-        </div>
-        <div class="compare-divider" id="cmpDivider"></div>
-        <div class="compare-handle" id="cmpHandle"><span class="ms sm">compare_arrows</span></div>
-        <span class="compare-tag left">Soft</span>
-        <span class="compare-tag right">CAS Sharp</span>
-      </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--ink2);">
-        <span>Bilinear vs Lanczos-3 + CAS</span>
-        <a href="./upscale.html" style="display:inline-flex;align-items:center;gap:4px;color:var(--ink);font-family:var(--font-display);font-weight:700;text-decoration:none;">Open Upscaler<span class="ms sm">arrow_forward</span></a>
-      </div>
-    </div>
-  </section>
-
-  <!-- One-Click Preset Jump Strip (fills mid-page width cleanly) -->
-  <section class="preset-strip" aria-label="Quick workflow presets">
-    <a class="preset-pill" href="./reframe.html"><span class="ms sm">crop_portrait</span><div><strong>Shorts &amp; Reels</strong><small>9:16 blur fill</small></div></a>
-    <a class="preset-pill" href="./convert.html"><span class="ms sm">compress</span><div><strong>Discord Ready</strong><small>Target size MB</small></div></a>
-    <a class="preset-pill" href="./audio-clean.html"><span class="ms sm">podcasts</span><div><strong>Podcast Voice</strong><small>-14 LUFS + EQ</small></div></a>
-    <a class="preset-pill" href="./progress-bar.html"><span class="ms sm">linear_scale</span><div><strong>Overlay Bar</strong><small>No-BG alpha WebM</small></div></a>
-    <a class="preset-pill" href="./gif-maker.html"><span class="ms sm">gif_box</span><div><strong>Looping GIF</strong><small>Palette optimized</small></div></a>
-    <a class="preset-pill" href="./frame-grabber.html"><span class="ms sm">photo_camera</span><div><strong>Still Frames</strong><small>Full-res PNG</small></div></a>
-  </section>
-
-  <!-- Filter & Search -->
-  <section id="tools" aria-label="Tool directory" style="display:flex;flex-direction:column;gap:12px;">
+  <section id="tools" aria-label="Tools" style="display:flex;flex-direction:column;gap:14px;">
     <div class="home-toolbar">
       <div class="home-search-wrap">
         <span class="ms sm">search</span>
-        <input id="toolSearch" type="search" placeholder="Search tools, engines, formats…" aria-label="Search creator tools" autocomplete="off" />
+        <input id="toolSearch" type="search" placeholder="Filter tools..." aria-label="Filter tools" autocomplete="off" />
         <span class="home-kbd" aria-hidden="true">/</span>
       </div>
       <div class="home-filters" id="catFilters" role="tablist" aria-label="Filter by category"></div>
     </div>
-    <div class="home-meta-row">
-      <h2>Suite Directory</h2>
-      <span id="toolCount" class="tabular">15 / 15 tools</span>
-    </div>
     <div class="home-grid" id="toolGrid"></div>
   </section>
 
-  <!-- Workflow Stacks -->
-  <section aria-label="Creator workflows" style="display:flex;flex-direction:column;gap:10px;">
-    <div class="home-meta-row">
-      <h2>Workflow Stacks</h2>
-      <span>Jump straight into paired tools</span>
-    </div>
-    <div class="wf-grid">
-      <div class="wf-card">
-        <div class="wf-head"><span class="ms">electric_bolt</span><h3>Shorts &amp; Reels Pack</h3></div>
-        <p>Reframe landscape clips, cut dead air, add styled captions, and layer a transparent retention bar.</p>
-        <div class="wf-links">
-          <a href="./reframe.html">Reframer</a>
-          <a href="./silence-cut.html">Silence Cutter</a>
-          <a href="./captions.html">Captions</a>
-          <a href="./progress-bar.html">Progress Bar</a>
-        </div>
-      </div>
-      <div class="wf-card">
-        <div class="wf-head"><span class="ms">podcasts</span><h3>Podcast Cleanup</h3></div>
-        <p>Clean voice audio with live EQ and -14 LUFS targeting, trim silences, and export Premiere EDL cuts.</p>
-        <div class="wf-links">
-          <a href="./audio-clean.html">Audio Cleaner</a>
-          <a href="./silence-cut.html">Silence Cutter</a>
-          <a href="./waveform.html">Waveform</a>
-        </div>
-      </div>
-      <div class="wf-card">
-        <div class="wf-head"><span class="ms">layers</span><h3>Visuals &amp; Overlays</h3></div>
-        <p>Design multi-layer thumbnails, build transparent countdowns, grab crisp frames, and upscale photos.</p>
-        <div class="wf-links">
-          <a href="./thumbnail.html">Image Editor</a>
-          <a href="./timer.html">Timers</a>
-          <a href="./upscale.html">Upscaler</a>
-          <a href="./frame-grabber.html">Frames</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Engine Strip -->
-  <section aria-label="Core engines" style="display:flex;flex-direction:column;gap:10px;">
-    <div class="home-meta-row">
-      <h2>Built-In Engines</h2>
-      <span>Direct client-side runtimes</span>
-    </div>
-    <div class="eng-grid">
-      <div class="eng-card"><strong>Whisper AI</strong><span>Speech to word timings</span></div>
-      <div class="eng-card"><strong>Swin2SR</strong><span>2x / 4x neural upscale</span></div>
-      <div class="eng-card"><strong>Blood WASM</strong><span>24 KB Lanczos-3 &amp; DSP</span></div>
-      <div class="eng-card"><strong>FFmpeg.wasm</strong><span>Encode, trim &amp; GIF</span></div>
-      <div class="eng-card"><strong>Web Audio</strong><span>EQ, gate &amp; loudness</span></div>
-      <div class="eng-card"><strong>Canvas 2D</strong><span>Alpha overlays &amp; edits</span></div>
-    </div>
-  </section>
-
-  <!-- Keyboard Shortcuts Strip -->
-  <section class="kbd-strip" aria-label="Keyboard shortcuts">
-    <div class="kbd-list">
-      <span class="kbd-item"><kbd>/</kbd> Search tools</span>
-      <span class="kbd-item"><kbd>[</kbd> Toggle left rail</span>
-      <span class="kbd-item"><kbd>]</kbd> Toggle inspector</span>
-      <span class="kbd-item"><kbd>Space</kbd> Play / pause</span>
-    </div>
-    <a class="btn btn-xs" href="./timer.html"><span class="ms sm">timer</span>Try Counter Studio</a>
-  </section>
-
-  <!-- Why Local 3-col strip -->
-  <section aria-label="Why 100% Local">
-    <div class="why-grid">
-      <div class="why-card">
-        <span class="ms lg">shield_lock</span>
-        <h3>Zero uploads</h3>
-        <p>Every video, voice clip, and photo is processed strictly in your browser memory via WebAssembly, Web Audio, and Canvas. Your raw files never leave your device.</p>
-      </div>
-      <div class="why-card">
-        <span class="ms lg">all_inclusive</span>
-        <h3>Unlimited &amp; Free MIT</h3>
-        <p>No sign-ups, no usage caps, no watermarks, and no cloud queues. Licensed under MIT so you can use outputs freely in personal and commercial projects.</p>
-      </div>
-      <div class="why-card">
-        <span class="ms lg">devices</span>
-        <h3>Desktop + Mobile ready</h3>
-        <p>Clean OLED studio interface built to scale from wide editing monitors down to phones and tablets, with responsive controls and keyboard shortcuts.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- Compact FAQ -->
-  <section aria-label="Frequently asked questions">
-    <div class="faq-list">
-      <details class="faq-item">
-        <summary>Is Helium Tools free for personal and commercial use?<span class="ms sm">expand_more</span></summary>
-        <p>Yes. Helium Tools is completely free and open source under the MIT License. Exported captions, videos, timers, GIFs, and thumbnails carry no watermarks and can be used commercially.</p>
-      </details>
-      <details class="faq-item">
-        <summary>How do 15 video &amp; AI tools run without uploading files?<span class="ms sm">expand_more</span></summary>
-        <p>Each tool runs directly on your CPU/GPU inside the browser using local Whisper models, FFmpeg.wasm, the Web Audio API, and hardware-accelerated HTML5 Canvas.</p>
-      </details>
-      <details class="faq-item">
-        <summary>Which formats and browsers work best?<span class="ms sm">expand_more</span></summary>
-        <p>Modern Chromium browsers (Chrome, Edge, Brave), Firefox, and Safari work across the suite. Most video, audio, and image formats are supported locally, with MP4/WebM/PNG/JPG/WebP/GIF exports.</p>
-      </details>
-      <details class="faq-item">
-        <summary>Can I export transparent overlays with no background?<span class="ms sm">expand_more</span></summary>
-        <p>Yes. Auto Captions, Timers &amp; Counters, Progress Bar, Waveform, and Image Editor all support transparent No-BG alpha export (plus chroma key mode) for Premiere, CapCut, DaVinci, and OBS.</p>
-      </details>
-    </div>
-  </section>
-
-  <!-- Infinite Format Marquee Ribbon (Aceternity/Magic UI) -->
-  <div class="marquee-wrap" aria-label="Supported formats and specs">
-    <div class="marquee-track">
-      <span class="mq-pill"><span class="ms">movie</span>MP4 · WebM · MOV</span>
-      <span class="mq-pill"><span class="ms">subtitles</span>SRT · VTT · ASS</span>
-      <span class="mq-pill"><span class="ms">image</span>PNG · WebP · JPG</span>
-      <span class="mq-pill"><span class="ms">gif_box</span>Palette GIF</span>
-      <span class="mq-pill"><span class="ms">graphic_eq</span>MP3 · WAV · M4A</span>
-      <span class="mq-pill"><span class="ms">aspect_ratio</span>16:9 · 9:16 · 1:1 · 4:5</span>
-      <span class="mq-pill"><span class="ms">auto_fix_high</span>2x · 4x · 4K</span>
-      <span class="mq-pill"><span class="ms">layers</span>Alpha Transparency</span>
-      <span class="mq-pill"><span class="ms">tune</span>-14 LUFS · EDL</span>
-      <span class="mq-pill"><span class="ms">movie</span>MP4 · WebM · MOV</span>
-      <span class="mq-pill"><span class="ms">subtitles</span>SRT · VTT · ASS</span>
-      <span class="mq-pill"><span class="ms">image</span>PNG · WebP · JPG</span>
-      <span class="mq-pill"><span class="ms">gif_box</span>Palette GIF</span>
-      <span class="mq-pill"><span class="ms">graphic_eq</span>MP3 · WAV · M4A</span>
-      <span class="mq-pill"><span class="ms">aspect_ratio</span>16:9 · 9:16 · 1:1 · 4:5</span>
-      <span class="mq-pill"><span class="ms">auto_fix_high</span>2x · 4x · 4K</span>
-      <span class="mq-pill"><span class="ms">layers</span>Alpha Transparency</span>
-      <span class="mq-pill"><span class="ms">tune</span>-14 LUFS · EDL</span>
-    </div>
-  </div>
-
-  <!-- Footer -->
   <footer class="home-footer">
-    <span>Helium Tools · 100% local open-source creator suite</span>
+    <span>Helium Tools · Open source under MIT</span>
     <nav class="home-footer-links" aria-label="Project links">
-      <a href="https://github.com/UCursor/helium-tools" target="_blank" rel="noopener"><span class="ms sm">code</span>GitHub</a>
-      <a href="https://github.com/UCursor/helium-tools/blob/main/LICENSE" target="_blank" rel="noopener"><span class="ms sm">balance</span>MIT License</a>
-      <a href="https://github.com/UCursor/helium-tools/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener"><span class="ms sm">description</span>Third-Party Notices</a>
+      <a href="https://github.com/UCursor/helium-tools" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/UCursor/helium-tools/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+      <a href="https://github.com/UCursor/helium-tools/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Third-Party Notices</a>
     </nav>
   </footer>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/splitting@1.1.0/dist/splitting.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/typed.js@2.1.0/dist/typed.umd.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/vanilla-tilt@1.8.1/dist/vanilla-tilt.min.js" defer></script>
 <script src="./shared/shell.js?v=20261226d"></script>
 <script>
 (() => {
@@ -1772,40 +437,33 @@
     subtitle: 'Creator tools'
   });
 
-  const CATEGORIES = [
-    'All',
-    'Captions & Audio',
-    'Video Edit',
-    'Overlays & Motion',
-    'Convert & Export'
-  ];
+  const CATEGORIES = ['All', 'Audio & Text', 'Video', 'Design', 'Export'];
 
   const SUITE = [
-    { id: 'captions', cat: 'Captions & Audio', name: 'Auto Captions', href: './captions.html', icon: 'closed_caption', engine: 'Local Whisper', desc: 'Transcribe speech with Whisper AI, 31 styles, Arabic/RTL fonts & Video or Transparent No-BG export.', featured: true, flag: 'Flagship' },
-    { id: 'audio-clean', cat: 'Captions & Audio', name: 'Audio Cleaner', href: './audio-clean.html', icon: 'graphic_eq', engine: 'Web Audio', desc: 'Denoise, EQ, compress, and normalize voice recordings instantly.' },
-    { id: 'silence-cut', cat: 'Captions & Audio', name: 'Silence Cutter', href: './silence-cut.html', icon: 'content_cut', engine: 'FFmpeg.wasm', desc: 'Auto-detect and jump-cut dead air with threshold & padding control.' },
-    { id: 'waveform', cat: 'Captions & Audio', name: 'Waveform & Extract', href: './waveform.html', icon: 'audiotrack', engine: 'Web Audio', desc: 'Extract clean audio tracks or render reactive waveform videos.' },
+    { id: 'captions', cat: 'Audio & Text', name: 'Auto Captions', href: './captions.html', icon: 'subtitles', engine: 'Whisper', desc: 'Transcribe speech with 31 styles, RTL fonts, and video or No-BG export.' },
+    { id: 'audio-clean', cat: 'Audio & Text', name: 'Audio Cleaner', href: './audio-clean.html', icon: 'tune', engine: 'Web Audio', desc: 'Denoise, EQ, gate, and normalize voice to -14 LUFS.' },
+    { id: 'silence-cut', cat: 'Audio & Text', name: 'Silence Cutter', href: './silence-cut.html', icon: 'content_cut', engine: 'FFmpeg', desc: 'Auto jump-cut dead air with EDL, SRT, and media export.' },
+    { id: 'waveform', cat: 'Audio & Text', name: 'Waveform', href: './waveform.html', icon: 'graphic_eq', engine: 'Web Audio', desc: 'Extract audio tracks or render reactive waveform videos.' },
 
-    { id: 'trim-merge', cat: 'Video Edit', name: 'Trim & Merge', href: './trim-merge.html', icon: 'movie_edit', engine: 'FFmpeg.wasm', desc: 'Trim start/end ranges and stitch multiple clips together locally.' },
-    { id: 'reframe', cat: 'Video Edit', name: 'Reframer', href: './reframe.html', icon: 'crop', engine: 'FFmpeg.wasm', desc: 'Convert 16:9 video to 9:16 Shorts or 1:1 square with blur fill.' },
-    { id: 'speed', cat: 'Video Edit', name: 'Speed Changer', href: './speed.html', icon: 'speed', engine: 'FFmpeg.wasm', desc: 'Create crisp slow-mo, timelapse, and smooth speed adjustments.' },
-    { id: 'collage', cat: 'Video Edit', name: 'Video Collage', href: './collage.html', icon: 'dashboard', engine: 'FFmpeg.wasm', desc: 'Combine clips into side-by-side comparisons and split grids.' },
+    { id: 'trim-merge', cat: 'Video', name: 'Trim & Merge', href: './trim-merge.html', icon: 'movie_filter', engine: 'FFmpeg', desc: 'Trim start/end ranges and join multiple clips together.' },
+    { id: 'reframe', cat: 'Video', name: 'Reframer', href: './reframe.html', icon: 'aspect_ratio', engine: 'FFmpeg', desc: 'Convert 16:9 video to 9:16 Shorts, 1:1, or 4:5 with blur fill.' },
+    { id: 'speed', cat: 'Video', name: 'Speed Changer', href: './speed.html', icon: 'fast_forward', engine: 'FFmpeg', desc: 'Smooth slow-motion, timelapse, and playback speed changes.' },
+    { id: 'collage', cat: 'Video', name: 'Video Collage', href: './collage.html', icon: 'view_quilt', engine: 'FFmpeg', desc: 'Arrange clips into side-by-side and split-screen layouts.' },
 
-    { id: 'progress-bar', cat: 'Overlays & Motion', name: 'Progress Bar', href: './progress-bar.html', icon: 'linear_scale', engine: 'Canvas', desc: 'Burn minimal retention progress bars directly into vertical videos.' },
-    { id: 'timer', cat: 'Overlays & Motion', name: 'Countdown & Timer', href: './timer.html', icon: 'timer', engine: 'Canvas', desc: 'Countdown, count-up & numeric counters with layers, custom fonts & transparent No-BG export.' },
-    { id: 'thumbnail', cat: 'Overlays & Motion', name: 'Image Editor', href: './thumbnail.html', icon: 'photo_filter', engine: 'Canvas', desc: 'Multi-layer images, rescale, text, badges, custom fonts & transparent No-BG PNG.' },
+    { id: 'progress-bar', cat: 'Design', name: 'Progress Bar', href: './progress-bar.html', icon: 'linear_scale', engine: 'Canvas', desc: 'Standalone or video progress bars with transparent No-BG export.' },
+    { id: 'timer', cat: 'Design', name: 'Timers & Counters', href: './timer.html', icon: 'timer', engine: 'Canvas', desc: 'Countdown, count-up, and numeric counters with custom layers.' },
+    { id: 'thumbnail', cat: 'Design', name: 'Image Editor', href: './thumbnail.html', icon: 'layers', engine: 'Canvas', desc: 'Multi-layer images, text, badges, custom fonts, and alpha PNG.' },
 
-    { id: 'convert', cat: 'Convert & Export', name: 'Convert & Shrink', href: './convert.html', icon: 'compress', engine: 'FFmpeg.wasm', desc: 'Transcode formats and compress video size for Discord or web.' },
-    { id: 'gif-maker', cat: 'Convert & Export', name: 'GIF Maker', href: './gif-maker.html', icon: 'gif_box', engine: 'FFmpeg.wasm', desc: 'Turn short clips into crisp, lightweight looping GIF animations.' },
-    { id: 'upscale', cat: 'Convert & Export', name: 'Upscaler', href: './upscale.html', icon: 'hd', engine: 'AI Swin2SR', desc: 'Real Swin2SR AI 2x/4x super-resolution, JPEG fix & instant Lanczos-3 + CAS.' },
-    { id: 'frame-grabber', cat: 'Convert & Export', name: 'Frame Grabber', href: './frame-grabber.html', icon: 'photo_camera', engine: 'Canvas', desc: 'Step frame-by-frame to capture full-res stills & contact sheets.' }
+    { id: 'convert', cat: 'Export', name: 'Convert & Shrink', href: './convert.html', icon: 'swap_horiz', engine: 'FFmpeg', desc: 'Convert formats and compress videos to a target file size.' },
+    { id: 'gif-maker', cat: 'Export', name: 'GIF Maker', href: './gif-maker.html', icon: 'gif_box', engine: 'FFmpeg', desc: 'Turn short clips into palette-optimized looping GIFs.' },
+    { id: 'upscale', cat: 'Export', name: 'Upscaler', href: './upscale.html', icon: 'auto_fix_high', engine: 'Blood WASM', desc: 'Swin2SR 2x/4x super-resolution plus Lanczos-3 and CAS.' },
+    { id: 'frame-grabber', cat: 'Export', name: 'Frame Grabber', href: './frame-grabber.html', icon: 'photo_camera', engine: 'Canvas', desc: 'Step frame-by-frame to save full-res stills and contact sheets.' }
   ];
 
   let activeCat = 'All';
   const searchEl = document.getElementById('toolSearch');
   const filtersEl = document.getElementById('catFilters');
   const gridEl = document.getElementById('toolGrid');
-  const countEl = document.getElementById('toolCount');
 
   function renderFilters() {
     filtersEl.innerHTML = '';
@@ -1834,13 +492,11 @@
       return (t.name + ' ' + t.desc + ' ' + t.engine + ' ' + t.cat).toLowerCase().includes(q);
     });
 
-    countEl.textContent = `${list.length} / ${SUITE.length} tools`;
     gridEl.innerHTML = '';
-
     if (!list.length) {
       const empty = document.createElement('div');
       empty.className = 'home-empty';
-      empty.innerHTML = `<span class="ms lg">search_off</span><div>No tools matched "${q.replace(/[<>&"]/g, '')}".</div><button type="button" class="btn btn-xs" id="resetFilterBtn">Reset filters</button>`;
+      empty.innerHTML = `<span class="ms lg">search_off</span><div>No tools matched "${q.replace(/[<>&"]/g, '')}".</div><button type="button" class="btn btn-xs" id="resetFilterBtn">Reset</button>`;
       gridEl.appendChild(empty);
       const resetBtn = document.getElementById('resetFilterBtn');
       if (resetBtn) {
@@ -1855,396 +511,38 @@
       return;
     }
 
-    for (let idx = 0; idx < list.length; idx++) {
-      const t = list[idx];
+    for (const t of list) {
       const a = document.createElement('a');
       a.href = t.href;
-      const spanFeatured = t.featured && activeCat === 'All' && !q;
-      a.className = 'tool-card' + (spanFeatured ? ' featured beam-card' : '');
-      a.style.animationDelay = `${Math.min(idx * 28, 320)}ms`;
+      a.className = 'tool-card';
       a.innerHTML = `
         <div class="tool-top">
-          <div class="tool-ico"><span class="ms">${t.icon}</span></div>
+          <div class="tool-ico"><span class="ms sm">${t.icon}</span></div>
           <div class="tool-badges">
             <span class="tool-engine">${t.engine}</span>
             <span class="ms sm tool-arrow" aria-hidden="true">arrow_outward</span>
           </div>
         </div>
         <div class="tool-body">
-          <h3 class="tool-name">${t.name}${t.flag ? `<span class="tool-flag">${t.flag}</span>` : ''}</h3>
+          <h3 class="tool-name">${t.name}</h3>
           <p class="tool-desc">${t.desc}</p>
         </div>
       `;
       gridEl.appendChild(a);
     }
-
-    // Real Vanilla-tilt.js 3D glare & tilt on bento cards
-    if (!prefersReduced && typeof window.VanillaTilt !== 'undefined') {
-      const cards = gridEl.querySelectorAll('.tool-card');
-      cards.forEach(c => { if (c.vanillaTilt) c.vanillaTilt.destroy(); });
-      window.VanillaTilt.init(cards, {
-        max: 4,
-        speed: 420,
-        glare: true,
-        'max-glare': 0.08,
-        scale: 1.01
-      });
-    }
-    // Smooth GSAP tween on filtered/rendered cards
-    if (!prefersReduced && typeof window.gsap !== 'undefined') {
-      window.gsap.fromTo(
-        gridEl.querySelectorAll('.tool-card'),
-        { y: 14, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.36, stagger: 0.022, ease: 'power2.out', clearProps: 'opacity,transform' }
-      );
-    }
   }
 
-  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // Boot real CDN motion libraries once deferred scripts are ready
-  window.addEventListener('DOMContentLoaded', () => {
-    if (prefersReduced) return;
-
-    // 1. Splitting.js char split + GSAP staggered hero choreography
-    if (typeof window.Splitting === 'function') {
-      window.Splitting();
-    }
-    if (typeof window.gsap !== 'undefined') {
-      if (typeof window.ScrollTrigger !== 'undefined') {
-        window.gsap.registerPlugin(window.ScrollTrigger);
-      }
-      const chars = document.querySelectorAll('.home-h1 .char');
-      if (chars.length) {
-        window.gsap.from(chars, {
-          y: 12,
-          opacity: 0.2,
-          duration: 0.42,
-          stagger: 0.012,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity'
-        });
-      }
-      window.gsap.from('.home-stat', {
-        y: 14,
-        opacity: 0,
-        duration: 0.5,
-        stagger: 0.07,
-        delay: 0.18,
-        ease: 'power2.out',
-        clearProps: 'transform,opacity'
-      });
-      if (typeof window.ScrollTrigger !== 'undefined') {
-        window.gsap.from('.wf-card', {
-          y: 20,
-          opacity: 0,
-          duration: 0.5,
-          stagger: 0.09,
-          ease: 'power2.out',
-          clearProps: 'transform,opacity',
-          scrollTrigger: { trigger: '.wf-grid', start: 'top 90%', once: true }
-        });
-        window.gsap.from('.eng-card', {
-          scale: 0.94,
-          y: 12,
-          opacity: 0,
-          duration: 0.4,
-          stagger: 0.05,
-          ease: 'back.out(1.4)',
-          clearProps: 'transform,opacity',
-          scrollTrigger: { trigger: '.eng-grid', start: 'top 92%', once: true }
-        });
-        window.gsap.from('.why-card', {
-          y: 22,
-          opacity: 0,
-          duration: 0.55,
-          stagger: 0.1,
-          ease: 'power2.out',
-          clearProps: 'transform,opacity',
-          scrollTrigger: { trigger: '.why-grid', start: 'top 88%', once: true }
-        });
-        window.gsap.from('.faq-item', {
-          y: 16,
-          opacity: 0,
-          duration: 0.45,
-          stagger: 0.08,
-          ease: 'power2.out',
-          clearProps: 'transform,opacity',
-          scrollTrigger: { trigger: '.faq-list', start: 'top 90%', once: true }
-        });
-      }
-      // Subtle ambient breathing tween on hero eyebrow dot
-      window.gsap.to('.home-dot', {
-        scale: 1.45,
-        opacity: 0.45,
-        duration: 1.35,
-        repeat: -1,
-        yoyo: true,
-        ease: 'sine.inOut'
-      });
-    }
-
-    // 2. Typed.js cycling live creator tools inside hero
-    if (typeof window.Typed === 'function') {
-      new window.Typed('#typedTools', {
-        strings: [
-          'Auto Captions with Whisper AI',
-          'AI Upscaler (Swin2SR 2x/4x + Blood WASM)',
-          'Silence Cutter with Premiere EDL export',
-          'Multi-layer Image Editor (No-BG PNG)',
-          'Countdown, Count-Up &amp; Counter Studio',
-          'Standalone Transparent Progress Bars',
-          'Audio Cleaner with -14 LUFS &amp; live EQ',
-          'Palette-optimized GIF Maker'
-        ],
-        typeSpeed: 34,
-        backSpeed: 18,
-        backDelay: 1700,
-        loop: true,
-        smartBackspace: true
-      });
-    }
-
-    // 3. Vanilla-tilt.js init on initial cards
-    if (typeof window.VanillaTilt !== 'undefined') {
-      const cards = gridEl.querySelectorAll('.tool-card');
-      cards.forEach(c => { if (c.vanillaTilt) c.vanillaTilt.destroy(); });
-      window.VanillaTilt.init(cards, {
-        max: 4,
-        speed: 420,
-        glare: true,
-        'max-glare': 0.08,
-        scale: 1.01
-      });
-    }
-  });
-
   searchEl.addEventListener('input', renderGrid);
+  document.getElementById('openCmdkBtn').addEventListener('click', () => HeliumShell.openCommandPalette());
   document.addEventListener('keydown', e => {
     if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
       e.preventDefault();
       searchEl.focus();
-      searchEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   });
 
   renderFilters();
   renderGrid();
-
-  // 1. Mount Aceternity-style Floating Quick Dock
-  const dock = document.createElement('nav');
-  dock.className = 'ht-dock';
-  dock.setAttribute('aria-label', 'Quick dock');
-  dock.innerHTML = `
-    <a class="dock-item" href="./index.html" data-tip="Home"><span class="ms sm">apps</span></a>
-    <a class="dock-item" href="./captions.html" data-tip="Captions"><span class="ms sm">subtitles</span></a>
-    <a class="dock-item" href="./upscale.html" data-tip="Upscaler"><span class="ms sm">auto_fix_high</span></a>
-    <a class="dock-item" href="./thumbnail.html" data-tip="Image Editor"><span class="ms sm">layers</span></a>
-    <a class="dock-item" href="./timer.html" data-tip="Timers"><span class="ms sm">timer</span></a>
-    <a class="dock-item" href="./convert.html" data-tip="Convert"><span class="ms sm">swap_horiz</span></a>
-    <span class="dock-sep" aria-hidden="true"></span>
-    <button type="button" class="dock-item" id="openCmdkDock" data-tip="Search (Ctrl+K)" style="cursor:pointer;"><span class="ms sm">search</span></button>
-    <a class="dock-item" href="https://github.com/UCursor/helium-tools" target="_blank" rel="noopener" data-tip="Star on GitHub"><span class="ms sm" style="color:var(--amber);">star</span></a>
-  `;
-  document.body.appendChild(dock);
-
-  // Sync dock offset if rail starts collapsed or toggles
-  const syncDockRail = () => {
-    const lay = document.querySelector('.ht-layout');
-    document.body.classList.toggle('rail-collapsed', Boolean(lay && lay.classList.contains('rail-collapsed')));
-  };
-  syncDockRail();
-  const railObs = new MutationObserver(syncDockRail);
-  const layEl = document.querySelector('.ht-layout');
-  if (layEl) railObs.observe(layEl, { attributes: true, attributeFilter: ['class'] });
-
-  // 2. Scroll Progress Beam
-  const beam = document.createElement('div');
-  beam.className = 'ht-scroll-beam';
-  beam.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(beam);
-  const updateBeam = () => {
-    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    beam.style.transform = `scaleX(${Math.min(1, Math.max(0, window.scrollY / max))})`;
-  };
-  window.addEventListener('scroll', updateBeam, { passive: true });
-  updateBeam();
-
-  // 3. Number Ticker count-up on scroll
-  const tickers = document.querySelectorAll('.tk-val[data-count]');
-  if (tickers.length && !prefersReduced && 'IntersectionObserver' in window) {
-    const tkObs = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        const el = entry.target;
-        tkObs.unobserve(el);
-        const target = Number(el.dataset.count || 0);
-        const suffix = el.dataset.suffix || '';
-        const t0 = performance.now();
-        const dur = 680;
-        const step = (now) => {
-          const p = Math.min(1, (now - t0) / dur);
-          const eased = 1 - Math.pow(1 - p, 3);
-          el.textContent = Math.round(target * eased) + suffix;
-          if (p < 1) requestAnimationFrame(step);
-        };
-        requestAnimationFrame(step);
-      });
-    }, { threshold: 0.35 });
-    tickers.forEach(t => tkObs.observe(t));
-  }
-
-  // 4. Interactive Tabbed Studio Showcase (Aceternity Animated Tabs)
-  const SHOWCASE = {
-    captions: {
-      html: `<div class="sc-caption-pill">Make every <span class="hl">word</span> pop</div><div style="font-size:12px;color:var(--muted);">31 styles · 14 animations · Whisper AI timestamps</div>`,
-      note: 'Auto Captions · SRT, VTT, MP4 or No-BG alpha',
-      href: './captions.html',
-      cta: 'Open Captions'
-    },
-    timer: {
-      html: `<div class="sc-timer-face" id="scTimerNum">00:42</div><div style="font-size:12px;color:var(--muted);">Countdown, count-up &amp; numeric counter studio</div>`,
-      note: 'Transparent WebM, custom fonts & chroma mode',
-      href: './timer.html',
-      cta: 'Open Counters'
-    },
-    audio: {
-      html: `<div class="sc-bars">${Array.from({ length: 16 }, (_, i) => `<span style="animation-delay:${(i * 0.08).toFixed(2)}s"></span>`).join('')}</div><div style="font-size:12px;color:var(--muted);">Noise gate · Live EQ · -14 LUFS normalize</div>`,
-      note: 'Audio Cleaner & Silence Cutter with EDL export',
-      href: './audio-clean.html',
-      cta: 'Open Audio Cleaner'
-    },
-    editor: {
-      html: `<div class="sc-layer-stack"><span class="sc-layer-chip"><span class="ms sm">image</span>Backdrop</span><span class="sc-layer-chip"><span class="ms sm">title</span>Headline</span><span class="sc-layer-chip"><span class="ms sm">verified</span>Badge</span><span class="sc-layer-chip"><span class="ms sm">grid_on</span>Alpha PNG</span></div><div style="font-size:12px;color:var(--muted);">Drag, rescale, snap guides &amp; custom fonts</div>`,
-      note: 'Multi-layer Image Editor with No-BG export',
-      href: './thumbnail.html',
-      cta: 'Open Image Editor'
-    }
-  };
-  const tabsWrap = document.getElementById('showcaseTabs');
-  const thumb = document.getElementById('segThumb');
-  const stage = document.getElementById('showcaseStage');
-  let scTimerId = null;
-  function moveThumb(btn) {
-    if (!thumb || !btn) return;
-    thumb.style.width = btn.offsetWidth + 'px';
-    thumb.style.transform = `translateX(${btn.offsetLeft - 4}px)`;
-  }
-  function renderShowcase(key) {
-    const item = SHOWCASE[key];
-    if (!item || !stage) return;
-    if (scTimerId) { clearInterval(scTimerId); scTimerId = null; }
-    stage.innerHTML = `<div class="showcase-preview-box">${item.html}</div><div class="showcase-foot"><span>${item.note}</span><a class="btn btn-xs btn-primary" href="${item.href}">${item.cta}</a></div>`;
-    if (key === 'timer') {
-      let s = 42;
-      scTimerId = setInterval(() => {
-        const n = document.getElementById('scTimerNum');
-        if (!n) return clearInterval(scTimerId);
-        s = s > 0 ? s - 1 : 59;
-        n.textContent = '00:' + String(s).padStart(2, '0');
-      }, 950);
-    }
-  }
-  if (tabsWrap) {
-    const tabBtns = Array.from(tabsWrap.querySelectorAll('button[data-tab]'));
-    tabBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        tabBtns.forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
-        btn.classList.add('active');
-        btn.setAttribute('aria-selected', 'true');
-        moveThumb(btn);
-        renderShowcase(btn.dataset.tab);
-      });
-    });
-    renderShowcase('captions');
-    requestAnimationFrame(() => moveThumb(tabBtns[0]));
-    window.addEventListener('resize', () => {
-      const act = tabsWrap.querySelector('button.active');
-      if (act) moveThumb(act);
-    });
-  }
-
-  // 5. Split Before/After Compare Canvas (procedural crisp geometry, zero external images)
-  function drawCompareCanvases() {
-    const cB = document.getElementById('cmpBefore');
-    const cA = document.getElementById('cmpAfter');
-    if (!cB || !cA) return;
-    const W = cB.width, H = cB.height;
-    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-    const drawScene = (ctx, sharp) => {
-      const g = ctx.createLinearGradient(0, 0, W, H);
-      if (isLight) {
-        g.addColorStop(0, sharp ? '#f4f5f8' : '#e8eaef');
-        g.addColorStop(1, sharp ? '#ffffff' : '#f1f2f5');
-      } else {
-        g.addColorStop(0, sharp ? '#171a24' : '#1b1d24');
-        g.addColorStop(1, sharp ? '#0d0f14' : '#121318');
-      }
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = isLight ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.07)';
-      ctx.lineWidth = 1;
-      for (let x = 24; x < W; x += 24) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
-      for (let y = 24; y < H; y += 24) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
-      ctx.fillStyle = isLight ? '#0a0a0a' : '#f4f4f6';
-      ctx.beginPath(); ctx.arc(148, 120, 48, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = isLight ? '#ffffff' : '#0d0e11';
-      ctx.beginPath(); ctx.arc(148, 120, 26, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#f59e0b';
-      ctx.fillRect(220, 72, 190, 24);
-      ctx.fillStyle = isLight ? '#0a0a0a' : '#f4f4f6';
-      ctx.font = '800 38px "Bricolage Grotesque", sans-serif';
-      ctx.fillText('4K SHARP', 218, 146);
-      ctx.font = '500 15px "JetBrains Mono", monospace';
-      ctx.fillStyle = isLight ? '#4b5563' : '#a5aab8';
-      ctx.fillText('LANCZOS-3 + CAS KERNEL', 220, 174);
-    };
-    const ctxB = cB.getContext('2d');
-    ctxB.save();
-    ctxB.filter = 'blur(2.4px) contrast(0.88)';
-    drawScene(ctxB, false);
-    ctxB.restore();
-    const ctxA = cA.getContext('2d');
-    ctxA.save();
-    drawScene(ctxA, true);
-    ctxA.restore();
-  }
-  drawCompareCanvases();
-  // Redraw compare canvas live when user switches Light / Dark mode
-  new MutationObserver(drawCompareCanvases).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  const cmpStage = document.getElementById('compareStage');
-  const cmpWrap = document.getElementById('cmpAfterWrap');
-  const cmpDiv = document.getElementById('cmpDivider');
-  const cmpHdl = document.getElementById('cmpHandle');
-  let cmpPct = 50;
-  function setCmp(pct) {
-    cmpPct = Math.max(4, Math.min(96, pct));
-    if (cmpWrap) cmpWrap.style.clipPath = `inset(0 0 0 ${cmpPct}%)`;
-    if (cmpDiv) cmpDiv.style.left = cmpPct + '%';
-    if (cmpHdl) cmpHdl.style.left = cmpPct + '%';
-    if (cmpStage) cmpStage.setAttribute('aria-valuenow', String(Math.round(cmpPct)));
-  }
-  if (cmpStage) {
-    let dragging = false;
-    const fromEvt = (e) => {
-      const r = cmpStage.getBoundingClientRect();
-      const x = e.touches ? e.touches[0].clientX : e.clientX;
-      setCmp(((x - r.left) / Math.max(1, r.width)) * 100);
-    };
-    cmpStage.addEventListener('pointerdown', (e) => { dragging = true; cmpStage.setPointerCapture(e.pointerId); fromEvt(e); });
-    cmpStage.addEventListener('pointermove', (e) => { if (dragging) fromEvt(e); });
-    cmpStage.addEventListener('pointerup', () => { dragging = false; });
-    cmpStage.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowLeft') setCmp(cmpPct - 5);
-      if (e.key === 'ArrowRight') setCmp(cmpPct + 5);
-    });
-  }
-
-  // 6. Wire Command Palette buttons to shared suite-wide palette in shell.js
-  const openCmdkHero = document.getElementById('openCmdkHero');
-  const openCmdkDock = document.getElementById('openCmdkDock');
-  if (openCmdkHero) openCmdkHero.addEventListener('click', () => HeliumShell.openCommandPalette());
-  if (openCmdkDock) openCmdkDock.addEventListener('click', () => HeliumShell.openCommandPalette());
 })();
 </script>
 </body>
