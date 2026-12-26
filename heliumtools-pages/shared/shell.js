@@ -63,7 +63,41 @@
     return rail;
   }
 
+  let activeServiceId = 'suite';
+
+  function sanitizeSlug(s) {
+    return String(s || activeServiceId || 'file')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '') || 'file';
+  }
+
+  function randomHex(len = 4) {
+    try {
+      const bytes = new Uint8Array(Math.ceil(len / 2));
+      crypto.getRandomValues(bytes);
+      return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('').slice(0, len);
+    } catch {
+      return Math.floor(Math.random() * Math.pow(16, len)).toString(16).padStart(len, '0');
+    }
+  }
+
+  function makeFilename(service, ext) {
+    const slug = sanitizeSlug(service || activeServiceId);
+    const cleanExt = String(ext || 'bin').toLowerCase().replace(/^\.+/, '').replace(/[^a-z0-9]/g, '') || 'bin';
+    return `heliumtools_${slug}_0x${randomHex(4)}.${cleanExt}`;
+  }
+
+  function ensureHeliumFilename(filename) {
+    const raw = String(filename || '');
+    if (/^heliumtools_[a-z0-9_]+_0x[0-9a-f]+\.[a-z0-9]+$/i.test(raw)) return raw;
+    const m = raw.match(/\.([a-z0-9]+)$/i);
+    const ext = m ? m[1].toLowerCase() : 'bin';
+    return makeFilename(activeServiceId, ext);
+  }
+
   function mountShell({ activeId, title, subtitle, actionsHtml = '' }) {
+    activeServiceId = sanitizeSlug(activeId || 'suite');
     const root = document.getElementById('ht-app') || document.body;
     const existingChildren = Array.from(root.childNodes);
 
@@ -195,14 +229,16 @@
   }
 
   function saveBlob(blob, filename) {
+    const finalName = ensureHeliumFilename(filename);
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = filename;
+    a.download = finalName;
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1500);
+    return finalName;
   }
 
   function fmtTime(sec) {
@@ -241,5 +277,5 @@
     });
   }
 
-  window.HeliumShell = { TOOLS, mountShell, toast, saveBlob, fmtTime, fmtBytes, wireDropzone, LOGO_SVG };
+  window.HeliumShell = { TOOLS, mountShell, toast, saveBlob, makeFilename, fmtTime, fmtBytes, wireDropzone, LOGO_SVG };
 })();

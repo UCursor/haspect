@@ -3496,9 +3496,21 @@ header {
   };
 
   // --- Exports ---
+  function makeHeliumName(ext) {
+    let hex = '';
+    try { const b = new Uint8Array(2); crypto.getRandomValues(b); hex = Array.from(b, x => x.toString(16).padStart(2, '0')).join(''); }
+    catch { hex = Math.floor(Math.random() * 0xffff).toString(16).padStart(4, '0'); }
+    const cleanExt = String(ext || 'bin').toLowerCase().replace(/^\.+/, '').replace(/[^a-z0-9]/g, '') || 'bin';
+    return `heliumtools_captions_0x${hex}.${cleanExt}`;
+  }
   function saveBlob(blob, filename) {
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+    const raw = String(filename || '');
+    const finalName = /^heliumtools_[a-z0-9_]+_0x[0-9a-f]+\.[a-z0-9]+$/i.test(raw)
+      ? raw
+      : makeHeliumName((raw.match(/\.([a-z0-9]+)$/i) || [])[1] || 'bin');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = finalName; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    return finalName;
   }
   const tsFmt = (s, sep) => new Date(Math.max(0, s) * 1000).toISOString().slice(11, 23).replace('.', sep);
 

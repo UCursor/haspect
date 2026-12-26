@@ -1135,11 +1135,11 @@
 
       const dl = $('spDownloadLink');
       dl.href = state.outUrl;
-      dl.download = dlName;
+      const savedName = saveBlob(blob, dlName);
+      dl.download = savedName;
       dl.hidden = false;
-      saveBlob(blob, dlName);
       setProgress(`Done - ${fmtBytes(blob.size)}`, 1);
-      toast(`Exported ${dlName}`);
+      toast(`Exported ${savedName}`);
     } catch (err) {
       console.error(err);
       setProgress('Export failed', 0);
