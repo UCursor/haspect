@@ -1073,10 +1073,45 @@
     return state.isVideo ? state.video : state.img;
   }
 
+  // Fast 60fps GPU preview for live video playback (zero CPU pixel loops!)
+  function renderFastVideoFrame() {
+    const src = state.video;
+    if (!src || !state.srcW || !state.srcH) return;
+    const maxLive = 960;
+    const pScale = Math.min(1, maxLive / Math.max(state.srcW, state.srcH));
+    previewW = Math.max(120, Math.round(state.srcW * pScale));
+    previewH = Math.max(120, Math.round(state.srcH * pScale));
+
+    previewOrigCanvas.width = previewW;
+    previewOrigCanvas.height = previewH;
+    const octx = previewOrigCanvas.getContext('2d');
+    octx.imageSmoothingEnabled = false;
+    octx.drawImage(src, 0, 0, previewW, previewH);
+
+    previewEnhCanvas.width = previewW;
+    previewEnhCanvas.height = previewH;
+    const ectx = previewEnhCanvas.getContext('2d');
+    ectx.imageSmoothingEnabled = true;
+    ectx.imageSmoothingQuality = 'high';
+    const cPct = 100 + state.contrast;
+    const sPct = 100 + state.vib;
+    ectx.filter = (state.contrast !== 0 || state.vib !== 0)
+      ? `contrast(${cPct}%) saturate(${sPct}%)`
+      : 'none';
+    ectx.drawImage(src, 0, 0, previewW, previewH);
+    ectx.filter = 'none';
+
+    drawSplit();
+  }
+
   // Build TRUE upscaled preview buffers (fixes old bug where preview was capped to 1x source size!)
   function rebuildPreviewBuffers() {
     const src = currentSource();
     if (!src || !state.srcW || !state.srcH) return;
+    if (state.isVideo && state.video && !state.video.paused) {
+      renderFastVideoFrame();
+      return;
+    }
 
     const target = computeTargetSize(state.srcW, state.srcH, state.scaleMode, state.isVideo);
     const maxPreviewEdge = 1600;
@@ -1442,7 +1477,8 @@
       };
       v.onseeked = () => {
         els.vidTime.textContent = `${fmtTime(v.currentTime)} / ${fmtTime(v.duration)}`;
-        rebuildPreviewBuffers();
+        if (v.paused) rebuildPreviewBuffers();
+        else renderFastVideoFrame();
       };
     } else {
       const img = new Image();
@@ -1569,15 +1605,16 @@
   els.qual.oninput = updateMetrics;
   els.exportBtn.onclick = handleExport;
 
-  // Video playback preview controls
+  // Video playback preview controls (60fps GPU frame blit while playing, full Lanczos-3 + CAS when paused)
   function tickVid() {
     if (!state.video || state.video.paused || state.video.ended) {
       els.vidPlayIcon.textContent = 'play_arrow';
+      rebuildPreviewBuffers();
       return;
     }
     els.vidScrub.value = String(state.video.currentTime);
     els.vidTime.textContent = `${fmtTime(state.video.currentTime)} / ${fmtTime(state.video.duration)}`;
-    rebuildPreviewBuffers();
+    renderFastVideoFrame();
     vidRaf = requestAnimationFrame(tickVid);
   }
   els.vidPlayBtn.onclick = () => {
@@ -1589,11 +1626,19 @@
     } else {
       state.video.pause();
       els.vidPlayIcon.textContent = 'play_arrow';
+      rebuildPreviewBuffers();
     }
   };
+  let scrubRaf = 0;
   els.vidScrub.oninput = () => {
     if (!state.video) return;
     state.video.currentTime = Number(els.vidScrub.value);
+    if (!scrubRaf) {
+      scrubRaf = requestAnimationFrame(() => {
+        scrubRaf = 0;
+        renderFastVideoFrame();
+      });
+    }
   };
 
   window.addEventListener('beforeunload', () => {
