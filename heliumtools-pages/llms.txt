@@ -2,9 +2,9 @@
 
 > Free, open-source, 100% local in-browser creator suite powered by Whisper, FFmpeg.wasm, Web Audio, and HTML5 Canvas. Free to use for both personal and commercial projects under the MIT License. Your videos, audio, and images never leave your device.
 
-Helium Tools runs entirely in your browser with zero uploads, zero accounts, zero watermarks, and zero usage limits. All 16 creator tools are linked in a collapsible left sidebar (`[` shortcut) with a collapsible right inspector (`]` shortcut) across desktop, tablet, and mobile.
+Helium Tools runs entirely in your browser with zero uploads, zero accounts, zero watermarks, and zero usage limits. All 15 creator tools are linked in a collapsible left sidebar (`[` shortcut) with a collapsible right inspector (`]` shortcut) across desktop, tablet, and mobile.
 
-## All 16 Local Creator Tools
+## All 15 Local Creator Tools
 
 ### Captions & Audio
 - **Auto Captions (`/captions.html`)**: Local Whisper AI transcription (`Tiny`, `Base`, `Small`, `Large v3 Turbo`), Arabic/Darija/RTL + 9 Arabic fonts, 31 styles + custom style builder, custom font upload, 14 In/Out animations, double-click inline editing, With Video BG / No BG (Transparent Alpha WebM) / Chroma Green export, SRT/VTT import, ASS/SRT/VTT/JSON export, and shareable `#preset=` links.
@@ -28,7 +28,6 @@ Helium Tools runs entirely in your browser with zero uploads, zero accounts, zer
 - **GIF Maker (`/gif-maker.html`)**: Pick any video section, set width, FPS, and boomerang/reverse, and export crisp palette-optimized GIFs via FFmpeg.wasm.
 - **Upscaler (`/upscale.html`)**: Real Swin2SR AI super-resolution (2x Lightweight, 2x Classical, 4x Real-World, 4x JPEG Fix) via tiled local WASM worker plus instant separable Lanczos-3 + Contrast Adaptive Sharpening (CAS), 100%/200% zoom split preview, and FFmpeg.wasm video upscaling.
 - **Frame Grabber (`/frame-grabber.html`)**: Step frame-by-frame, export native full-resolution frames (PNG/JPG/WebP + copy), or generate multi-frame contact sheets.
-- **Privacy Scrubber (`/privacy-scrub.html`)**: Inspect and strip EXIF, GPS, camera, and container metadata from images, videos, and audio locally before sharing.
 
 ## License
 
@@ -36,8 +35,8 @@ Helium Tools runs entirely in your browser with zero uploads, zero accounts, zer
 
 ## Links
 
-- [Helium Tools Hub](https://helium-tools.pages.dev/): Launch all 16 local creator tools.
+- [Helium Tools Hub](https://helium-tools.pages.dev/): Launch all 15 local creator tools.
 - [Auto Captions Studio](https://helium-tools.pages.dev/captions.html): Direct link to Auto Captions.
 - [GitHub Repository](https://github.com/UCursor/helium-tools): Source code (MIT License).
 - [Third-Party Notices](https://github.com/UCursor/helium-tools/blob/main/THIRD_PARTY_NOTICES.md): Runtime and CDN dependency attributions.
-- [Sitemap](https://helium-tools.pages.dev/sitemap.xml): XML sitemap covering all 17 routes.
+- [Sitemap](https://helium-tools.pages.dev/sitemap.xml): XML sitemap covering all 16 routes.

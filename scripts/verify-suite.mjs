@@ -7,12 +7,11 @@ const expectedPages = [
   'index.html', 'captions.html', 'convert.html', 'audio-clean.html',
   'silence-cut.html', 'waveform.html', 'trim-merge.html', 'reframe.html',
   'speed.html', 'collage.html', 'progress-bar.html', 'timer.html',
-  'thumbnail.html', 'gif-maker.html', 'upscale.html', 'frame-grabber.html',
-  'privacy-scrub.html'
+  'thumbnail.html', 'gif-maker.html', 'upscale.html', 'frame-grabber.html'
 ];
 
 const expectedAssets = [
-  'shared/studio.css', 'shared/shell.js', 'shared/ffmpeg-helper.js', 'shared/logo.png',
+  'shared/studio.css', 'shared/shell.js', 'shared/ffmpeg-helper.js', 'shared/helium-wasm.js', 'shared/helium_dsp.wasm', 'shared/logo.png',
   'robots.txt', 'sitemap.xml', 'llms.txt', '_headers',
   '.well-known/ard.json', '.well-known/discord', 'demo.wav'
 ];

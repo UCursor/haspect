@@ -88,6 +88,15 @@
   .sc-prog .ht-prog-meta span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sc-err { margin-top: 10px; padding: 8px 10px; border-radius: var(--r-sm); border: 1px solid rgba(239,68,68,0.45); background: rgba(239,68,68,0.08); color: #fecaca; font-size: 11.5px; line-height: 1.45; word-break: break-word; }
   .sc-engine-note { display: flex; align-items: flex-start; gap: 7px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; line-height: 1.45; }
+  .sc-presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+  .sc-preset-btn { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: 7px 8px; border-radius: var(--r-sm); border: 1px solid var(--line); background: #050505; color: var(--ink); text-align: left; cursor: pointer; transition: background 120ms ease, border-color 120ms ease; }
+  .sc-preset-btn:hover { background: var(--ctrl); border-color: var(--line2); }
+  .sc-preset-btn.active { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.55); }
+  .sc-preset-btn strong { font-size: 11px; font-weight: 600; line-height: 1.15; }
+  .sc-preset-btn span { font-size: 9.5px; color: var(--muted); }
+  .sc-edl-block { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .sc-edl-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+  .sc-edl-row .btn { padding: 0 6px; font-size: 11px; font-family: var(--font-mono); }
   .sc-engine-note .ms { flex-shrink: 0; margin-top: 1px; color: var(--ink2); }
   .sc-side .ht-range:disabled { opacity: 0.4; cursor: not-allowed; }
   .sc-side .ht-seg button:disabled { opacity: 0.42; cursor: not-allowed; }
@@ -240,7 +249,22 @@
 
     <!-- Settings -->
     <aside class="ht-card sc-side">
-      <h2 class="ht-card-title" style="margin-bottom:12px"><span class="ms sm">tune</span>Detection settings</h2>
+      <h2 class="ht-card-title" style="margin-bottom:10px"><span class="ms sm">tune</span>Detection settings</h2>
+
+      <div class="sc-presets" id="scPresetRow" role="group" aria-label="Smart cut presets">
+        <button type="button" class="sc-preset-btn" data-preset="shorts">
+          <strong>Tight Shorts</strong>
+          <span>-30 dB · 0.25s</span>
+        </button>
+        <button type="button" class="sc-preset-btn" data-preset="podcast">
+          <strong>Natural Pod</strong>
+          <span>-36 dB · 0.55s</span>
+        </button>
+        <button type="button" class="sc-preset-btn" data-preset="tutorial">
+          <strong>Tutorial</strong>
+          <span>-28 dB · 0.30s</span>
+        </button>
+      </div>
 
       <div class="ht-field">
         <div class="ht-label-row"><span>Silence threshold</span><span class="sc-val" id="thresholdVal">−34 dB</span></div>
@@ -287,6 +311,21 @@
       </div>
 
       <div class="sc-err" id="errBox" hidden role="alert"></div>
+
+      <div class="sc-edl-block">
+        <div class="ht-label-row"><span>Export Cut List / Timeline</span><span class="tabular" style="font-size:10px;color:var(--muted);">NLE ready</span></div>
+        <div class="sc-edl-row">
+          <button type="button" class="btn btn-xs" id="exportEdlBtn" disabled title="Export CMX 3600 EDL for Premiere / DaVinci Resolve">
+            <span class="ms sm">description</span>.edl
+          </button>
+          <button type="button" class="btn btn-xs" id="exportSrtBtn" disabled title="Export kept segments as SRT markers">
+            <span class="ms sm">subtitles</span>.srt
+          </button>
+          <button type="button" class="btn btn-xs" id="exportTxtBtn" disabled title="Export human-readable cut list timestamps">
+            <span class="ms sm">list_alt</span>.txt
+          </button>
+        </div>
+      </div>
 
       <div class="sc-engine-note">
         <span class="ms sm">lock</span>
@@ -436,6 +475,10 @@
   const noticeText = $('noticeText');
   const exportBtn = $('exportBtn');
   const exportLabel = $('exportLabel');
+  const exportEdlBtn = $('exportEdlBtn');
+  const exportSrtBtn = $('exportSrtBtn');
+  const exportTxtBtn = $('exportTxtBtn');
+  const scPresetRow = $('scPresetRow');
   const progBox = $('progBox');
   const progLabel = $('progLabel');
   const progPct = $('progPct');
@@ -591,11 +634,23 @@
     padVal.textContent = `${state.settings.padding.toFixed(2)} s`;
   }
 
+  const SMART_PRESETS = {
+    shorts:   { label: 'Tight Shorts',        threshold: -30, minSilence: 0.25, padding: 0.06 },
+    podcast:  { label: 'Natural Podcast',     threshold: -36, minSilence: 0.55, padding: 0.14 },
+    tutorial: { label: 'Aggressive Tutorial', threshold: -28, minSilence: 0.30, padding: 0.08 }
+  };
+
+  function clearActivePreset() {
+    if (!scPresetRow) return;
+    scPresetRow.querySelectorAll('.sc-preset-btn').forEach(b => b.classList.remove('active'));
+  }
+
   function applySettingsFromInputs() {
     if (state.busy) return;
     state.settings.threshold = clamp(Number(thresholdRange.value) || -34, -50, -15);
     state.settings.minSilence = clamp(Number(minSilRange.value) || 0.4, 0.2, 2);
     state.settings.padding = clamp(Number(padRange.value) || 0.1, 0.05, 0.4);
+    clearActivePreset();
     syncSliderLabels();
     errBox.hidden = true;
     if (state.analysis) recompute();
@@ -603,6 +658,94 @@
   thresholdRange.addEventListener('input', applySettingsFromInputs);
   minSilRange.addEventListener('input', applySettingsFromInputs);
   padRange.addEventListener('input', applySettingsFromInputs);
+
+  if (scPresetRow) {
+    scPresetRow.querySelectorAll('.sc-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (state.busy) return;
+        const p = SMART_PRESETS[btn.dataset.preset];
+        if (!p) return;
+        state.settings.threshold = p.threshold;
+        state.settings.minSilence = p.minSilence;
+        state.settings.padding = p.padding;
+        syncSliderLabels();
+        scPresetRow.querySelectorAll('.sc-preset-btn').forEach(b => b.classList.toggle('active', b === btn));
+        errBox.hidden = true;
+        if (state.analysis) recompute();
+        HeliumShell.toast(`Applied ${p.label} (${fmtDb(p.threshold)}, ${p.minSilence.toFixed(2)}s)`);
+      });
+    });
+  }
+
+  // ---------- EDL / SRT / TXT Cut List Exports ----------
+  function fmtSmpte(sec, fps = 30) {
+    const totalFrames = Math.max(0, Math.round((Number(sec) || 0) * fps));
+    const f = totalFrames % fps;
+    const totalSec = Math.floor(totalFrames / fps);
+    const s = totalSec % 60;
+    const m = Math.floor(totalSec / 60) % 60;
+    const h = Math.floor(totalSec / 3600);
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}:${String(f).padStart(2, '0')}`;
+  }
+  function fmtSrtTime(sec) {
+    const msTotal = Math.max(0, Math.round((Number(sec) || 0) * 1000));
+    const ms = msTotal % 1000;
+    const s = Math.floor(msTotal / 1000) % 60;
+    const m = Math.floor(msTotal / 60000) % 60;
+    const h = Math.floor(msTotal / 3600000);
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')},${String(ms).padStart(3, '0')}`;
+  }
+  function exportEdl() {
+    if (!state.analysis || !state.kept.length) return;
+    const lines = [`TITLE: ${(state.base || 'SEQUENCE').toUpperCase()}`, 'FCM: NON-DROP FRAME', ''];
+    let recPos = 0;
+    state.kept.forEach(([s, e], i) => {
+      const dur = Math.max(0.033, e - s);
+      const num = String(i + 1).padStart(3, '0');
+      const srcIn = fmtSmpte(s);
+      const srcOut = fmtSmpte(e);
+      const recIn = fmtSmpte(recPos);
+      const recOut = fmtSmpte(recPos + dur);
+      lines.push(`${num}  AX       V     C        ${srcIn} ${srcOut} ${recIn} ${recOut}`);
+      lines.push(`${num}  AX       AA    C        ${srcIn} ${srcOut} ${recIn} ${recOut}`);
+      lines.push(`* FROM CLIP NAME: ${state.file ? state.file.name : state.base}`);
+      lines.push('');
+      recPos += dur;
+    });
+    const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+    const name = `${state.base}_cuts.edl`;
+    HeliumShell.saveBlob(blob, name);
+    HeliumShell.toast(`Saved ${name} (${state.kept.length} kept edits)`);
+  }
+  function exportSrt() {
+    if (!state.analysis || !state.kept.length) return;
+    const lines = state.kept.map(([s, e], i) => (
+      `${i + 1}\n${fmtSrtTime(s)} --> ${fmtSrtTime(e)}\n[KEEP ${i + 1}] (${(e - s).toFixed(2)}s)`
+    ));
+    const blob = new Blob([lines.join('\n\n') + '\n'], { type: 'application/x-subrip;charset=utf-8' });
+    const name = `${state.base}_kept_segments.srt`;
+    HeliumShell.saveBlob(blob, name);
+    HeliumShell.toast(`Saved ${name} (${state.kept.length} segments)`);
+  }
+  function exportTxt() {
+    if (!state.analysis || !state.kept.length) return;
+    const head = [
+      `Helium Tools - Silence Cutter Cut List`,
+      `Source: ${state.file ? state.file.name : state.base}`,
+      `Settings: threshold ${fmtDb(state.settings.threshold)}, min silence ${state.settings.minSilence.toFixed(2)}s, padding ${state.settings.padding.toFixed(2)}s`,
+      `Original: ${HeliumShell.fmtTime(state.duration)} | Trimmed: ${HeliumShell.fmtTime(state.trimmed)} | Saved: ${state.saved.toFixed(2)}s (${state.savedPct.toFixed(1)}%)`,
+      '',
+      `=== KEPT SEGMENTS (${state.kept.length}) ===`,
+      ...state.kept.map(([s, e], i) => `${String(i + 1).padStart(3, ' ')}. ${HeliumShell.fmtTime(s)} -> ${HeliumShell.fmtTime(e)}  (${(e - s).toFixed(2)}s)`),
+      '',
+      `=== REMOVED SILENCES (${state.cuts.length}) ===`,
+      ...state.cuts.map(([s, e], i) => `${String(i + 1).padStart(3, ' ')}. ${HeliumShell.fmtTime(s)} -> ${HeliumShell.fmtTime(e)}  (-${(e - s).toFixed(2)}s)`)
+    ];
+    const blob = new Blob([head.join('\n') + '\n'], { type: 'text/plain;charset=utf-8' });
+    const name = `${state.base}_cut_list.txt`;
+    HeliumShell.saveBlob(blob, name);
+    HeliumShell.toast(`Saved ${name}`);
+  }
 
   // ---------- Export availability & notices ----------
   function updateExportState() {
@@ -612,6 +755,10 @@
       state.kept.length > 0 && state.saved >= 0.05 && state.kept.length <= MAX_SEGMENTS;
     exportBtn.disabled = !canExport;
     exportLabel.textContent = busy ? 'Removing silence…' : (state.fmt ? `Remove silence → ${state.fmt.toUpperCase()}` : 'Remove silence');
+    const hasCutList = Boolean(a) && !state.analyzing && !busy && state.kept.length > 0;
+    if (exportEdlBtn) exportEdlBtn.disabled = !hasCutList;
+    if (exportSrtBtn) exportSrtBtn.disabled = !hasCutList;
+    if (exportTxtBtn) exportTxtBtn.disabled = !hasCutList;
     downloadBtn.disabled = busy || !state.resultBlob;
     thresholdRange.disabled = busy;
     minSilRange.disabled = busy;
@@ -1463,6 +1610,9 @@
 
   // ---------- Wiring ----------
   exportBtn.addEventListener('click', runExport);
+  if (exportEdlBtn) exportEdlBtn.addEventListener('click', exportEdl);
+  if (exportSrtBtn) exportSrtBtn.addEventListener('click', exportSrt);
+  if (exportTxtBtn) exportTxtBtn.addEventListener('click', exportTxt);
   changeBtn.addEventListener('click', () => { if (!state.busy) fileInput.click(); });
   pickBtn.addEventListener('click', e => { e.stopPropagation(); fileInput.click(); });
 

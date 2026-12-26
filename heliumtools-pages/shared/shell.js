@@ -22,8 +22,7 @@
     { group: 'Convert & Export', id: 'convert', name: 'Convert & Shrink', href: './convert.html', icon: 'compress', desc: 'Format converter & compressor' },
     { group: 'Convert & Export', id: 'gif-maker', name: 'GIF Maker', href: './gif-maker.html', icon: 'gif_box', desc: 'Clip to crisp looping GIF' },
     { group: 'Convert & Export', id: 'upscale', name: 'Upscaler', href: './upscale.html', icon: 'hd', desc: '2x/4x sharpen & upscale media' },
-    { group: 'Convert & Export', id: 'frame-grabber', name: 'Frame Grabber', href: './frame-grabber.html', icon: 'photo_camera', desc: 'Save full-res video frames' },
-    { group: 'Convert & Export', id: 'privacy-scrub', name: 'Privacy Scrubber', href: './privacy-scrub.html', icon: 'shield', desc: 'Strip EXIF, GPS & metadata' }
+    { group: 'Convert & Export', id: 'frame-grabber', name: 'Frame Grabber', href: './frame-grabber.html', icon: 'photo_camera', desc: 'Save full-res video frames' }
   ];
 
   const LOGO_SVG = `<img src="./shared/logo.png" width="24" height="24" alt="" aria-hidden="true" />`;

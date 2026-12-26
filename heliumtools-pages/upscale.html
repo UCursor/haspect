@@ -399,6 +399,7 @@
 </div>
 
 <script src="./shared/shell.js"></script>
+<script src="./shared/helium-wasm.js"></script>
 <script src="./shared/ffmpeg-helper.js"></script>
 <script>
 (() => {
@@ -871,7 +872,20 @@
     sctx.drawImage(source, 0, 0, srcW, srcH);
     const src = sctx.getImageData(0, 0, srcW, srcH).data;
 
-    // Horizontal pass
+    // Fast path: compiled Rust WebAssembly Lanczos-3 kernel!
+    if (window.HeliumWasm && window.HeliumWasm.isReady()) {
+      const wasmOut = window.HeliumWasm.resizeLanczos3(src, srcW, srcH, dstW, dstH);
+      if (wasmOut) {
+        const outCanvas = document.createElement('canvas');
+        outCanvas.width = dstW;
+        outCanvas.height = dstH;
+        const octx = outCanvas.getContext('2d');
+        octx.putImageData(new ImageData(wasmOut, dstW, dstH), 0, 0);
+        return outCanvas;
+      }
+    }
+
+    // Horizontal pass (JS fallback)
     const tmp = new Float32Array(dstW * srcH * 4);
     const wx = buildLanczosWeights(srcW, dstW);
     for (let y = 0; y < srcH; y++) {
@@ -948,6 +962,17 @@
       octx.imageSmoothingQuality = 'high';
       octx.drawImage(origCanvas, 0, 0, w, h);
       origData = octx.getImageData(0, 0, w, h).data;
+    }
+
+    // Fast path: fused Rust WebAssembly bilateral denoise + CAS + contrast + vibrance + blend!
+    if (window.HeliumWasm && window.HeliumWasm.isReady()) {
+      const ok = window.HeliumWasm.enhanceCAS(
+        out, w, h, sharpPct, contrastPct, denoisePct, vibPct, origData, blendPct
+      );
+      if (ok) {
+        ctx.putImageData(imgData, 0, 0);
+        return;
+      }
     }
 
     // 1. Bilateral-like denoise smoothing

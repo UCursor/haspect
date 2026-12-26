@@ -154,6 +154,25 @@
     font-weight: 600;
     margin-top: 2px;
   }
+  .wf-bg-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .wf-bg-btn {
+    height: 30px;
+    padding: 0 8px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--line);
+    background: #050505;
+    color: var(--ink2);
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+  }
+  .wf-bg-btn:hover { background: var(--ctrl); border-color: var(--line2); color: var(--ink); }
+  .wf-bg-btn.active { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.55); color: #ffffff; }
 </style>
 </head>
 <body>
@@ -350,6 +369,31 @@
         </div>
       </div>
 
+      <div class="ht-field">
+        <div class="ht-label-row"><span>Background Style</span></div>
+        <div class="wf-bg-grid" id="wfBgStyleGrid" role="group" aria-label="Background style presets">
+          <button type="button" class="wf-bg-btn active" data-bgstyle="obsidian">Obsidian Glow</button>
+          <button type="button" class="wf-bg-btn" data-bgstyle="oled">OLED Black</button>
+          <button type="button" class="wf-bg-btn" data-bgstyle="gradient">Studio Gradient</button>
+          <button type="button" class="wf-bg-btn" data-bgstyle="transparent">Transparent</button>
+        </div>
+      </div>
+
+      <div class="ht-field">
+        <div class="ht-label-row"><span>Glow / Shadow Intensity</span><span id="wfGlowVal" class="tabular">35%</span></div>
+        <input id="wfGlowRange" class="ht-range" type="range" min="0" max="100" step="5" value="35" />
+      </div>
+
+      <div class="ht-field">
+        <div class="ht-label-row"><span>Bar Count</span><span id="wfBarCountVal" class="tabular">64 bars</span></div>
+        <input id="wfBarCountRange" class="ht-range" type="range" min="24" max="96" step="4" value="64" />
+      </div>
+
+      <div class="ht-field">
+        <div class="ht-label-row"><span>Smoothing / Decay</span><span id="wfSmoothVal" class="tabular">0.84</span></div>
+        <input id="wfSmoothRange" class="ht-range" type="range" min="0.4" max="0.95" step="0.01" value="0.84" />
+      </div>
+
       <div class="wf-divider"></div>
 
       <div class="ht-field">
@@ -459,6 +503,13 @@
     title: document.getElementById('wfTitle'),
     artist: document.getElementById('wfArtist'),
     showProg: document.getElementById('wfShowProg'),
+    bgStyleGrid: document.getElementById('wfBgStyleGrid'),
+    glowRange: document.getElementById('wfGlowRange'),
+    glowVal: document.getElementById('wfGlowVal'),
+    barCountRange: document.getElementById('wfBarCountRange'),
+    barCountVal: document.getElementById('wfBarCountVal'),
+    smoothRange: document.getElementById('wfSmoothRange'),
+    smoothVal: document.getElementById('wfSmoothVal'),
     renderBtn: document.getElementById('wfRenderBtn'),
     renderLbl: document.getElementById('wfRenderLbl'),
     visProgCard: document.getElementById('wfVisProgCard'),
@@ -476,6 +527,10 @@
     extractFmt: 'wav',
     aspect: '16:9',
     videoFmt: 'webm',
+    bgStyle: 'obsidian',
+    glow: 35,
+    barCount: 64,
+    smoothing: 0.84,
     playing: false,
     recording: false,
     cancelled: false,
@@ -726,21 +781,38 @@
     const fg = els.fgColor.value;
     const style = els.style.value;
 
-    // Background (or No BG transparent alpha)
-    const noBg = Boolean(document.getElementById('wfNoBg')?.checked);
+    // Background (or No BG transparent alpha / Studio presets)
+    const noBg = Boolean(document.getElementById('wfNoBg')?.checked) || state.bgStyle === 'transparent';
     if (noBg) {
       ctx.clearRect(0, 0, w, h);
+    } else if (state.bgStyle === 'oled') {
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, w, h);
+    } else if (state.bgStyle === 'gradient') {
+      const lin = ctx.createLinearGradient(0, 0, w, h);
+      lin.addColorStop(0, '#09090b');
+      lin.addColorStop(0.5, bg);
+      lin.addColorStop(1, '#141418');
+      ctx.fillStyle = lin;
+      ctx.fillRect(0, 0, w, h);
+      const glowG = ctx.createRadialGradient(w * 0.5, h * 0.42, minDimDim(w, h) * 0.05, w * 0.5, h * 0.42, Math.max(w, h) * 0.62);
+      glowG.addColorStop(0, hexToRgba(fg, 0.14));
+      glowG.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = glowG;
+      ctx.fillRect(0, 0, w, h);
     } else {
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
 
-      // Subtle radial vignette glow
-      const grad = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.08, w / 2, h / 2, Math.max(w, h) * 0.65);
-      grad.addColorStop(0, hexToRgba(fg, 0.06));
+      // Subtle radial vignette glow (Obsidian Glow)
+      const grad = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.06, w / 2, h / 2, Math.max(w, h) * 0.65);
+      grad.addColorStop(0, hexToRgba(fg, 0.11));
       grad.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
     }
+
+    function minDimDim(ww, hh) { return Math.min(ww, hh); }
 
     const title = els.title.value.trim();
     const artist = els.artist.value.trim();
@@ -748,14 +820,15 @@
     const cy = hasText ? h * 0.45 : h * 0.5;
 
     // Prepare spectrum values (or gentle idle shape when paused)
-    const count = 64;
+    const count = Math.max(24, Math.min(96, state.barCount || 64));
+    const decay = Math.max(0.4, Math.min(0.95, state.smoothing || 0.84));
     const vals = new Float32Array(count);
     if (freqData) {
       for (let i = 0; i < count; i++) {
         // Log-ish mapping for musical frequency spread
         const idx = Math.floor(Math.pow(i / count, 1.5) * (freqData.length * 0.72));
         const raw = freqData[idx] / 255;
-        smoothBars[i] = Math.max(raw, smoothBars[i] * 0.84);
+        smoothBars[i] = Math.max(raw, smoothBars[i] * decay);
         vals[i] = smoothBars[i];
       }
     } else {
@@ -771,6 +844,15 @@
 
     ctx.fillStyle = fg;
     ctx.strokeStyle = fg;
+
+    const glowPct = Math.max(0, Math.min(1, (state.glow || 0) / 100));
+    if (glowPct > 0.01) {
+      ctx.shadowColor = hexToRgba(fg, 0.25 + glowPct * 0.55);
+      ctx.shadowBlur = Math.round(glowPct * (minDim * 0.032));
+    } else {
+      ctx.shadowColor = 'transparent';
+      ctx.shadowBlur = 0;
+    }
 
     if (style === 'bars') {
       const gap = Math.max(3, Math.round(spanW / count * 0.28));
@@ -863,7 +945,9 @@
       ctx.stroke();
     }
 
-    // Text overlay
+    // Text overlay (reset shadow so typography stays crisp)
+    ctx.shadowBlur = 0;
+    ctx.shadowColor = 'transparent';
     if (hasText) {
       ctx.textAlign = 'center';
       const baseTextY = h * (style === 'circle' ? 0.8 : 0.78);
@@ -1171,17 +1255,57 @@
     if (!state.playing) drawVisualizerFrame(null, null, currentPos());
   };
   const wfNoBgEl = document.getElementById('wfNoBg');
+  function syncBgStyleButtons(style) {
+    if (!els.bgStyleGrid) return;
+    els.bgStyleGrid.querySelectorAll('.wf-bg-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.bgstyle === style);
+    });
+  }
+  function applyBgStyle(style) {
+    state.bgStyle = style;
+    const isTransparent = style === 'transparent';
+    if (wfNoBgEl) wfNoBgEl.checked = isTransparent;
+    const stage = els.visCanvas?.parentElement;
+    if (stage) {
+      stage.style.background = isTransparent
+        ? 'repeating-conic-gradient(#171717 0% 25%, #090909 0% 50%) 50% / 18px 18px'
+        : '';
+    }
+    if (isTransparent && state.videoFmt === 'mp4') {
+      const wBtn = document.querySelector('.wf-vfmt-btn[data-vfmt="webm"]');
+      if (wBtn) wBtn.click();
+      toast('Switched to WebM for transparent alpha export');
+    }
+    syncBgStyleButtons(style);
+    if (!state.playing) drawVisualizerFrame(null, null, currentPos());
+  }
+  if (els.bgStyleGrid) {
+    els.bgStyleGrid.querySelectorAll('.wf-bg-btn').forEach(btn => {
+      btn.onclick = () => applyBgStyle(btn.dataset.bgstyle);
+    });
+  }
   if (wfNoBgEl) {
-    wfNoBgEl.onchange = () => {
-      const on = wfNoBgEl.checked;
-      const stage = els.visCanvas?.parentElement;
-      if (stage) stage.style.background = on ? 'repeating-conic-gradient(#171717 0% 25%, #090909 0% 50%) 50% / 18px 18px' : '';
-      if (on && state.videoFmt === 'mp4') {
-        const wBtn = document.querySelector('.wf-vfmt-btn[data-vfmt="webm"]');
-        if (wBtn) wBtn.click();
-        toast('Switched to WebM for transparent alpha export');
-      }
+    wfNoBgEl.onchange = () => applyBgStyle(wfNoBgEl.checked ? 'transparent' : 'obsidian');
+  }
+  if (els.glowRange) {
+    els.glowRange.oninput = () => {
+      state.glow = Number(els.glowRange.value) || 0;
+      if (els.glowVal) els.glowVal.textContent = `${state.glow}%`;
       if (!state.playing) drawVisualizerFrame(null, null, currentPos());
+    };
+  }
+  if (els.barCountRange) {
+    els.barCountRange.oninput = () => {
+      state.barCount = Number(els.barCountRange.value) || 64;
+      if (els.barCountVal) els.barCountVal.textContent = `${state.barCount} bars`;
+      if (!state.playing) drawVisualizerFrame(null, null, currentPos());
+    };
+  }
+  if (els.smoothRange) {
+    els.smoothRange.oninput = () => {
+      state.smoothing = Number(els.smoothRange.value) || 0.84;
+      if (els.smoothVal) els.smoothVal.textContent = state.smoothing.toFixed(2);
+      if (analyser) analyser.smoothingTimeConstant = Math.min(0.95, Math.max(0.4, state.smoothing));
     };
   }
 

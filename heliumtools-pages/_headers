@@ -26,5 +26,9 @@
 /demo.wav
   Cache-Control: public, max-age=604800
 
+/shared/helium_dsp.wasm
+  Content-Type: application/wasm
+  Cache-Control: public, max-age=86400, must-revalidate
+
 /shared/*
   Cache-Control: public, max-age=3600, must-revalidate

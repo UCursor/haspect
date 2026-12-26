@@ -164,9 +164,43 @@
   .ac-check input { accent-color: #ffffff; cursor: pointer; }
   .ac-stats {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 8px;
     margin-top: 12px;
+  }
+  .ac-curve-box {
+    margin-top: 12px;
+    background: #030303;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: 8px 10px 6px;
+  }
+  .ac-curve-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .ac-curve-head strong {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink2);
+  }
+  .ac-curve-box canvas {
+    width: 100%;
+    height: 92px;
+    display: block;
+  }
+  .ac-lufs-row {
+    margin: 6px 0 10px;
+  }
+  .ac-lufs-seg button {
+    font-family: var(--font-mono);
+    font-size: 11px;
   }
   .ac-stat {
     background: #050505;
@@ -299,9 +333,21 @@
             <div id="acStatOrigRms" class="ac-stat-val">-</div>
           </div>
           <div class="ac-stat">
-            <div class="ac-stat-lbl">Target Peak</div>
+            <div class="ac-stat-lbl">Est. LUFS</div>
+            <div id="acStatLufs" class="ac-stat-val">-</div>
+          </div>
+          <div class="ac-stat">
+            <div class="ac-stat-lbl">Target Ceiling</div>
             <div id="acStatTargetPeak" class="ac-stat-val">-1.0 dB</div>
           </div>
+        </div>
+
+        <div class="ac-curve-box">
+          <div class="ac-curve-head">
+            <strong>EQ Response &amp; Live Spectrum</strong>
+            <span class="tabular" id="acCurveMeta">20 Hz - 20 kHz</span>
+          </div>
+          <canvas id="acCurveCanvas"></canvas>
         </div>
 
         <div class="ac-shortcuts">
@@ -380,9 +426,18 @@
       <div class="ac-divider"></div>
 
       <label class="ac-check">
-        <span>Peak Loudness Normalization</span>
+        <span>Loudness Normalization</span>
         <input id="acNormOn" type="checkbox" checked />
       </label>
+      <div class="ac-lufs-row">
+        <div class="ht-label-row"><span>Target Loudness Preset</span><span id="acLufsLbl" class="tabular">Peak only</span></div>
+        <div class="ht-seg ac-lufs-seg" id="acLufsSeg" role="group" aria-label="Target loudness presets">
+          <button type="button" data-lufs="-14">-14 LUFS</button>
+          <button type="button" data-lufs="-16">-16 LUFS</button>
+          <button type="button" data-lufs="-19">-19 LUFS</button>
+        </div>
+        <div style="font-size:10.5px;color:var(--muted);margin-top:4px;">YouTube/Spotify (-14), Podcast (-16), Mono/Voice (-19). Click active preset to clear.</div>
+      </div>
       <div class="ht-field">
         <div class="ht-label-row"><span>Target Peak Ceiling</span><span id="acNormVal" class="tabular">-1.0 dB</span></div>
         <input id="acNorm" class="ht-range" type="range" min="-6" max="-0.2" step="0.2" value="-1.0" />
@@ -472,7 +527,12 @@
     gateBar: document.getElementById('acGateBar'),
     statOrigPeak: document.getElementById('acStatOrigPeak'),
     statOrigRms: document.getElementById('acStatOrigRms'),
+    statLufs: document.getElementById('acStatLufs'),
     statTargetPeak: document.getElementById('acStatTargetPeak'),
+    curveCanvas: document.getElementById('acCurveCanvas'),
+    curveMeta: document.getElementById('acCurveMeta'),
+    lufsSeg: document.getElementById('acLufsSeg'),
+    lufsLbl: document.getElementById('acLufsLbl'),
     progCard: document.getElementById('acProgCard'),
     progText: document.getElementById('acProgText'),
     progPct: document.getElementById('acProgPct'),
@@ -505,6 +565,8 @@
     buffer: null,
     origPeakLinear: 1,
     origRmsDb: -60,
+    origLufs: -60,
+    targetLufs: null,
     peaks: new Float32Array(0),
     mode: 'enhanced',
     playing: false,
@@ -579,6 +641,159 @@
     els.normVal.textContent = `${Number(p.norm).toFixed(1)} dB`;
     els.norm.disabled = !p.normOn;
     els.statTargetPeak.textContent = p.normOn ? `${Number(p.norm).toFixed(1)} dB` : 'Bypass';
+    if (els.lufsLbl) {
+      els.lufsLbl.textContent = !p.normOn ? 'Bypass' : (state.targetLufs != null ? `${state.targetLufs} LUFS` : 'Peak only');
+    }
+    if (els.lufsSeg) {
+      els.lufsSeg.querySelectorAll('button').forEach(b => {
+        b.classList.toggle('active', p.normOn && state.targetLufs === Number(b.dataset.lufs));
+        b.disabled = !p.normOn;
+      });
+    }
+    drawEqCurve();
+  }
+
+  function estimateBufferLufs(buffer) {
+    const chs = buffer.numberOfChannels;
+    const len = buffer.length;
+    const block = Math.max(128, Math.floor(buffer.sampleRate * 0.4));
+    const blocks = [];
+    for (let start = 0; start < len; start += block) {
+      const end = Math.min(len, start + block);
+      let sumSq = 0;
+      const cnt = Math.max(1, end - start);
+      const step = Math.max(1, Math.floor(cnt / 1200));
+      let n = 0;
+      for (let i = start; i < end; i += step) {
+        let s = 0;
+        for (let c = 0; c < chs; c++) s += buffer.getChannelData(c)[i];
+        s /= chs;
+        sumSq += s * s;
+        n++;
+      }
+      const meanSq = n > 0 ? sumSq / n : 0;
+      if (meanSq > 1e-7) blocks.push(meanSq);
+    }
+    if (!blocks.length) return -60;
+    const avg = blocks.reduce((a, b) => a + b, 0) / blocks.length;
+    const relThr = avg * Math.pow(10, -10 / 10);
+    const gated = blocks.filter(v => v >= relThr);
+    const finalMean = gated.length ? gated.reduce((a, b) => a + b, 0) / gated.length : avg;
+    return Math.max(-60, -0.691 + 10 * Math.log10(Math.max(finalMean, 1e-9)));
+  }
+
+  function drawEqCurve(freqBins = null) {
+    const canvas = els.curveCanvas;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(240, Math.round(rect.width || 560));
+    const h = 92;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#030303';
+    ctx.fillRect(0, 0, w, h);
+
+    const minF = 20;
+    const maxF = 20000;
+    const logMin = Math.log10(minF);
+    const logMax = Math.log10(maxF);
+    const xOfF = f => ((Math.log10(f) - logMin) / (logMax - logMin)) * w;
+    const yOfDb = db => (h / 2) - (Math.max(-18, Math.min(18, db)) / 18) * (h * 0.44);
+
+    // Subtle grid lines
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    [100, 1000, 10000].forEach(f => {
+      const x = Math.round(xOfF(f)) + 0.5;
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+    });
+    ctx.moveTo(0, Math.round(h / 2) + 0.5);
+    ctx.lineTo(w, Math.round(h / 2) + 0.5);
+    ctx.stroke();
+
+    // Live FFT spectrum overlay during playback
+    if (freqBins && audioCtx) {
+      const nyq = audioCtx.sampleRate / 2;
+      const nBins = freqBins.length;
+      ctx.fillStyle = 'rgba(255,255,255,0.16)';
+      const barCount = 64;
+      for (let i = 0; i < barCount; i++) {
+        const f = minF * Math.pow(maxF / minF, i / barCount);
+        const idx = Math.min(nBins - 1, Math.max(0, Math.round((f / nyq) * nBins)));
+        const mag = freqBins[idx] / 255;
+        const bh = mag * (h - 14);
+        const bx = (i / barCount) * w;
+        const bw = Math.max(2, w / barCount - 1.5);
+        ctx.fillRect(bx, h - bh, bw, bh);
+      }
+    }
+
+    // Frequency response curve using analytical biquad magnitudes
+    const p = state.params;
+    const sr = (state.buffer && state.buffer.sampleRate) || 48000;
+    function biquadDb(type, fc, q, gainDb, f) {
+      const w0 = (2 * Math.PI * fc) / sr;
+      const cosW0 = Math.cos(w0);
+      const sinW0 = Math.sin(w0);
+      const alpha = sinW0 / (2 * q);
+      const A = Math.pow(10, gainDb / 40);
+      let b0 = 1, b1 = 0, b2 = 0, a0 = 1, a1 = 0, a2 = 0;
+      if (type === 'highpass') {
+        b0 = (1 + cosW0) / 2; b1 = -(1 + cosW0); b2 = (1 + cosW0) / 2;
+        a0 = 1 + alpha; a1 = -2 * cosW0; a2 = 1 - alpha;
+      } else if (type === 'lowpass') {
+        b0 = (1 - cosW0) / 2; b1 = 1 - cosW0; b2 = (1 - cosW0) / 2;
+        a0 = 1 + alpha; a1 = -2 * cosW0; a2 = 1 - alpha;
+      } else if (type === 'peaking') {
+        b0 = 1 + alpha * A; b1 = -2 * cosW0; b2 = 1 - alpha * A;
+        a0 = 1 + alpha / A; a1 = -2 * cosW0; a2 = 1 - alpha / A;
+      }
+      const w1 = (2 * Math.PI * f) / sr;
+      const c1 = Math.cos(w1), s1 = Math.sin(w1);
+      const c2 = Math.cos(2 * w1), s2 = Math.sin(2 * w1);
+      const numRe = b0 + b1 * c1 + b2 * c2;
+      const numIm = -(b1 * s1 + b2 * s2);
+      const denRe = a0 + a1 * c1 + a2 * c2;
+      const denIm = -(a1 * s1 + a2 * s2);
+      const magSq = (numRe * numRe + numIm * numIm) / Math.max(1e-12, denRe * denRe + denIm * denIm);
+      return 10 * Math.log10(Math.max(magSq, 1e-8));
+    }
+
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.75;
+    ctx.beginPath();
+    const steps = 110;
+    for (let i = 0; i <= steps; i++) {
+      const f = minF * Math.pow(maxF / minF, i / steps);
+      let db = 0;
+      db += biquadDb('highpass', p.hpf, 0.707, 0, f);
+      db += biquadDb('peaking', 3000, 1.1, p.eq, f);
+      db += biquadDb('peaking', 6500, 2.4, -p.deEss, f);
+      if (p.lp < 19900) db += biquadDb('lowpass', p.lp, 0.707, 0, f);
+      const x = xOfF(f);
+      const y = yOfDb(db);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Frequency labels
+    ctx.fillStyle = 'rgba(255,255,255,0.42)';
+    ctx.font = '500 9.5px "JetBrains Mono", monospace';
+    ctx.textBaseline = 'bottom';
+    [[100, '100Hz'], [1000, '1k'], [10000, '10k']].forEach(([f, lbl]) => {
+      ctx.fillText(lbl, xOfF(f) + 3, h - 2);
+    });
+    if (els.curveMeta) {
+      els.curveMeta.textContent = `HPF ${p.hpf}Hz · 3k ${p.eq >= 0 ? '+' : ''}${Number(p.eq).toFixed(1)}dB · 6.5k -${Number(p.deEss).toFixed(1)}dB`;
+    }
   }
 
   function applyGraphParams() {
@@ -632,6 +847,7 @@
     const rms = count > 0 ? Math.sqrt(sumSq / count) : 0;
     state.origPeakLinear = Math.max(peak, 1e-6);
     state.origRmsDb = linearToDb(rms);
+    state.origLufs = estimateBufferLufs(buffer);
 
     const bins = 900;
     const peaks = new Float32Array(bins);
@@ -654,6 +870,8 @@
 
     els.statOrigPeak.textContent = `${linearToDb(state.origPeakLinear).toFixed(1)} dB`;
     els.statOrigRms.textContent = `${state.origRmsDb.toFixed(1)} dB`;
+    if (els.statLufs) els.statLufs.textContent = `${state.origLufs.toFixed(1)} LUFS`;
+    drawEqCurve();
   }
 
   function currentTimePos() {
@@ -839,6 +1057,7 @@
 
     const preData = new Float32Array(meterPreNode.fftSize);
     const postData = new Float32Array(meterPostNode.fftSize);
+    const freqData = new Uint8Array(meterPostNode.frequencyBinCount);
 
     const tick = () => {
       if (!state.playing) return;
@@ -879,6 +1098,8 @@
       els.liveBar.classList.toggle('clip', db > -0.3);
 
       drawWaveform();
+      meterPostNode.getByteFrequencyData(freqData);
+      drawEqCurve(freqData);
       rafId = requestAnimationFrame(tick);
     };
     rafId = requestAnimationFrame(tick);
@@ -1031,7 +1252,14 @@
     }
     let mult = 1;
     if (p.normOn && peak > 1e-6) {
-      mult = dbToLinear(p.norm) / peak;
+      if (state.targetLufs != null) {
+        const curLufs = estimateBufferLufs(rendered);
+        const lufsMult = dbToLinear(state.targetLufs - curLufs);
+        const ceilMult = dbToLinear(p.norm) / peak;
+        mult = Math.min(lufsMult, ceilMult);
+      } else {
+        mult = dbToLinear(p.norm) / peak;
+      }
     } else if (peak > 0.99) {
       mult = 0.99 / peak;
     }
@@ -1254,6 +1482,26 @@
     applyGraphParams();
     drawWaveform();
   };
+  if (els.lufsSeg) {
+    els.lufsSeg.querySelectorAll('button').forEach(btn => {
+      btn.onclick = () => {
+        const val = Number(btn.dataset.lufs);
+        state.targetLufs = state.targetLufs === val ? null : val;
+        if (state.targetLufs != null) {
+          state.params.normOn = true;
+          els.normOn.checked = true;
+          state.params.norm = -1.0;
+          els.norm.value = '-1.0';
+          toast(`Target loudness set to ${val} LUFS (ceiling -1.0 dBTP)`);
+        } else {
+          toast('Cleared LUFS target (peak normalization only)');
+        }
+        syncLabels();
+        applyGraphParams();
+        drawWaveform();
+      };
+    });
+  }
 
   // Waveform scrubbing
   let scrubbing = false;
@@ -1278,7 +1526,7 @@
   els.exportMp3.onclick = handleExportMp3;
   els.exportVideo.onclick = handleExportVideo;
 
-  window.addEventListener('resize', () => { if (state.buffer) drawWaveform(); });
+  window.addEventListener('resize', () => { if (state.buffer) { drawWaveform(); drawEqCurve(); } });
   window.addEventListener('keydown', e => {
     if (!state.buffer || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName || '')) return;
     if (e.code === 'Space') { e.preventDefault(); els.playBtn.click(); }

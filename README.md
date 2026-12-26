@@ -6,13 +6,13 @@
 
 <p align="center">
   <strong>A 100% local, open-source creator suite in your browser.</strong><br />
-  16 fast video, audio &amp; image tools powered by Whisper, FFmpeg.wasm, Web Audio, and HTML5 Canvas. Zero uploads, zero watermarks, MIT licensed.
+  15 fast video, audio &amp; image tools powered by Whisper, FFmpeg.wasm, Rust WebAssembly, Web Audio, and HTML5 Canvas. Zero uploads, zero watermarks, MIT licensed.
 </p>
 
 <p align="center">
   <a href="https://helium-tools.pages.dev"><strong>Live Suite → helium-tools.pages.dev</strong></a> ·
   <a href="https://helium-tools.pages.dev/captions.html">Auto Captions</a> ·
-  <a href="#all-16-tools">All 16 Tools</a> ·
+  <a href="#all-15-tools">All 15 Tools</a> ·
   <a href="LICENSE">MIT License</a> ·
   <a href="THIRD_PARTY_NOTICES.md">Third-Party Notices</a>
 </p>
@@ -23,7 +23,7 @@
 
 ---
 
-## All 16 Tools
+## All 15 Tools
 
 Every tool shares a collapsible **left navigation sidebar (`[`)**, collapsible **right inspector (`]`)**, pure OLED `#000000` design, and runs **100% locally on your device**:
 
@@ -57,14 +57,13 @@ Every tool shares a collapsible **left navigation sidebar (`[`)**, collapsible *
 | **GIF Maker** | `/gif-maker.html` | Pick start/end section, width, FPS & boomerang/reverse for crisp palette-optimized GIFs (FFmpeg.wasm) |
 | **Upscaler** | `/upscale.html` | Real Swin2SR AI 2x/4x super-resolution (incl. JPEG Fix) via tiled local WASM worker, instant Lanczos-3 + CAS, 100%/200% zoom split preview & FFmpeg.wasm video upscaling |
 | **Frame Grabber** | `/frame-grabber.html` | Step frame-by-frame, save native full-resolution frames (PNG/JPG/WebP + copy), or generate multi-frame contact sheets |
-| **Privacy Scrubber** | `/privacy-scrub.html` | Inspect & strip EXIF, GPS, camera, and container metadata from images, videos, and audio locally |
 
 ---
 
 ## Run Locally & Verify
 
 ```bash
-# Verify all 17 pages, syntax, links, JSON-LD & shared assets
+# Verify all 16 pages, syntax, links, JSON-LD & shared assets
 node scripts/verify-suite.mjs
 
 # Serve the static Cloudflare Pages suite locally
