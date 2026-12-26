@@ -1,45 +1,34 @@
 # Helium Tools
 
-> Free, open-source, 100% local in-browser auto captions studio powered by Whisper. Free to use for both personal and commercial projects under the MIT License. Videos and audio never leave your device.
+> Free, open-source, 100% local in-browser creator suite powered by Whisper, FFmpeg.wasm, Web Audio, and HTML5 Canvas. Free to use for both personal and commercial projects under the MIT License. Your videos, audio, and images never leave your device.
 
-Helium Tools runs entirely in your web browser with zero uploads, zero accounts, zero watermarks, and zero usage limits.
+Helium Tools runs entirely in your browser with zero uploads, zero accounts, zero watermarks, and zero usage limits. All 16 creator tools are linked in a collapsible left sidebar (`[` shortcut) with a collapsible right inspector (`]` shortcut) across desktop, tablet, and mobile.
 
-## Key Features
+## All 16 Local Creator Tools
 
-- **100% Free & Local Privacy:** Audio, video, and captions are processed on your own device (works on desktop, laptop, and mobile). Free for personal and commercial use (MIT License).
-- **Local Whisper Transcription (CPU/WASM):** Choice of `Tiny (40 MB)`, `Base (75 MB)`, `Small (240 MB)`, and `Large v3 Turbo (~1 GB)` cached locally in the browser, with streaming chunk progress, silent-chunk skipping, and a **Delete cached models** button.
-- **Arabic, Darija & Multilingual Support:** Single unified `Arabic` option (supports MSA, Darija, Egyptian, and Levantine) plus `Auto-detect` with Arabic script locking, full RTL rendering, 13 essential languages, and optional Translate to English.
-- **Auto-Correct & Optional Loud = CAPS:** Built-in English and Arabic rule-based auto-correct (0 MB, instant) and optional UPPERCASE emphasis for loud/screamed speech (**OFF by default**).
-- **31 Caption Styles + Custom Builder:** Includes curated presets, a compact **Custom style** builder (solid fill, gradient, outline, stroke width, pill background, Copy code JSON), and **28 Google Fonts** (including 9 Arabic fonts: Alexandria, Lalezar, Changa, IBM Plex Sans Arabic, Readex Pro, Cairo, Tajawal, El Messiri, Aref Ruqaa) plus custom `.ttf`/`.otf`/`.woff2` font upload.
-- **14 In / Out Animations & Direct Editing:** Separate In/Out animation pickers with live hover previews, word-by-word reveal, drag-and-drop positioning with snapping guides, safe screen-edge clamping (16:9, 1:1, 9:16 Shorts), double-click inline word editing, collapsible right sidebar, and Undo/Redo.
-- **Flexible Input & Export:** Accepts video, audio (`.mp3`, `.wav`, `.m4a`, `.aac`, `.ogg`, `.flac`, `.opus`, `.weba`), `.zip` archives containing media (unzipped locally with Central Directory + streaming decompression), and **SRT/VTT subtitle import**. Export **SRT**, **VTT**, styled **ASS** (for fast offline rendering in ffmpeg/DaVinci/Premiere), **JSON**, burned-in video, or **shareable preset links** (`#preset=...`).
-- **Productivity Tools:** Find & Replace in transcript, global timing shift (`-0.1s` / `+0.1s`), **Tidy** overlaps/clamping, and a keyboard shortcuts guide (`?`).
-- **Multi-Threaded Local Performance:** `COOP`/`COEP` headers enable multi-threaded WASM on desktop, paired with 80 Hz high-pass + normalization audio preprocessing, silence-aware chunk splitting, decoded PCM caching, and an fps-locked export scheduler.
+### Captions & Audio
+- **Auto Captions (`/captions.html`)**: Local Whisper AI transcription (`Tiny`, `Base`, `Small`, `Large v3 Turbo`), Arabic/Darija/RTL + 9 Arabic fonts, 31 styles + custom style builder, custom font upload, 14 In/Out animations, double-click inline editing, With Video BG / No BG (Transparent Alpha WebM) / Chroma Green export, SRT/VTT import, ASS/SRT/VTT/JSON export, and shareable `#preset=` links.
+- **Audio Cleaner (`/audio-clean.html`)**: Studio voice cleanup with live A/B before/after preview (high-pass rumble cut, presence EQ, de-esser, compressor, noise gate, normalizer, presets, WAV/MP3/video export).
+- **Silence Cutter (`/silence-cut.html`)**: Automatic jump-cut editor with interactive waveform, adjustable dB threshold, min silence duration, speech padding, and FFmpeg.wasm cut export.
+- **Waveform & Extract (`/waveform.html`)**: Extract MP3/WAV audio from video or render reactive animated waveform/spectrum videos (Bars, Mirror, Ring, Wave) in 16:9 / 9:16 / 1:1.
 
-## How-To Guides (For Users, Google AI Overviews & Brave Summarizer)
+### Video Edit
+- **Trim & Merge (`/trim-merge.html`)**: Cut and join one or multiple video/audio clips with per-clip In/Out trims and queue reordering via FFmpeg.wasm.
+- **Reframer (`/reframe.html`)**: Turn 16:9 into 9:16 Shorts/Reels, 1:1, or 4:5 with a draggable crop box, blurred video or solid OLED background, and safe-zone guides.
+- **Speed Changer (`/speed.html`)**: Slow motion (`0.25x`), timelapses (`8x`), pitch preservation, and visual custom speed-ramp curves.
+- **Video Collage (`/collage.html`)**: Put 2-4 clips side-by-side, top/bottom, or in a 2x2 grid for reaction and before/after videos with per-clip audio mixing.
 
-### How to turn off (or turn on) CAPS on loud/screamed words
-**`Loud = CAPS` is OFF by default.** To enable or disable it: open the right sidebar → click **More options** (just above the **Transcribe** button) → toggle the **Loud = CAPS** checkbox before transcribing.
+### Overlays & Motion
+- **Progress Bar (`/progress-bar.html`)**: Burn sleek retention/progress bars (solid, gradient, glow, segmented, fast-start retention boost) into Shorts and landscape videos.
+- **Countdown & Timer (`/timer.html`)**: Export animated Countdown, Count-Up, and Numeric Counters with draggable multi-element canvas layers (extra text, live badge pills, progress bar/ring), custom font upload, Web Audio cues, and 6 background modes (No BG transparent alpha PNG/WebM, OLED black, chroma green/blue, solid, gradient, image backdrop).
+- **Thumbnail Studio (`/thumbnail.html`)**: Grab a video frame or drop an image, add draggable creator headlines/badges/watermarks, upload custom fonts, toggle No BG transparent PNG or gradient/media backdrops, color adjustments, YouTube/Shorts safe zones, and export full-res PNG/JPG/WebP.
 
-### How to transcribe Arabic or Darija accurately
-Select **Arabic** in the language dropdown (do not rely on Auto-detect for mixed Darija/French audio). Unified **Arabic** handles Modern Standard Arabic, Moroccan/Algerian/Tunisian Darija, Egyptian, and Levantine with full RTL layout. For crisp styling, pick an Arabic font such as **Alexandria**, **Lalezar**, **Changa**, **IBM Plex Sans Arabic**, **Readex Pro**, **Cairo**, or **Tajawal** in the **Style** tab.
-
-### How to edit captions directly on the video
-**Double-click any word** directly on the preview canvas to open an inline editor (supports RTL/Arabic). Press **Enter** or click outside to save, or **Escape** to cancel. Drag any caption to reposition globally with snapping guides, hold **Ctrl** for free placement, or hold **Shift** to move a single word.
-
-### How to make your own caption style, upload a custom font, or share a preset link
-- **Custom style:** Right sidebar → **Style** tab → click **Custom style** (under Font) → configure **Fill**, **Gradient**, **Outline** color & **Stroke** width, optional **Pill** background → click **Apply** or **Copy code**.
-- **Custom font:** Click **+ Font** right next to the **Font** label to load a local `.ttf`, `.otf`, `.woff`, or `.woff2` file.
-- **Share preset link:** Right sidebar → **Export** tab → click **Share preset link** to copy a `https://helium-tools.pages.dev/#preset=...` URL that loads your exact styling for anyone who opens it.
-
-### How to upload audio or zipped videos
-Drop or select any video file, audio file (`.mp3`, `.wav`, `.m4a`, `.aac`, `.ogg`, `.flac`, `.opus`, `.weba`), or a `.zip` file containing a video/audio file (extracted locally in your browser). Images and non-media files are rejected.
-
-### How to delete cached Whisper models
-Open the right sidebar → click **More options** (above **Transcribe**) → click **Delete cached models** to remove downloaded model files from browser cache storage.
-
-### How to export subtitles or burned-in video
-Open the **Export** tab in the right sidebar to download **SRT**, **VTT**, **JSON** project files, or record burned-in video locally (`Original`, `480p`, `720p`, `1080p`, `1440p`, `2160p`).
+### Convert & Export
+- **Convert & Shrink (`/convert.html`)**: Convert and compress video (MP4/WebM), audio (MP3/WAV/OGG/M4A), and images (WebP/PNG/JPG) with CRF quality or target MB size.
+- **GIF Maker (`/gif-maker.html`)**: Pick any video section, set width, FPS, and boomerang/reverse, and export crisp palette-optimized GIFs via FFmpeg.wasm.
+- **Upscaler (`/upscale.html`)**: 2x/4x Lanczos + unsharp-mask clarity upscaling for images and video with interactive before/after split preview.
+- **Frame Grabber (`/frame-grabber.html`)**: Step frame-by-frame, export native full-resolution frames (PNG/JPG/WebP + copy), or generate multi-frame contact sheets.
+- **Privacy Scrubber (`/privacy-scrub.html`)**: Inspect and strip EXIF, GPS, camera, and container metadata from images, videos, and audio locally before sharing.
 
 ## License
 
@@ -47,7 +36,8 @@ Open the **Export** tab in the right sidebar to download **SRT**, **VTT**, **JSO
 
 ## Links
 
-- [Helium Tools Web App](https://helium-tools.pages.dev/): Launch the free local auto captions studio.
+- [Helium Tools Hub](https://helium-tools.pages.dev/): Launch all 16 local creator tools.
+- [Auto Captions Studio](https://helium-tools.pages.dev/captions.html): Direct link to Auto Captions.
 - [GitHub Repository](https://github.com/UCursor/helium-tools): Source code (MIT License).
 - [Third-Party Notices](https://github.com/UCursor/helium-tools/blob/main/THIRD_PARTY_NOTICES.md): Runtime and CDN dependency attributions.
-- [Sitemap](https://helium-tools.pages.dev/sitemap.xml): XML sitemap for search engines.
+- [Sitemap](https://helium-tools.pages.dev/sitemap.xml): XML sitemap covering all 17 routes.

@@ -25,3 +25,6 @@
 
 /demo.wav
   Cache-Control: public, max-age=604800
+
+/shared/*
+  Cache-Control: public, max-age=3600, must-revalidate

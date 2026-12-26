@@ -5,118 +5,77 @@
 <h1 align="center">Helium Tools</h1>
 
 <p align="center">
-  <strong>A 100% local, in-browser captions studio.</strong><br />
-  Upload a video → transcribe with Whisper right on your device → style, animate &amp; drag captions → export burned-in video or SRT/VTT/JSON.
+  <strong>A 100% local, open-source creator suite in your browser.</strong><br />
+  16 fast video, audio &amp; image tools powered by Whisper, FFmpeg.wasm, Web Audio, and HTML5 Canvas. Zero uploads, zero watermarks, MIT licensed.
 </p>
 
 <p align="center">
-  <a href="https://helium-tools.pages.dev"><strong>Live Studio → helium-tools.pages.dev</strong></a> ·
-  <a href="helium-tools.html">Standalone HTML</a> ·
-  <a href="#styles-31">31 Styles</a> ·
-  <a href="#animations-14">14 Animations</a> ·
-  <a href="LICENSE">MIT License</a>
+  <a href="https://helium-tools.pages.dev"><strong>Live Suite → helium-tools.pages.dev</strong></a> ·
+  <a href="https://helium-tools.pages.dev/captions.html">Auto Captions</a> ·
+  <a href="#all-16-tools">All 16 Tools</a> ·
+  <a href="LICENSE">MIT License</a> ·
+  <a href="THIRD_PARTY_NOTICES.md">Third-Party Notices</a>
 </p>
 
 <p align="center">
-  <img src="assets/previews/studio-desktop.png" alt="Helium Tools Studio Preview" width="100%" />
+  <img src="assets/previews/studio-desktop.png" alt="Helium Tools Creator Suite Preview" width="100%" />
 </p>
 
 ---
 
-## Highlights
+## All 16 Tools
 
-- **100% Private & Local:** Audio, video, and captions never leave your browser. No server, no uploads, no accounts, no analytics.
-- **Fast Streaming Whisper Transcription:** Runs `@huggingface/transformers` inside an off-main-thread **Web Worker** in **15-second overlapping chunks**, so captions appear live as they generate while the UI stays smooth. Supports **Auto-detect** plus 13 languages and **Tiny / Base / Small** models.
-- **Direct Canvas Dragging & Guides:**
-  - **Drag** any caption to reposition globally with magnetic snapping guides (center H/V, thirds, safe zones)
-  - **`Ctrl` + Drag** for free pixel-exact placement (no snapping)
-  - **`Shift` + Drag** to reposition just a single word
-- **Word-by-Word Reveal & Per-Word Editing:** Progressive **One by one** reveal (or **All at once**), click any word to edit text, timing, font, style, and In/Out animation individually, plus **Solo**, **Apply line**, and **Undo/Redo** (`Ctrl+Z` / `Ctrl+Shift+Z`).
-- **Shorts, Square & Landscape Ready:** Dynamically locks canvas aspect ratio to `9:16`, `1:1`, `16:9`, or any native source resolution without stretching.
-- **Full Mobile Support:** Responsive single-column layout with sticky tabs, thumb-reachable Transcribe bar, horizontal swipeable transcript strip, safe-area padding, and `16px` inputs (no iOS auto-zoom).
-- **Flexible Exports:** Burned-in video (`Original`, `480p`, `720p`, `1080p`, `1440p`, `2160p`, `30/60 fps`, `4–50 Mbps`) plus **SRT**, **VTT**, and **JSON** project save/load.
-- **Pure OLED 2-Color UI:** Minimal `#000000` black & `#FFFFFF` white studio chrome with zero clutter.
+Every tool shares a collapsible **left navigation sidebar (`[`)**, collapsible **right inspector (`]`)**, pure OLED `#000000` design, and runs **100% locally on your device**:
 
----
+### Captions & Audio
+| Tool | Route | What it does |
+|---|---|---|
+| **Auto Captions** | `/captions.html` | Local Whisper AI transcription (`Tiny`/`Base`/`Small`/`Large v3 Turbo`), Arabic/Darija/RTL + 9 Arabic fonts, 31 styles + custom builder, custom font upload, 14 animations, double-click inline edit, Video / Transparent No-BG Alpha / Chroma export, SRT/VTT import, ASS/SRT/VTT/JSON export |
+| **Audio Cleaner** | `/audio-clean.html` | High-pass rumble cut, presence EQ, de-esser, compressor, noise gate, normalizer, presets, live A/B before/after preview |
+| **Silence Cutter** | `/silence-cut.html` | Interactive waveform jump-cut editor - tune dB threshold, min silence & padding, preview skips, export cut video/audio |
+| **Waveform & Extract** | `/waveform.html` | Extract MP3/WAV from video or generate reactive animated waveform/spectrum videos (Bars, Mirror, Ring, Wave) with Solid or Transparent No-BG Alpha export |
 
-## Styles (31)
+### Video Edit
+| Tool | Route | What it does |
+|---|---|---|
+| **Trim & Merge** | `/trim-merge.html` | Cut & join one or multiple video/audio clips with per-clip In/Out trims and queue reordering (FFmpeg.wasm) |
+| **Reframer** | `/reframe.html` | Turn 16:9 into 9:16 Shorts/Reels, 1:1, or 4:5 with a draggable crop box, blurred video or solid OLED background & safe zones |
+| **Speed Changer** | `/speed.html` | Slow motion (`0.25×`), timelapses (`8×`), pitch preservation, and visual custom speed-ramp curves |
+| **Video Collage** | `/collage.html` | Side-by-side, top/bottom, 3-up reaction & 2×2 split grids with gap/radius controls and per-clip audio mixing |
 
-Searchable live `<canvas>` style swatches built with `Inclusive Sans` and custom font overrides:
+### Overlays & Motion
+| Tool | Route | What it does |
+|---|---|---|
+| **Progress Bar** | `/progress-bar.html` | Burn retention/progress bars (solid, gradient, glow, segmented, fast-start retention boost) onto video or export as Transparent No-BG Alpha overlays |
+| **Countdown & Timer** | `/timer.html` | Countdown, Count-Up & Numeric Counters with draggable multi-element canvas layers (text, live badges, progress bar/ring), custom font upload, Web Audio cues & 6 background modes (No BG transparent alpha PNG/WebM, OLED black, chroma green/blue, solid, gradient, image) |
+| **Thumbnail Studio** | `/thumbnail.html` | Grab a video frame or drop an image, add draggable creator headlines/badges/watermarks, upload custom fonts, toggle Transparent No-BG PNG, photo adjustments & YouTube/Shorts safe zones |
 
-| Category | Styles |
-| --- | --- |
-| **Core** | `minded`, `normal` |
-| **Editorial** | `Paper Cutout`, `Double Ink`, `Boxed Duo` |
-| **Impact** | `Warning Red`, `Pure Brutal`, `Invert Flash`, `Heavy Block`, `Crimson Core`, `Bloodline` |
-| **OLED / Minimal** | `Whisper Light`, `Clean Underline`, `Quiet Bold` |
-| **Analog / Retro** | `Blueprint`, `Film Burn` |
-| **Comic / Halftone** | `Ink Bleed`, `Speech Bubble`, `Zine Cut`, `Chunky 3D Extrude` |
-| **Material / Chrome** | `Ice Glass`, `Copper Wire`, `Obsidian Gloss`, `Matte Clay`, `Frosted Slate`, `Bronze Plaque`, `Titanium`, `Ceramic White`, `Crimson Lacquer` |
-| **Kinetic** | `Rubber Pop`, `Mask Slide Up` |
-
-### Font Options
-
-Clean (`Inter`, `Inclusive Sans`, `DM Sans`, `Plus Jakarta Sans`), Grotesk (`Space Grotesk`, `Bricolage Grotesque`, `Syne`, `Archivo Black`), Display (`Bebas Neue`, `Oswald`, `Anton`), Playful (`Bangers`, `Luckiest Guy`, `Rubik Bubbles`, `Fredoka`, `Comic Neue`), Serif (`Playfair Display`), and Mono (`JetBrains Mono`, `Special Elite`).
-
----
-
-## Animations (14)
-
-Separate **In** and **Out** animation pickers with **hover-to-play** live previews and adjustable duration (`120–700 ms`):
-
-`None` · `Pop` · `Rubber Pop` · `Mask Slide Up` · `Slide Down` · `Slide Left` · `Slide Right` · `Fade` · `Zoom Slam` · `Drop` · `Whip Skew` · `Blur Fade` · `Shake` · `Typewriter`
-
-Active-word emphasis modes: **Off** · **Scale** · **Lift** · **Glow**
+### Convert & Export
+| Tool | Route | What it does |
+|---|---|---|
+| **Convert & Shrink** | `/convert.html` | Convert & compress video (MP4/WebM), audio (MP3/WAV/OGG/M4A), and images (WebP/PNG/JPG) with CRF or target MB size |
+| **GIF Maker** | `/gif-maker.html` | Pick start/end section, width, FPS & boomerang/reverse for crisp palette-optimized GIFs (FFmpeg.wasm) |
+| **Upscaler** | `/upscale.html` | 2×/4× Lanczos + unsharp-mask clarity upscaling for images & video with draggable before/after split preview |
+| **Frame Grabber** | `/frame-grabber.html` | Step frame-by-frame, save native full-resolution frames (PNG/JPG/WebP + copy), or generate multi-frame contact sheets |
+| **Privacy Scrubber** | `/privacy-scrub.html` | Inspect & strip EXIF, GPS, camera, and container metadata from images, videos, and audio locally |
 
 ---
 
-## Keyboard Shortcuts
+## Run Locally & Verify
 
-| Shortcut | Action |
-| --- | --- |
-| `Space` | Play / pause |
-| `←` / `→` | Seek −5s / +5s |
-| `[` / `]` | Nudge selected word −0.1s / +0.1s (`Shift` for ±0.5s) |
-| `Delete` | Delete selected word |
-| `Ctrl+Z` / `Ctrl+Shift+Z` | Undo / redo |
-| `Esc` | Deselect word |
-
----
-
-## Run Locally
-
-### Option 1 - Standalone single-file HTML (zero install)
-Serve `helium-tools.html` over local HTTP (e.g. `npx serve .`) or open **[helium-tools.pages.dev](https://helium-tools.pages.dev)**.
-
-### Option 2 - Vite + TypeScript source app
 ```bash
-npm ci
-npm run dev       # http://localhost:5173
-npm test          # Vitest unit tests
-npm run build     # Production build -> dist/
+# Verify all 17 pages, syntax, links, JSON-LD & shared assets
+node scripts/verify-suite.mjs
+
+# Serve the static Cloudflare Pages suite locally
+npx serve heliumtools-pages
 ```
 
 ### Deploy to Cloudflare Pages
-Upload **[heliumtools-pages.zip](heliumtools-pages.zip)** (or connect this repo with output directory `heliumtools-pages`) in **Cloudflare Dashboard → Workers & Pages → Pages**.
-
----
-
-## Guides
-
-- **Auto-CAPS on loud speech (OFF by default):** Right sidebar → **More options** (above **Transcribe**) → toggle **Loud = CAPS**.
-- **Arabic / Darija / RTL:** Pick **Arabic** in the language dropdown (handles MSA, Darija, Egyptian, and Levantine) and choose an Arabic font (**Alexandria**, **Lalezar**, **Changa**, **IBM Plex Sans Arabic**, **Readex Pro**, **Cairo**, **Tajawal**, **El Messiri**, **Aref Ruqaa**).
-- **Edit words inline & Find/Replace:** Double-click any caption word directly on the preview canvas (`Enter` to save, `Esc` to cancel), or use **Replace** / **`-0.1s` / `+0.1s`** / **Tidy** in the Transcript bar.
-- **Import & Export:** Load **JSON / SRT / VTT** subtitles to style existing captions. Export **SRT**, **VTT**, styled **ASS** (for fast offline burns in ffmpeg/DaVinci), **JSON**, or burned-in video. Press **`?`** for keyboard shortcuts.
-- **Custom style & custom font:** In the **Style** tab, click **`+ Font`** to load a local `.ttf`/`.otf`/`.woff2` font, or expand **Custom style** to configure fill, gradient, outline, stroke width, pill background, and **Copy code**.
-- **Share preset link:** Open **Export** → click **Share preset link** to copy a `#preset=...` URL anyone can open.
-- **Audio & `.zip` support:** Upload video, audio (`.mp3`, `.wav`, `.m4a`, `.aac`, `.ogg`, `.flac`, `.opus`, `.weba`), or a `.zip` containing media (unzipped locally).
-- **Free disk space:** Open **More options** → **Delete cached models**.
+Connect this repository in **Cloudflare Dashboard → Workers & Pages → Pages** with **Build output directory** set to `heliumtools-pages` (no build command needed).
 
 ---
 
 ## License
 
-Released under the [MIT License](LICENSE) - © 2026 [UCursor](https://github.com/UCursor).
-
-Third-party notices:
-- **Paper Shaders** (`@paper-design/shaders`) - [Apache License 2.0](http://www.apache.org/licenses/LICENSE-2.0)
+Released under the [MIT License](LICENSE) - © 2026 [UCursor](https://github.com/UCursor). Free for both personal and commercial use. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for runtime CDN attributions.

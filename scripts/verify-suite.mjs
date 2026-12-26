@@ -1,0 +1,113 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
+const root = path.resolve(process.cwd(), 'heliumtools-pages');
+
+const expectedPages = [
+  'index.html', 'captions.html', 'convert.html', 'audio-clean.html',
+  'silence-cut.html', 'waveform.html', 'trim-merge.html', 'reframe.html',
+  'speed.html', 'collage.html', 'progress-bar.html', 'timer.html',
+  'thumbnail.html', 'gif-maker.html', 'upscale.html', 'frame-grabber.html',
+  'privacy-scrub.html'
+];
+
+const expectedAssets = [
+  'shared/studio.css', 'shared/shell.js', 'shared/ffmpeg-helper.js', 'shared/logo.png',
+  'robots.txt', 'sitemap.xml', 'llms.txt', '_headers',
+  '.well-known/ard.json', '.well-known/discord', 'demo.wav'
+];
+
+let failures = 0;
+const report = [];
+
+function fail(file, msg) {
+  failures++;
+  report.push(`FAIL [${file}]: ${msg}`);
+}
+
+for (const a of expectedAssets) {
+  const full = path.join(root, a);
+  if (!fs.existsSync(full)) fail(a, 'Missing required asset');
+}
+
+// Validate ard.json
+try {
+  const ard = JSON.parse(fs.readFileSync(path.join(root, '.well-known/ard.json'), 'utf8'));
+  if (!ard.specVersion || !Array.isArray(ard.entries)) {
+    fail('.well-known/ard.json', 'Missing specVersion or entries array');
+  }
+} catch (err) {
+  fail('.well-known/ard.json', `Invalid JSON: ${err.message}`);
+}
+
+// Validate shared JS files
+for (const jsRel of ['shared/shell.js', 'shared/ffmpeg-helper.js']) {
+  const full = path.join(root, jsRel);
+  if (fs.existsSync(full)) {
+    try { new Function(fs.readFileSync(full, 'utf8')); }
+    catch (err) { fail(jsRel, `JS syntax error: ${err.message}`); }
+  }
+}
+
+const pageStats = [];
+
+for (const page of expectedPages) {
+  const full = path.join(root, page);
+  if (!fs.existsSync(full)) {
+    fail(page, 'Missing page');
+    continue;
+  }
+  const html = fs.readFileSync(full, 'utf8');
+  let pageErrors = 0;
+  const pFail = (msg) => { pageErrors++; fail(page, msg); };
+
+  if (!/<meta\s+name="viewport"/i.test(html)) pFail('Missing viewport meta tag');
+  if (!/<title>[^<]+<\/title>/i.test(html)) pFail('Missing <title>');
+  if (!/<link\s+rel="canonical"/i.test(html)) pFail('Missing canonical URL');
+  if (!/<link[^>]+rel="icon"/i.test(html)) pFail('Missing favicon link');
+  if (/\blucide\b/i.test(html)) pFail('Forbidden Lucide reference detected');
+  if (page !== 'captions.html' && /\u2014/.test(html)) pFail('Em dash (—) detected');
+  if (!html.includes('./shared/studio.css')) pFail('Missing ./shared/studio.css');
+  if (!html.includes('./shared/shell.js')) pFail('Missing ./shared/shell.js');
+  if (page !== 'captions.html' && !/\bmountShell\s*\(/.test(html)) {
+    pFail('Missing mountShell() call');
+  }
+  if (page !== 'captions.html' && page !== 'index.html' && !/class="[^"]*ht-workspace/.test(html)) {
+    pFail('Missing .ht-workspace class (needed for collapsible right sidebar)');
+  }
+
+  // Validate inline scripts & JSON-LD
+  const scripts = [...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)];
+  for (let i = 0; i < scripts.length; i++) {
+    const attrs = scripts[i][1] || '';
+    const body = (scripts[i][2] || '').trim();
+    if (!body || /\bsrc=/i.test(attrs) || /type="module"/i.test(attrs)) continue;
+    if (/application\/ld\+json/i.test(attrs)) {
+      try { JSON.parse(body); }
+      catch (err) { pFail(`JSON-LD block #${i + 1} invalid: ${err.message}`); }
+    } else {
+      try { new Function(body); }
+      catch (err) { pFail(`Inline script #${i + 1} syntax error: ${err.message}`); }
+    }
+  }
+
+  // Check relative href/src links
+  const relLinks = [...html.matchAll(/(?:href|src)="\.\/([^"#?]+)"/gi)];
+  for (const m of relLinks) {
+    const target = path.join(root, m[1]);
+    if (!fs.existsSync(target)) pFail(`Broken relative link: ./${m[1]}`);
+  }
+
+  pageStats.push({ page, kb: (Buffer.byteLength(html) / 1024).toFixed(1), status: pageErrors ? `FAIL(${pageErrors})` : 'OK' });
+}
+
+console.log('\n=== HELIUM TOOLS SUITE VERIFICATION ===');
+for (const s of pageStats) {
+  console.log(`  ${s.status.padEnd(8)} ${s.page.padEnd(20)} ${s.kb.padStart(6)} KB`);
+}
+if (report.length) {
+  console.log('\n=== ERRORS ===');
+  for (const r of report) console.log(' ', r);
+  process.exit(1);
+}
+console.log(`\nALL ${expectedPages.length} PAGES & ${expectedAssets.length} SHARED ASSETS PASSED.`);

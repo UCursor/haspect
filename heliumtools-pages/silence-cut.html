@@ -1,0 +1,1485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="theme-color" content="#000000" />
+<title>Silence Cutter - Helium Tools</title>
+<meta name="description" content="Automatically detect and remove silence from video and audio in your browser. Interactive waveform, live threshold controls, real-time jump-cut preview, and local FFmpeg export." />
+<link rel="canonical" href="https://helium-tools.pages.dev/silence-cut.html" />
+<link rel="icon" type="image/png" href="./shared/logo.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" /></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" /></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=block" />
+<link rel="stylesheet" href="./shared/studio.css" />
+<style>
+  .sc-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .sc-side { position: sticky; top: 66px; min-width: 0; }
+  .sc-stage { padding: 14px; min-height: 300px; flex-direction: column; background: radial-gradient(65% 80% at 50% 42%, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 72%), #000000; }
+  .sc-stage video { max-height: 56vh; width: auto; border-radius: 6px; background: #000000; }
+  .sc-badge { position: absolute; top: 10px; left: 10px; z-index: 2; display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line2); background: rgba(0,0,0,0.68); backdrop-filter: blur(6px); font-size: 11px; font-weight: 500; color: var(--ink2); pointer-events: none; }
+  .sc-badge .ms { font-size: 14px; }
+  .sc-audio-art { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 24px 12px; max-width: 100%; }
+  .sc-audio-icon { width: 72px; height: 72px; border-radius: 20px; border: 1px solid var(--line2); background: linear-gradient(160deg, rgba(255,255,255,0.13), rgba(255,255,255,0.02)); display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }
+  .sc-audio-icon .ms { font-size: 32px; }
+  .sc-audio-art strong { font-family: var(--font-display); font-size: 15px; font-weight: 700; max-width: 440px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sc-audio-art small { color: var(--muted); font-size: 11px; }
+
+  /* Transport */
+  .sc-transport { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .sc-play { width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0; }
+  .sc-play .ms { font-size: 20px; }
+  .sc-time { font-size: 12px; color: var(--ink2); white-space: nowrap; }
+  .sc-time #curTime { color: var(--ink); }
+  .sc-time-sep { color: var(--muted); margin: 0 2px; }
+  .sc-skip-flash { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 500; color: #fca5a5; white-space: nowrap; opacity: 0; transition: opacity 160ms ease; }
+  .sc-skip-flash.show { opacity: 1; }
+  .sc-skip-flash .ms { font-size: 14px; }
+  .sc-mode-seg { margin-left: auto; width: 236px; max-width: 100%; }
+  .sc-mode-hint { margin: 8px 0 0; font-size: 11px; color: var(--muted); line-height: 1.45; }
+
+  /* Waveform */
+  .sc-wave-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .sc-wave-head .ht-card-title { margin: 0; }
+  .sc-wave-wrap { position: relative; width: 100%; height: 220px; border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; background: #000000; cursor: crosshair; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .sc-wave-wrap:focus-visible { outline: 2px solid rgba(255,255,255,0.6); outline-offset: 2px; }
+  .sc-wave-wrap.is-disabled { cursor: default; }
+  #waveCanvas { display: block; width: 100%; height: 100%; }
+  .sc-wave-playhead { position: absolute; top: 0; bottom: 0; left: 0; width: 0; pointer-events: none; will-change: left; }
+  .sc-wave-playhead::before { content: ''; position: absolute; top: 0; bottom: 0; left: -1px; width: 2px; background: #ffffff; box-shadow: 0 0 10px rgba(255,255,255,0.8); }
+  .sc-wave-playhead::after { content: ''; position: absolute; top: 0; left: -5px; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 7px solid #ffffff; }
+  .sc-wave-hover { position: absolute; top: 0; bottom: 0; left: 0; width: 1px; background: rgba(255,255,255,0.38); pointer-events: none; }
+  .sc-wave-tip { position: absolute; top: 12px; left: 0; transform: translateX(-50%); padding: 3px 8px; border-radius: 6px; background: rgba(10,10,10,0.94); border: 1px solid var(--line2); font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 10.5px; font-weight: 500; white-space: nowrap; pointer-events: none; z-index: 3; color: var(--ink); }
+  .sc-wave-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; padding: 16px; background: rgba(0,0,0,0.74); color: var(--ink2); font-size: 12px; z-index: 2; }
+  .sc-wave-empty .ms { color: var(--ink2); }
+  .sc-wave-empty.busy .ms { animation: sc-spin 1.4s linear infinite; }
+  .sc-wave-empty.is-error .ms { color: #f87171; }
+  .sc-wave-empty.is-error span:last-child { color: #fecaca; max-width: 480px; line-height: 1.5; }
+  @keyframes sc-spin { to { transform: rotate(360deg); } }
+  .sc-legend-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 10px; font-size: 11px; color: var(--ink2); }
+  .sc-legend-row .sc-dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; vertical-align: -0.5px; }
+  .sc-dot.kept { background: #f5f5f5; }
+  .sc-dot.cut { background: rgba(239,68,68,0.78); }
+  .sc-legend-tip { margin-left: auto; color: var(--muted); }
+  .sc-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-md); background: #050505; }
+  .sc-stat { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .sc-stat-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; color: var(--muted); }
+  .sc-stat strong { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .sc-stat-arrow { color: var(--muted); font-size: 18px; }
+  .sc-saved-pill { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.34); background: rgba(255,255,255,0.07); font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 11.5px; font-weight: 600; color: #ffffff; white-space: nowrap; }
+  .sc-saved-pill .ms { font-size: 15px; }
+  .sc-saved-pill.zero { border-color: var(--line); background: transparent; color: var(--muted); }
+
+  /* Side panel */
+  .sc-hint { font-size: 11px; color: var(--muted); line-height: 1.45; }
+  .sc-val { font-size: 11.5px; color: var(--ink); font-weight: 600; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .sc-readout { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-md); background: #050505; margin-bottom: 12px; }
+  .sc-readout > div { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11.5px; color: var(--ink2); }
+  .sc-readout strong { color: var(--ink); font-size: 12px; font-weight: 600; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .sc-notice { display: flex; gap: 7px; align-items: flex-start; margin-bottom: 10px; padding: 8px 10px; border-radius: var(--r-sm); border: 1px solid rgba(245,158,11,0.35); background: rgba(245,158,11,0.07); color: #fcd34d; font-size: 11.5px; line-height: 1.45; }
+  .sc-notice .ms { flex-shrink: 0; margin-top: 1px; font-size: 15px; }
+  .sc-export-btn { width: 100%; height: 38px; font-size: 13px; }
+  .sc-prog { margin-top: 10px; }
+  .sc-prog .ht-prog-meta { gap: 8px; }
+  .sc-prog .ht-prog-meta span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sc-err { margin-top: 10px; padding: 8px 10px; border-radius: var(--r-sm); border: 1px solid rgba(239,68,68,0.45); background: rgba(239,68,68,0.08); color: #fecaca; font-size: 11.5px; line-height: 1.45; word-break: break-word; }
+  .sc-engine-note { display: flex; align-items: flex-start; gap: 7px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; line-height: 1.45; }
+  .sc-engine-note .ms { flex-shrink: 0; margin-top: 1px; color: var(--ink2); }
+  .sc-side .ht-range:disabled { opacity: 0.4; cursor: not-allowed; }
+  .sc-side .ht-seg button:disabled { opacity: 0.42; cursor: not-allowed; }
+
+  /* Result */
+  .sc-res-title { display: inline-flex; align-items: center; gap: 6px; }
+  .sc-res-title .ms { font-size: 17px; }
+  #resBadge { color: #ffffff; border-color: rgba(255,255,255,0.3); }
+  #resBadge .ms { font-size: 14px; }
+  .sc-res-preview { display: flex; align-items: center; justify-content: center; padding: 10px; margin-bottom: 12px; background: #000000; border: 1px solid var(--line); border-radius: var(--r-md); }
+  .sc-res-preview video { max-width: 100%; max-height: 340px; border-radius: 6px; background: #000000; }
+  .sc-res-audio { display: flex; align-items: center; gap: 10px; width: 100%; padding: 4px 6px; }
+  .sc-res-audio .ms { color: var(--ink2); flex-shrink: 0; }
+  .sc-res-audio audio { flex: 1; min-width: 0; width: 100%; }
+  .sc-res-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .sc-res-meta { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .sc-res-file { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+  .sc-res-stats { font-size: 11px; color: var(--muted); }
+
+  @media (max-width: 1020px) { .sc-side { position: static; } }
+  @media (max-width: 560px) {
+    .sc-wave-wrap { height: 180px; }
+    .sc-mode-seg { margin-left: 0; width: 100%; }
+    .sc-legend-tip { margin-left: 0; width: 100%; }
+    .sc-saved-pill { margin-left: 0; }
+    .sc-stage { min-height: 230px; padding: 10px; }
+  }
+</style>
+</head>
+<body>
+<div id="ht-app">
+  <!-- Dropzone -->
+  <div id="dropCard" class="ht-card">
+    <div id="dropZone" class="ht-drop" role="button" tabindex="0" aria-label="Drop a video or audio file to remove silence from">
+      <span class="ms lg">content_cut</span>
+      <strong>Drop a video or audio file to cut the silence</strong>
+      <small>Decodes the audio in your browser, draws the waveform, and automatically jump-cuts dead air. Export trimmed MP4, WebM, MP3, or WAV - nothing leaves this tab.</small>
+      <button type="button" class="btn btn-primary" id="pickBtn">
+        <span class="ms sm">upload_file</span>
+        Choose file
+      </button>
+      <input id="fileInput" type="file" accept="video/*,audio/*,.mp4,.webm,.mov,.mkv,.m4v,.mp3,.wav,.ogg,.oga,.m4a,.flac,.aac,.opus" hidden />
+    </div>
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:14px" aria-hidden="true">
+      <span class="ht-pill"><span class="ms sm">movie</span>Video · MP4 / WebM</span>
+      <span class="ht-pill"><span class="ms sm">graphic_eq</span>Audio · MP3 / WAV</span>
+      <span class="ht-pill"><span class="ms sm">ssid_chart</span>Live waveform</span>
+      <span class="ht-pill"><span class="ms sm">lock</span>Zero uploads</span>
+    </div>
+  </div>
+
+  <!-- Workspace -->
+  <div id="workspace" class="ht-workspace" hidden>
+    <div class="sc-main">
+      <!-- Preview & transport -->
+      <div class="ht-card">
+        <div class="sc-stage-head" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">
+            <span class="ht-pill"><span class="ms sm" id="metaKindIcon">movie</span><span id="metaKind">Video</span></span>
+            <span class="ht-pill tabular" id="metaDur">-</span>
+            <span class="ht-pill tabular" id="metaSize">-</span>
+          </div>
+          <button type="button" class="btn btn-xs" id="changeBtn"><span class="ms sm">swap_horiz</span>Change file</button>
+        </div>
+
+        <div id="stage" class="ht-stage sc-stage">
+          <span class="sc-badge" id="stageBadge"><span class="ms">movie</span><span id="stageBadgeText">Video preview</span></span>
+          <video id="mediaEl" playsinline preload="auto"></video>
+          <div id="audioArt" class="sc-audio-art" hidden>
+            <div class="sc-audio-icon"><span class="ms">graphic_eq</span></div>
+            <strong id="audioArtName">audio</strong>
+            <small>Audio track preview</small>
+          </div>
+        </div>
+
+        <div class="sc-transport">
+          <button type="button" class="btn btn-primary btn-icon sc-play" id="playBtn" aria-label="Play preview" disabled>
+            <span class="ms" id="playIcon">play_arrow</span>
+          </button>
+          <span class="sc-time tabular"><span id="curTime">0:00.0</span><span class="sc-time-sep">/</span><span id="durTime">0:00.0</span></span>
+          <span class="sc-skip-flash" id="skipFlash" aria-hidden="true"><span class="ms">fast_forward</span><span>Skipped silence</span></span>
+          <div class="ht-seg sc-mode-seg" id="modeSeg" role="group" aria-label="Preview mode">
+            <button type="button" data-mode="jumpcut" class="active">Jump-cut preview</button>
+            <button type="button" data-mode="original">Original</button>
+          </div>
+        </div>
+        <p class="sc-mode-hint" id="modeHint">Preview skips removed silence in real time - white parts of the waveform are kept.</p>
+      </div>
+
+      <!-- Waveform -->
+      <div class="ht-card">
+        <div class="sc-wave-head">
+          <h2 class="ht-card-title"><span class="ms sm">ssid_chart</span>Waveform</h2>
+          <span class="ht-pill" id="waveStatus">Waiting for a file…</span>
+        </div>
+        <div class="sc-wave-wrap is-disabled" id="waveWrap" role="slider" tabindex="0" aria-label="Audio waveform seek bar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0:00.0">
+          <canvas id="waveCanvas"></canvas>
+          <div class="sc-wave-hover" id="waveHover" hidden></div>
+          <div class="sc-wave-playhead" id="wavePlayhead" hidden></div>
+          <div class="sc-wave-tip" id="waveTip" hidden></div>
+          <div class="sc-wave-empty" id="waveEmpty">
+            <span class="ms lg" id="waveEmptyIcon">graphic_eq</span>
+            <span id="waveEmptyText">Waiting for audio…</span>
+          </div>
+        </div>
+        <div class="sc-legend-row">
+          <span><i class="sc-dot kept"></i>Kept audio</span>
+          <span><i class="sc-dot cut"></i>Silence removed</span>
+          <span class="sc-legend-tip">Click or drag the waveform to seek · arrow keys nudge 1s</span>
+        </div>
+        <div class="sc-stats">
+          <div class="sc-stat">
+            <span class="sc-stat-label">Original</span>
+            <strong id="statOrig">0:00.0</strong>
+          </div>
+          <span class="ms sc-stat-arrow" aria-hidden="true">arrow_forward</span>
+          <div class="sc-stat">
+            <span class="sc-stat-label">Trimmed</span>
+            <strong id="statTrim">0:00.0</strong>
+          </div>
+          <span class="sc-saved-pill zero" id="statSavedWrap"><span class="ms">trending_down</span><span id="statSaved">saved 0% / 0.0s</span></span>
+        </div>
+      </div>
+
+      <!-- Result -->
+      <div class="ht-card" id="resultCard" hidden>
+        <h2 class="ht-card-title">
+          <span class="sc-res-title"><span class="ms">check_circle</span>Silence removed</span>
+          <span class="ht-pill" id="resBadge"><span class="ms">check_circle</span>Ready</span>
+        </h2>
+        <div class="sc-res-preview" id="resPreview">
+          <video id="resVideo" controls playsinline hidden></video>
+          <div class="sc-res-audio" id="resAudioWrap" hidden>
+            <span class="ms lg">graphic_eq</span>
+            <audio id="resAudio" controls></audio>
+          </div>
+        </div>
+        <div class="sc-res-row">
+          <div class="sc-res-meta">
+            <strong class="sc-res-file" id="resFile">-</strong>
+            <span class="sc-res-stats" id="resStats">-</span>
+          </div>
+          <button type="button" class="btn btn-primary" id="downloadBtn" disabled>
+            <span class="ms sm">download</span>
+            <span id="downloadLabel">Download</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <aside class="ht-card sc-side">
+      <h2 class="ht-card-title" style="margin-bottom:12px"><span class="ms sm">tune</span>Detection settings</h2>
+
+      <div class="ht-field">
+        <div class="ht-label-row"><span>Silence threshold</span><span class="sc-val" id="thresholdVal">−34 dB</span></div>
+        <input class="ht-range" id="thresholdRange" type="range" min="-50" max="-15" step="1" value="-34" aria-label="Silence threshold in decibels" />
+        <div class="sc-hint">Audio quieter than this level counts as silence. Raise it to cut more aggressively.</div>
+      </div>
+
+      <div class="ht-field">
+        <div class="ht-label-row"><span>Minimum silence</span><span class="sc-val" id="minSilVal">0.40 s</span></div>
+        <input class="ht-range" id="minSilRange" type="range" min="0.2" max="2" step="0.05" value="0.4" aria-label="Minimum silence length in seconds" />
+        <div class="sc-hint">Pauses shorter than this are left alone, so natural speech rhythm stays intact.</div>
+      </div>
+
+      <div class="ht-field">
+        <div class="ht-label-row"><span>Padding kept around speech</span><span class="sc-val" id="padVal">0.10 s</span></div>
+        <input class="ht-range" id="padRange" type="range" min="0.05" max="0.4" step="0.01" value="0.1" aria-label="Padding kept around speech in seconds" />
+        <div class="sc-hint">Breathing room kept before and after each spoken segment so cuts never clip words.</div>
+      </div>
+
+      <div class="sc-readout" aria-live="polite">
+        <div><span>Kept segments</span><strong id="segCount">-</strong></div>
+        <div><span>Original length</span><strong id="origDurRead">-</strong></div>
+        <div><span>After removing silence</span><strong id="trimDurRead">-</strong></div>
+      </div>
+
+      <div class="ht-field">
+        <div class="ht-label-row"><span>Export format</span><span class="sc-val" id="fmtHint">H.264 · AAC</span></div>
+        <div class="ht-seg" id="fmtSeg" role="group" aria-label="Export format"></div>
+      </div>
+
+      <div class="sc-notice" id="notice" hidden>
+        <span class="ms">info</span>
+        <span id="noticeText"></span>
+      </div>
+
+      <button type="button" class="btn btn-primary sc-export-btn" id="exportBtn" disabled>
+        <span class="ms sm">content_cut</span>
+        <span id="exportLabel">Remove silence</span>
+      </button>
+
+      <div class="ht-prog sc-prog" id="progBox" hidden>
+        <div class="ht-prog-meta"><span id="progLabel">Preparing…</span><span class="tabular" id="progPct">0%</span></div>
+        <div class="ht-prog-track"><div class="ht-prog-fill" id="progFill"></div></div>
+      </div>
+
+      <div class="sc-err" id="errBox" hidden role="alert"></div>
+
+      <div class="sc-engine-note">
+        <span class="ms sm">lock</span>
+        <span>Audio analysis runs in this tab and export uses local FFmpeg.wasm. Your media is never uploaded.</span>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script src="./shared/shell.js"></script>
+<script src="./shared/ffmpeg-helper.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  // Compatibility shim: @ffmpeg/ffmpeg 0.12.10 spawns its worker from the CDN URL
+  // it was imported from, and browsers refuse to construct a Worker from a
+  // cross-origin script. Route cross-origin *module* workers through a tiny
+  // same-origin Blob loader (CORS-enabled module imports still resolve against
+  // the CDN), so FFmpeg.wasm works from this origin. Same-origin and classic
+  // workers are passed straight through to the native Worker constructor.
+  (function allowCrossOriginModuleWorkers() {
+    const NativeWorker = window.Worker;
+    if (!NativeWorker || NativeWorker.__heliumPatched) return;
+    function HeliumWorker(url, options) {
+      try {
+        const abs = new URL(String(url), document.baseURI);
+        if (options && options.type === 'module' && abs.origin !== location.origin) {
+          const loader = URL.createObjectURL(new Blob([`import ${JSON.stringify(abs.href)};`], { type: 'text/javascript' }));
+          return new NativeWorker(loader, options);
+        }
+      } catch { /* fall through to the native constructor */ }
+      return new NativeWorker(url, options);
+    }
+    HeliumWorker.prototype = NativeWorker.prototype;
+    Object.setPrototypeOf(HeliumWorker, NativeWorker);
+    HeliumWorker.__heliumPatched = true;
+    window.Worker = HeliumWorker;
+  })();
+
+  HeliumShell.mountShell({
+    activeId: 'silence-cut',
+    title: 'Silence Cutter',
+    subtitle: 'Auto jump-cut dead air from video & audio'
+  });
+
+  const $ = id => document.getElementById(id);
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const shortText = (s, n) => {
+    const str = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+    return str.length > n ? str.slice(0, n - 1) + '…' : str;
+  };
+  // FFmpeg.wasm rejects with plain strings (not Error objects) when the engine
+  // or a codec fails, so normalize anything thrown into a readable message.
+  const errText = (err, fallback) => {
+    let msg = '';
+    if (typeof err === 'string') msg = err.trim();
+    else if (err && typeof err.message === 'string') msg = err.message.trim();
+    else if (err != null) msg = String(err).trim();
+    if (!msg || msg === '[object Object]') return fallback;
+    if (/memory access out of bounds|RuntimeError|unreachable/i.test(msg)) {
+      return `${msg} - reload the page to restart the media engine.`;
+    }
+    return msg;
+  };
+
+  const MIME = { mp4: 'video/mp4', webm: 'video/webm', mp3: 'audio/mpeg', wav: 'audio/wav' };
+  const FMT_META = {
+    mp4:  { label: 'MP4',  hint: 'H.264 · AAC' },
+    webm: { label: 'WebM', hint: 'VP8 · Vorbis' },
+    mp3:  { label: 'MP3',  hint: 'LAME · 192 kbps' },
+    wav:  { label: 'WAV',  hint: 'PCM 16-bit' }
+  };
+  const FORMATS = { video: ['mp4', 'webm'], audio: ['mp3', 'wav'] };
+  const VIDEO_EXTS = new Set(['mp4', 'webm', 'mov', 'mkv', 'm4v', 'avi']);
+  const AUDIO_EXTS = new Set(['mp3', 'wav', 'ogg', 'oga', 'm4a', 'flac', 'aac', 'opus']);
+  const MAX_SEGMENTS = 400;
+
+  const state = {
+    file: null, kind: '', ext: '', base: '', fmt: '',
+    url: '', resultUrl: '', resultBlob: null, resultName: '',
+    duration: 0,
+    analysis: null, analyzing: false, analysisError: '', analyzeSeq: 0,
+    kept: [], cuts: [], trimmed: 0, saved: 0, savedPct: 0, segmentReason: '',
+    mode: 'jumpcut', dragging: false, seekLockUntil: 0,
+    busy: false,
+    settings: { threshold: -34, minSilence: 0.4, padding: 0.1 }
+  };
+
+  // DOM references
+  const dropCard = $('dropCard');
+  const dropZone = $('dropZone');
+  const pickBtn = $('pickBtn');
+  const fileInput = $('fileInput');
+  const workspace = $('workspace');
+  const metaKindIcon = $('metaKindIcon');
+  const metaKind = $('metaKind');
+  const metaDur = $('metaDur');
+  const metaSize = $('metaSize');
+  const changeBtn = $('changeBtn');
+  const stage = $('stage');
+  const stageBadgeText = $('stageBadgeText');
+  const mediaEl = $('mediaEl');
+  const audioArt = $('audioArt');
+  const audioArtName = $('audioArtName');
+  const playBtn = $('playBtn');
+  const playIcon = $('playIcon');
+  const curTime = $('curTime');
+  const durTime = $('durTime');
+  const skipFlash = $('skipFlash');
+  const modeSeg = $('modeSeg');
+  const modeButtons = Array.from(modeSeg.querySelectorAll('button'));
+  const modeHint = $('modeHint');
+  const waveStatus = $('waveStatus');
+  const waveWrap = $('waveWrap');
+  const waveCanvas = $('waveCanvas');
+  const waveHover = $('waveHover');
+  const wavePlayhead = $('wavePlayhead');
+  const waveTip = $('waveTip');
+  const waveEmpty = $('waveEmpty');
+  const waveEmptyIcon = $('waveEmptyIcon');
+  const waveEmptyText = $('waveEmptyText');
+  const statOrig = $('statOrig');
+  const statTrim = $('statTrim');
+  const statSavedWrap = $('statSavedWrap');
+  const statSaved = $('statSaved');
+  const resultCard = $('resultCard');
+  const resVideo = $('resVideo');
+  const resAudioWrap = $('resAudioWrap');
+  const resAudio = $('resAudio');
+  const resFile = $('resFile');
+  const resStats = $('resStats');
+  const downloadBtn = $('downloadBtn');
+  const downloadLabel = $('downloadLabel');
+  const thresholdVal = $('thresholdVal');
+  const thresholdRange = $('thresholdRange');
+  const minSilVal = $('minSilVal');
+  const minSilRange = $('minSilRange');
+  const padVal = $('padVal');
+  const padRange = $('padRange');
+  const segCount = $('segCount');
+  const origDurRead = $('origDurRead');
+  const trimDurRead = $('trimDurRead');
+  const fmtHint = $('fmtHint');
+  const fmtSeg = $('fmtSeg');
+  const notice = $('notice');
+  const noticeText = $('noticeText');
+  const exportBtn = $('exportBtn');
+  const exportLabel = $('exportLabel');
+  const progBox = $('progBox');
+  const progLabel = $('progLabel');
+  const progPct = $('progPct');
+  const progFill = $('progFill');
+  const errBox = $('errBox');
+
+  let progHideTimer = 0;
+  let skipFlashTimer = 0;
+
+  // ---------- Progress & error helpers ----------
+  function setProgress(pct, label) {
+    const p = clamp(Math.round(Number(pct) || 0), 0, 100);
+    progFill.style.width = `${p}%`;
+    progPct.textContent = `${p}%`;
+    if (label) progLabel.textContent = label;
+  }
+  function showProgress(pct, label) {
+    clearTimeout(progHideTimer);
+    progBox.hidden = false;
+    setProgress(pct, label);
+  }
+  function hideProgressSoon(ms = 1200) {
+    clearTimeout(progHideTimer);
+    progHideTimer = setTimeout(() => { if (!state.busy) progBox.hidden = true; }, ms);
+  }
+  function showError(msg) {
+    errBox.textContent = msg;
+    errBox.hidden = false;
+  }
+  function extractFFmpegError(logs) {
+    for (let i = logs.length - 1; i >= 0; i--) {
+      const line = String(logs[i] || '').trim();
+      if (!line) continue;
+      if (/error|invalid|unable|failed|not found|no such file|matches no streams|unknown encoder|does not contain/i.test(line)) {
+        return shortText(line.replace(/^\[[^\]]+\]\s*/, ''), 190);
+      }
+    }
+    for (let i = logs.length - 1; i >= 0; i--) {
+      const line = String(logs[i] || '').trim();
+      if (line) return shortText(line, 190);
+    }
+    return '';
+  }
+  function fmtDb(v) {
+    return `${v < 0 ? '−' : ''}${Math.abs(Math.round(v))} dB`;
+  }
+  function fmtTick(t, tenths) {
+    const s = Math.max(0, t);
+    if (tenths) {
+      const tt = Math.round(s * 10);
+      const m = Math.floor(tt / 600);
+      const sec = (tt - m * 600) / 10;
+      return `${m}:${sec.toFixed(1).padStart(4, '0')}`;
+    }
+    const ts = Math.round(s);
+    const m = Math.floor(ts / 60);
+    return `${m}:${String(ts - m * 60).padStart(2, '0')}`;
+  }
+  function flashSkip() {
+    skipFlash.classList.add('show');
+    clearTimeout(skipFlashTimer);
+    skipFlashTimer = setTimeout(() => skipFlash.classList.remove('show'), 650);
+  }
+
+  // ---------- Kind detection ----------
+  function detectKind(file) {
+    const ext = HeliumFFmpeg.extOf(file.name || '', '');
+    const mime = String(file.type || '').toLowerCase();
+    if (AUDIO_EXTS.has(ext) || mime.startsWith('audio/')) return 'audio';
+    if (VIDEO_EXTS.has(ext) || mime.startsWith('video/')) return 'video';
+    return '';
+  }
+
+  // ---------- Result card ----------
+  function clearResult() {
+    if (state.resultUrl) {
+      URL.revokeObjectURL(state.resultUrl);
+      state.resultUrl = '';
+    }
+    state.resultBlob = null;
+    state.resultName = '';
+    resultCard.hidden = true;
+    try { resVideo.pause(); } catch {}
+    try { resAudio.pause(); } catch {}
+    resVideo.removeAttribute('src');
+    resAudio.removeAttribute('src');
+    try { resVideo.load(); } catch {}
+    try { resAudio.load(); } catch {}
+    updateExportState();
+  }
+
+  function showResult(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    state.resultUrl = url;
+    state.resultBlob = blob;
+    state.resultName = filename;
+    if (state.kind === 'video') {
+      resVideo.hidden = false;
+      resAudioWrap.hidden = true;
+      resVideo.src = url;
+      resVideo.load();
+    } else {
+      resVideo.hidden = true;
+      resAudioWrap.hidden = false;
+      resAudio.src = url;
+      resAudio.load();
+    }
+    resFile.textContent = filename;
+    resFile.title = filename;
+    const fmtLabel = state.fmt.toUpperCase();
+    resStats.textContent = `${HeliumShell.fmtBytes(blob.size)} · ${HeliumShell.fmtTime(state.trimmed)} across ${state.kept.length} segment${state.kept.length === 1 ? '' : 's'} · ${fmtLabel} · saved ${state.savedPct.toFixed(0)}%`;
+    downloadLabel.textContent = `Download ${fmtLabel}`;
+    resultCard.hidden = false;
+    updateExportState();
+  }
+
+  // ---------- Format controls ----------
+  function renderFormatSeg() {
+    fmtSeg.innerHTML = '';
+    const list = FORMATS[state.kind] || [];
+    for (const id of list) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.fmt = id;
+      b.textContent = FMT_META[id].label;
+      b.addEventListener('click', () => setFormat(id));
+      fmtSeg.appendChild(b);
+    }
+  }
+  function syncFormatUI() {
+    fmtSeg.querySelectorAll('button').forEach(b => {
+      b.classList.toggle('active', b.dataset.fmt === state.fmt);
+      b.disabled = state.busy || !state.kind;
+    });
+    fmtHint.textContent = FMT_META[state.fmt] ? FMT_META[state.fmt].hint : '-';
+    updateExportState();
+  }
+  function setFormat(id) {
+    if (state.busy || !FORMATS[state.kind] || !FORMATS[state.kind].includes(id) || id === state.fmt) return;
+    state.fmt = id;
+    errBox.hidden = true;
+    syncFormatUI();
+    clearResult();
+  }
+
+  // ---------- Settings sliders ----------
+  function syncSliderLabels() {
+    thresholdRange.value = String(state.settings.threshold);
+    minSilRange.value = String(state.settings.minSilence);
+    padRange.value = String(state.settings.padding);
+    thresholdVal.textContent = fmtDb(state.settings.threshold);
+    minSilVal.textContent = `${state.settings.minSilence.toFixed(2)} s`;
+    padVal.textContent = `${state.settings.padding.toFixed(2)} s`;
+  }
+
+  function applySettingsFromInputs() {
+    if (state.busy) return;
+    state.settings.threshold = clamp(Number(thresholdRange.value) || -34, -50, -15);
+    state.settings.minSilence = clamp(Number(minSilRange.value) || 0.4, 0.2, 2);
+    state.settings.padding = clamp(Number(padRange.value) || 0.1, 0.05, 0.4);
+    syncSliderLabels();
+    errBox.hidden = true;
+    if (state.analysis) recompute();
+  }
+  thresholdRange.addEventListener('input', applySettingsFromInputs);
+  minSilRange.addEventListener('input', applySettingsFromInputs);
+  padRange.addEventListener('input', applySettingsFromInputs);
+
+  // ---------- Export availability & notices ----------
+  function updateExportState() {
+    const a = state.analysis;
+    const busy = state.busy;
+    const canExport = Boolean(a) && !state.analyzing && !busy &&
+      state.kept.length > 0 && state.saved >= 0.05 && state.kept.length <= MAX_SEGMENTS;
+    exportBtn.disabled = !canExport;
+    exportLabel.textContent = busy ? 'Removing silence…' : (state.fmt ? `Remove silence → ${state.fmt.toUpperCase()}` : 'Remove silence');
+    downloadBtn.disabled = busy || !state.resultBlob;
+    thresholdRange.disabled = busy;
+    minSilRange.disabled = busy;
+    padRange.disabled = busy;
+    fmtSeg.querySelectorAll('button').forEach(b => { b.disabled = busy || !state.kind; });
+    modeButtons.forEach(b => { b.disabled = busy || !a; });
+    playBtn.disabled = busy || !a;
+    changeBtn.disabled = busy;
+  }
+
+  function updateNotice(seg) {
+    let msg = '';
+    if (!state.analyzing && !state.analysisError && state.analysis && seg) {
+      if (seg.saved < 0.05) {
+        msg = seg.reason === 'all-cut'
+          ? 'Nothing was left after cutting - the full clip is kept. Lower the threshold or minimum silence to find speech.'
+          : 'No silence to cut at these settings. Raise the threshold or lower the minimum silence length.';
+      } else if (seg.kept.length > MAX_SEGMENTS) {
+        msg = `This produces ${seg.kept.length} pieces, above the ${MAX_SEGMENTS}-segment export limit. Raise “Minimum silence” or lower the threshold.`;
+      }
+    }
+    notice.hidden = !msg;
+    noticeText.textContent = msg;
+  }
+
+  // ---------- Audio decoding & loudness analysis ----------
+  function setWaveEmpty(kind, text) {
+    if (kind === 'hidden') { waveEmpty.hidden = true; return; }
+    waveEmpty.hidden = false;
+    waveEmpty.classList.toggle('busy', kind === 'busy');
+    waveEmpty.classList.toggle('is-error', kind === 'error');
+    waveEmptyIcon.textContent = kind === 'busy' ? 'progress_activity' : kind === 'error' ? 'error' : 'graphic_eq';
+    waveEmptyText.textContent = text;
+  }
+
+  function updateMeta() {
+    const kind = state.kind;
+    metaKind.textContent = kind === 'video' ? 'Video' : 'Audio';
+    metaKindIcon.textContent = kind === 'video' ? 'movie' : 'graphic_eq';
+    metaSize.textContent = state.file ? HeliumShell.fmtBytes(state.file.size) : '-';
+    metaDur.textContent = state.analysis
+      ? HeliumShell.fmtTime(state.analysis.duration)
+      : (state.analyzing ? 'Analyzing audio…' : '-');
+    audioArtName.textContent = state.file ? state.file.name : 'audio';
+    stageBadgeText.textContent = state.analyzing
+      ? 'Analyzing audio…'
+      : (kind === 'video' ? 'Video preview' : 'Audio preview');
+  }
+
+  function showAnalyzingUi() {
+    waveWrap.classList.add('is-disabled');
+    wavePlayhead.hidden = true;
+    waveHover.hidden = true;
+    waveTip.hidden = true;
+    setWaveEmpty('busy', 'Decoding audio & measuring loudness…');
+    waveStatus.textContent = 'Analyzing audio…';
+    statOrig.textContent = '0:00.0';
+    statTrim.textContent = '0:00.0';
+    statSaved.textContent = 'saved 0% / 0.0s';
+    statSavedWrap.classList.add('zero');
+    segCount.textContent = '-';
+    origDurRead.textContent = '-';
+    trimDurRead.textContent = '-';
+    curTime.textContent = '0:00.0';
+    durTime.textContent = '-';
+    notice.hidden = true;
+    updateExportState();
+  }
+
+  async function analyzeFile(file) {
+    const seq = ++state.analyzeSeq;
+    state.analyzing = true;
+    state.analysis = null;
+    state.analysisError = '';
+    state.kept = [];
+    state.cuts = [];
+    state.trimmed = 0;
+    state.saved = 0;
+    state.savedPct = 0;
+    showAnalyzingUi();
+    updateMeta();
+    scheduleDraw();
+
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) throw new Error('Web Audio is not supported in this browser.');
+      const arr = await file.arrayBuffer();
+      if (seq !== state.analyzeSeq) return;
+      const ctx = new AC();
+      let buf;
+      try {
+        buf = await ctx.decodeAudioData(arr);
+      } finally {
+        try { ctx.close(); } catch {}
+      }
+      if (seq !== state.analyzeSeq) return;
+      if (!buf || !buf.length) throw new Error('No audio samples were found in this file.');
+
+      const n = buf.length;
+      const chCount = buf.numberOfChannels;
+      const mix = new Float32Array(n);
+      for (let c = 0; c < chCount; c++) {
+        const d = buf.getChannelData(c);
+        for (let i = 0; i < n; i++) mix[i] += d[i];
+      }
+      if (chCount > 1) {
+        const inv = 1 / chCount;
+        for (let i = 0; i < n; i++) mix[i] *= inv;
+      }
+      const sr = buf.sampleRate;
+      const frameLen = Math.max(1, Math.round(sr * 0.02));
+      const frames = Math.max(1, Math.ceil(n / frameLen));
+      const levels = new Float32Array(frames);
+      const peaks = new Float32Array(frames);
+      for (let f = 0; f < frames; f++) {
+        const s = f * frameLen;
+        const e = Math.min(n, s + frameLen);
+        let sum = 0;
+        let pk = 0;
+        for (let i = s; i < e; i++) {
+          const v = mix[i];
+          sum += v * v;
+          const a = v < 0 ? -v : v;
+          if (a > pk) pk = a;
+        }
+        const cnt = Math.max(1, e - s);
+        levels[f] = 20 * Math.log10(Math.sqrt(sum / cnt) + 1e-7);
+        peaks[f] = pk > 1 ? 1 : pk;
+      }
+      const duration = n / sr;
+      if (!(duration > 0)) throw new Error('The decoded audio is empty.');
+
+      state.analysis = { duration, frameDur: frameLen / sr, levels, peaks, sampleRate: sr };
+      state.duration = duration;
+      state.analyzing = false;
+      waveWrap.classList.remove('is-disabled');
+      setWaveEmpty('hidden');
+      setMode(state.mode);
+      recompute();
+      updateMeta();
+      HeliumShell.toast(`Analyzed ${HeliumShell.fmtTime(duration)} of audio`);
+    } catch (err) {
+      if (seq !== state.analyzeSeq) return;
+      state.analyzing = false;
+      state.analysis = null;
+      state.analysisError = errText(err, 'Could not decode this file.');
+      waveWrap.classList.add('is-disabled');
+      wavePlayhead.hidden = true;
+      waveHover.hidden = true;
+      waveTip.hidden = true;
+      waveStatus.textContent = 'Could not decode audio';
+      setWaveEmpty('error', `Couldn't decode this file's audio track in the browser. Try MP4 (AAC), WebM (Opus), MP3, WAV, OGG, or M4A. (${shortText(state.analysisError, 80)})`);
+      durTime.textContent = '-';
+      statOrig.textContent = '0:00.0';
+      statTrim.textContent = '0:00.0';
+      statSaved.textContent = 'saved 0% / 0.0s';
+      statSavedWrap.classList.add('zero');
+      segCount.textContent = '-';
+      origDurRead.textContent = '-';
+      trimDurRead.textContent = '-';
+      notice.hidden = true;
+      updateMeta();
+      updateExportState();
+      drawWave();
+      HeliumShell.toast('Could not decode audio in this browser.', true);
+    }
+  }
+
+  // ---------- Silence segmentation (RMS dB frames → cut intervals) ----------
+  function computeSegments() {
+    const a = state.analysis;
+    if (!a) return null;
+    const { levels, duration, frameDur } = a;
+    const thr = state.settings.threshold;
+    const minSil = state.settings.minSilence;
+    const pad = state.settings.padding;
+    const n = levels.length;
+
+    // 1. Find runs of frames below the threshold lasting at least minSilence.
+    const raw = [];
+    let runS = -1;
+    for (let i = 0; i < n; i++) {
+      if (levels[i] < thr) {
+        if (runS < 0) runS = i;
+      } else if (runS >= 0) {
+        const s = Math.min(duration, runS * frameDur);
+        const e = Math.min(duration, i * frameDur);
+        if (e - s >= minSil - 1e-6) raw.push([s, e]);
+        runS = -1;
+      }
+    }
+    if (runS >= 0) {
+      const s = Math.min(duration, runS * frameDur);
+      if (duration - s >= minSil - 1e-6) raw.push([s, duration]);
+    }
+
+    // 2. Trim silence runs inward by padding so speech edges are never clipped.
+    const cuts = [];
+    for (const [s0, e0] of raw) {
+      const atStart = s0 <= 1e-4;
+      const atEnd = e0 >= duration - 1e-4;
+      const s = atStart ? Math.min(pad, e0) : s0 + pad;
+      const e = atEnd ? Math.max(duration - pad, s) : e0 - pad;
+      if (e - s > 0.02) cuts.push([clamp(s, 0, duration), clamp(e, 0, duration)]);
+    }
+    cuts.sort((x, y) => x[0] - y[0]);
+
+    // 3. Merge cuts separated by a sliver too short to keep.
+    const merged = [];
+    for (const c of cuts) {
+      const last = merged[merged.length - 1];
+      if (last && c[0] - last[1] < 0.02) last[1] = Math.max(last[1], c[1]);
+      else merged.push([c[0], c[1]]);
+    }
+
+    // 4. Kept segments are the complement of the merged cuts.
+    let kept = [];
+    let pos = 0;
+    for (const [s, e] of merged) {
+      if (s - pos > 0.02) kept.push([pos, Math.min(s, duration)]);
+      pos = Math.max(pos, e);
+    }
+    if (duration - pos > 0.02) kept.push([pos, duration]);
+
+    let finalCuts = merged;
+    let reason = '';
+    if (!kept.length) {
+      reason = 'all-cut';
+      kept = [[0, duration]];
+      finalCuts = [];
+    } else if (merged.length) {
+      const tSum = kept.reduce((acc, [s, e]) => acc + (e - s), 0);
+      if (duration - tSum < 0.05) {
+        reason = 'none';
+        kept = [[0, duration]];
+        finalCuts = [];
+      }
+    } else {
+      reason = 'none';
+    }
+
+    const trimmed = kept.reduce((acc, [s, e]) => acc + (e - s), 0);
+    const saved = Math.max(0, duration - trimmed);
+    const savedPct = duration > 0 ? (saved / duration) * 100 : 0;
+    return { kept, cuts: finalCuts, trimmed, saved, savedPct, reason };
+  }
+
+  function recompute() {
+    const a = state.analysis;
+    if (!a) return;
+    const seg = computeSegments();
+    if (!seg) return;
+    state.kept = seg.kept;
+    state.cuts = seg.cuts;
+    state.trimmed = seg.trimmed;
+    state.saved = seg.saved;
+    state.savedPct = seg.savedPct;
+    state.segmentReason = seg.reason;
+
+    statOrig.textContent = HeliumShell.fmtTime(a.duration);
+    statTrim.textContent = HeliumShell.fmtTime(seg.trimmed);
+    statSaved.textContent = `saved ${seg.savedPct.toFixed(1)}% / ${seg.saved.toFixed(1)}s`;
+    statSavedWrap.classList.toggle('zero', seg.saved < 0.05);
+    origDurRead.textContent = HeliumShell.fmtTime(a.duration);
+    trimDurRead.textContent = HeliumShell.fmtTime(seg.trimmed);
+    segCount.textContent = String(seg.kept.length);
+    durTime.textContent = HeliumShell.fmtTime(a.duration);
+    const nCuts = seg.cuts.length;
+    waveStatus.textContent = seg.saved < 0.05
+      ? 'No silence detected'
+      : `${nCuts} silence${nCuts === 1 ? '' : 's'} removed · ${seg.kept.length} kept part${seg.kept.length === 1 ? '' : 's'}`;
+    errBox.hidden = true;
+    updateNotice(seg);
+    clearResult();
+    updateExportState();
+    updateTransport();
+    scheduleDraw();
+  }
+
+  // ---------- Waveform rendering ----------
+  let drawRaf = 0;
+  function scheduleDraw() {
+    if (drawRaf) return;
+    drawRaf = requestAnimationFrame(() => { drawRaf = 0; drawWave(); });
+  }
+  if (typeof ResizeObserver === 'function') new ResizeObserver(scheduleDraw).observe(waveWrap);
+  window.addEventListener('resize', scheduleDraw);
+
+  function drawWave() {
+    const cw = Math.max(1, Math.floor(waveWrap.clientWidth));
+    const ch = Math.max(1, Math.floor(waveWrap.clientHeight || 220));
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const pw = Math.round(cw * dpr);
+    const ph = Math.round(ch * dpr);
+    if (waveCanvas.width !== pw || waveCanvas.height !== ph) {
+      waveCanvas.width = pw;
+      waveCanvas.height = ph;
+    }
+    const ctx = waveCanvas.getContext('2d');
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cw, ch);
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, cw, ch);
+
+    const a = state.analysis;
+    if (!a) {
+      ctx.fillStyle = 'rgba(255,255,255,0.07)';
+      ctx.fillRect(0, Math.floor(ch / 2), cw, 1);
+      return;
+    }
+
+    const dur = a.duration;
+    const cuts = state.cuts;
+    const kept = state.kept;
+    const topY = 5, stripH = 4;
+    const y0 = 18, y1 = Math.max(y0 + 20, ch - 28);
+    const mid = (y0 + y1) / 2;
+    const halfH = Math.max(8, (y1 - y0) / 2);
+    const xOf = t => clamp(t / dur, 0, 1) * cw;
+
+    // Removed regions: dim red background tint + boundary lines
+    for (const [s, e] of cuts) {
+      const x = xOf(s);
+      const w = Math.max(1, xOf(e) - x);
+      ctx.fillStyle = 'rgba(239,68,68,0.075)';
+      ctx.fillRect(x, y0 - 2, w, (y1 - y0) + 4);
+      ctx.fillStyle = 'rgba(239,68,68,0.42)';
+      ctx.fillRect(x, y0 - 2, 1, (y1 - y0) + 4);
+      ctx.fillRect(x + w - 1, y0 - 2, 1, (y1 - y0) + 4);
+    }
+
+    // Zero baseline
+    ctx.fillStyle = 'rgba(255,255,255,0.07)';
+    ctx.fillRect(0, Math.round(mid), cw, 1);
+
+    // Waveform bars - white where kept, dim red where removed
+    const step = 3, barW = 2;
+    const nBars = Math.max(1, Math.floor((cw - 1) / step));
+    const frames = a.levels.length;
+    const perBar = Math.max(1, (step / cw) * dur / a.frameDur);
+    let ci = 0;
+    for (let b = 0; b < nBars; b++) {
+      const x = 1 + b * step;
+      const tMid = ((x + barW / 2) / cw) * dur;
+      while (ci < cuts.length && cuts[ci][1] <= tMid) ci++;
+      const isCut = ci < cuts.length && cuts[ci][0] <= tMid && tMid < cuts[ci][1];
+      const f0 = clamp(Math.floor((tMid - (perBar * a.frameDur) / 2) / a.frameDur), 0, frames - 1);
+      const f1 = clamp(Math.ceil(f0 + perBar), f0, frames - 1);
+      let pk = 0;
+      for (let f = f0; f <= f1; f++) if (a.peaks[f] > pk) pk = a.peaks[f];
+      const shaped = Math.pow(Math.min(1, pk * 1.45), 0.6);
+      const h = Math.max(1.5, shaped * halfH * 0.96);
+      ctx.fillStyle = isCut ? 'rgba(239,68,68,0.62)' : 'rgba(245,245,245,0.92)';
+      ctx.fillRect(x, mid - h, barW, h * 2);
+    }
+
+    // Overview strip: kept vs removed across the full timeline
+    ctx.fillStyle = 'rgba(255,255,255,0.1)';
+    ctx.fillRect(0, topY, cw, stripH);
+    for (const [s, e] of kept) {
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.fillRect(xOf(s), topY, Math.max(1, xOf(e) - xOf(s)), stripH);
+    }
+    for (const [s, e] of cuts) {
+      ctx.fillStyle = 'rgba(239,68,68,0.85)';
+      ctx.fillRect(xOf(s), topY, Math.max(1, xOf(e) - xOf(s)), stripH);
+    }
+
+    // Time ruler
+    const steps = [0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 1200];
+    let spacing = steps[steps.length - 1];
+    for (const st of steps) {
+      if ((st / dur) * cw >= 62) { spacing = st; break; }
+    }
+    const tenths = spacing < 1;
+    const tickY = y1 + 7;
+    ctx.font = '500 10px "JetBrains Mono", ui-monospace, monospace';
+    ctx.textBaseline = 'top';
+    ctx.textAlign = 'left';
+    for (let t = 0; t <= dur + 1e-6; t += spacing) {
+      const x = xOf(t);
+      ctx.fillStyle = 'rgba(255,255,255,0.24)';
+      ctx.fillRect(clamp(x, 0, cw - 1), tickY, 1, 4);
+      const label = fmtTick(t, tenths);
+      const lw = ctx.measureText(label).width;
+      let lx = x + 4;
+      if (lx + lw > cw - 2) lx = x - lw - 4;
+      if (lx < 2) lx = 2;
+      ctx.fillStyle = 'rgba(255,255,255,0.44)';
+      ctx.fillText(label, lx, tickY + 6);
+    }
+    ctx.fillStyle = 'rgba(255,255,255,0.06)';
+    ctx.fillRect(0, ch - 1, cw, 1);
+  }
+
+  // ---------- Waveform hover, scrubbing & keyboard ----------
+  function isTimeCut(t) {
+    const cuts = state.cuts;
+    for (let i = 0; i < cuts.length; i++) {
+      if (t < cuts[i][0]) return false;
+      if (t < cuts[i][1]) return true;
+    }
+    return false;
+  }
+
+  function timeFromEvent(e) {
+    const rect = waveWrap.getBoundingClientRect();
+    const ratio = clamp((e.clientX - rect.left) / Math.max(1, rect.width), 0, 1);
+    return ratio * (state.analysis ? state.analysis.duration : 0);
+  }
+
+  function updateHover(e) {
+    const a = state.analysis;
+    if (!a) return;
+    const rect = waveWrap.getBoundingClientRect();
+    const x = clamp(e.clientX - rect.left, 0, rect.width);
+    const t = clamp(x / Math.max(1, rect.width), 0, 1) * a.duration;
+    waveHover.hidden = false;
+    waveHover.style.left = `${Math.round(x)}px`;
+    waveTip.hidden = false;
+    const f = clamp(Math.floor(t / a.frameDur), 0, a.levels.length - 1);
+    const db = Math.round(a.levels[f]);
+    const level = db <= -90 ? 'silent' : `${db} dB`;
+    waveTip.textContent = `${HeliumShell.fmtTime(t)} · ${level} · ${isTimeCut(t) ? 'removed' : 'kept'}`;
+    const half = waveTip.offsetWidth / 2 + 6;
+    waveTip.style.left = `${clamp(x, half, rect.width - half)}px`;
+  }
+
+  function hideHover() {
+    waveHover.hidden = true;
+    waveTip.hidden = true;
+  }
+
+  waveWrap.addEventListener('pointerdown', e => {
+    if (!state.analysis || state.busy || e.button > 0) return;
+    state.dragging = true;
+    try { waveWrap.setPointerCapture(e.pointerId); } catch {}
+    updateHover(e);
+    seekTo(timeFromEvent(e), false);
+    e.preventDefault();
+  });
+  waveWrap.addEventListener('pointermove', e => {
+    if (!state.analysis) return;
+    updateHover(e);
+    if (state.dragging) seekTo(timeFromEvent(e), false);
+  });
+  waveWrap.addEventListener('pointerup', e => {
+    if (!state.dragging) return;
+    state.dragging = false;
+    try { waveWrap.releasePointerCapture(e.pointerId); } catch {}
+    if (state.mode === 'jumpcut') seekTo(timeFromEvent(e), true);
+    if (e.pointerType !== 'mouse') hideHover();
+  });
+  waveWrap.addEventListener('pointercancel', () => { state.dragging = false; });
+  waveWrap.addEventListener('pointerleave', () => { if (!state.dragging) hideHover(); });
+
+  waveWrap.addEventListener('keydown', e => {
+    if (!state.analysis || state.busy) return;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      const delta = (e.shiftKey ? 5 : 1) * (e.key === 'ArrowLeft' ? -1 : 1);
+      seekTo(clamp((mediaEl.currentTime || 0) + delta, 0, state.duration - 0.02), false);
+    } else if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      togglePlay();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      seekTo(0, false);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      seekTo(state.duration - 0.02, false);
+    }
+  });
+
+  // ---------- Playback, seeking & real-time jump-cut preview ----------
+  const STEP_PREVIEW = 0.001;
+
+  function snapForward(t) {
+    const kept = state.kept;
+    if (!kept.length) return t;
+    for (let i = 0; i < kept.length; i++) {
+      const [s, e] = kept[i];
+      if (t < s) return s;
+      if (t < e) return clamp(t, s, Math.max(s, e - 0.01));
+    }
+    return kept[kept.length - 1][0];
+  }
+
+  function seekTo(t, snap) {
+    const a = state.analysis;
+    if (!a) return;
+    t = clamp(Number(t) || 0, 0, Math.max(0, state.duration - 0.02));
+    if (snap && state.mode === 'jumpcut') t = snapForward(t);
+    t = clamp(t, 0, state.duration);
+    try { mediaEl.currentTime = t; } catch {}
+    state.seekLockUntil = performance.now() + 130;
+    updateTransport(t);
+  }
+
+  function updateTransport(forceT) {
+    const playing = !mediaEl.paused && !mediaEl.ended;
+    const icon = playing ? 'pause' : 'play_arrow';
+    if (playIcon.textContent !== icon) {
+      playIcon.textContent = icon;
+      playBtn.setAttribute('aria-label', playing ? 'Pause preview' : 'Play preview');
+    }
+    const a = state.analysis;
+    if (!a) return;
+    const rawT = typeof forceT === 'number' ? forceT : (mediaEl.currentTime || 0);
+    const t = clamp(rawT, 0, a.duration);
+    curTime.textContent = HeliumShell.fmtTime(t);
+    const pct = a.duration > 0 ? clamp((t / a.duration) * 100, 0, 100) : 0;
+    wavePlayhead.hidden = false;
+    wavePlayhead.style.left = `${pct}%`;
+    const nowPct = String(Math.round(pct));
+    if (waveWrap.getAttribute('aria-valuenow') !== nowPct) {
+      waveWrap.setAttribute('aria-valuenow', nowPct);
+      waveWrap.setAttribute('aria-valuetext', HeliumShell.fmtTime(t));
+    }
+  }
+
+  function togglePlay() {
+    const a = state.analysis;
+    if (!a || state.busy || playBtn.disabled) return;
+    if (mediaEl.paused || mediaEl.ended) {
+      if (state.mode === 'jumpcut' && state.kept.length) {
+        const first = state.kept[0][0];
+        const lastEnd = state.kept[state.kept.length - 1][1];
+        let t = mediaEl.currentTime || 0;
+        if (t >= lastEnd - 0.05) t = first;
+        t = snapForward(t);
+        try { mediaEl.currentTime = t; } catch {}
+        state.seekLockUntil = performance.now() + 150;
+      } else if ((mediaEl.currentTime || 0) >= a.duration - 0.05) {
+        try { mediaEl.currentTime = 0; } catch {}
+        state.seekLockUntil = performance.now() + 150;
+      }
+      const p = mediaEl.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => HeliumShell.toast('Playback could not start in this browser.', true));
+      }
+    } else {
+      mediaEl.pause();
+    }
+  }
+
+  function setMode(mode) {
+    if (mode !== 'original' && mode !== 'jumpcut') return;
+    state.mode = mode;
+    modeButtons.forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+    modeHint.textContent = mode === 'jumpcut'
+      ? 'Preview skips removed silence in real time - white parts of the waveform are kept.'
+      : 'Original playback includes every removed silence (shown red on the waveform).';
+    if (mode === 'jumpcut' && state.analysis && mediaEl.paused) {
+      const t = mediaEl.currentTime || 0;
+      const snapped = snapForward(t);
+      if (Math.abs(snapped - t) > 0.02) seekTo(snapped, false);
+    }
+  }
+  modeButtons.forEach(b => b.addEventListener('click', () => {
+    if (!state.busy && state.analysis) setMode(b.dataset.mode);
+  }));
+
+  playBtn.addEventListener('click', togglePlay);
+  mediaEl.addEventListener('play', () => updateTransport());
+  mediaEl.addEventListener('pause', () => updateTransport());
+  mediaEl.addEventListener('ended', () => updateTransport());
+  mediaEl.addEventListener('seeked', () => { if (!state.dragging) updateTransport(); });
+
+  function tick() {
+    if (state.file && !state.busy) {
+      const a = state.analysis;
+      if (a) {
+        if (!mediaEl.paused && !state.dragging && state.mode === 'jumpcut' && state.kept.length) {
+          const now = performance.now();
+          if (now >= state.seekLockUntil) {
+            const t = mediaEl.currentTime || 0;
+            const kept = state.kept;
+            let inside = -1;
+            for (let i = 0; i < kept.length; i++) {
+              if (t >= kept[i][0] - 0.02 && t < kept[i][1]) { inside = i; break; }
+              if (t < kept[i][0] - 0.02) break;
+            }
+            if (inside >= 0) {
+              const seg = kept[inside];
+              if (t >= seg[1] - 0.004) {
+                if (inside + 1 < kept.length) {
+                  try { mediaEl.currentTime = kept[inside + 1][0] + STEP_PREVIEW; } catch {}
+                  state.seekLockUntil = now + 130;
+                  flashSkip();
+                } else {
+                  mediaEl.pause();
+                  try { mediaEl.currentTime = seg[1]; } catch {}
+                  state.seekLockUntil = now + 130;
+                }
+              }
+            } else {
+              let target = -1;
+              for (let i = 0; i < kept.length; i++) {
+                if (kept[i][0] > t + 0.005) { target = kept[i][0]; break; }
+              }
+              if (target >= 0) {
+                try { mediaEl.currentTime = target + STEP_PREVIEW; } catch {}
+                state.seekLockUntil = now + 130;
+                flashSkip();
+              } else {
+                mediaEl.pause();
+                try { mediaEl.currentTime = Math.min(kept[kept.length - 1][1], a.duration); } catch {}
+                state.seekLockUntil = now + 130;
+              }
+            }
+          }
+        }
+        updateTransport();
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  // ---------- Session loading ----------
+  function resetSession() {
+    clearTimeout(progHideTimer);
+    clearTimeout(skipFlashTimer);
+    skipFlash.classList.remove('show');
+    state.analyzeSeq++;
+    try { mediaEl.pause(); } catch {}
+    mediaEl.removeAttribute('src');
+    try { mediaEl.load(); } catch {}
+    if (state.url) {
+      URL.revokeObjectURL(state.url);
+      state.url = '';
+    }
+    state.file = null;
+    state.kind = '';
+    state.ext = '';
+    state.base = '';
+    state.fmt = '';
+    state.duration = 0;
+    state.analysis = null;
+    state.analyzing = false;
+    state.analysisError = '';
+    state.kept = [];
+    state.cuts = [];
+    state.trimmed = 0;
+    state.saved = 0;
+    state.savedPct = 0;
+    state.segmentReason = '';
+    state.dragging = false;
+    state.busy = false;
+    state.seekLockUntil = 0;
+    errBox.hidden = true;
+    progBox.hidden = true;
+    fmtSeg.innerHTML = '';
+    fmtHint.textContent = '-';
+    waveStatus.textContent = 'Waiting for a file…';
+    setWaveEmpty('info', 'Waiting for audio…');
+    waveWrap.classList.add('is-disabled');
+    waveHover.hidden = true;
+    waveTip.hidden = true;
+    wavePlayhead.hidden = true;
+    playIcon.textContent = 'play_arrow';
+    playBtn.setAttribute('aria-label', 'Play preview');
+    notice.hidden = true;
+    statOrig.textContent = '0:00.0';
+    statTrim.textContent = '0:00.0';
+    statSaved.textContent = 'saved 0% / 0.0s';
+    statSavedWrap.classList.add('zero');
+    segCount.textContent = '-';
+    origDurRead.textContent = '-';
+    trimDurRead.textContent = '-';
+    curTime.textContent = '0:00.0';
+    durTime.textContent = '0:00.0';
+    clearResult();
+    updateExportState();
+    scheduleDraw();
+  }
+
+  function loadFile(file) {
+    if (!file) return;
+    if (state.busy) {
+      HeliumShell.toast('An export is running - wait for it to finish.', true);
+      return;
+    }
+    const kind = detectKind(file);
+    if (!kind) {
+      HeliumShell.toast('Unsupported file - choose a video or audio file.', true);
+      return;
+    }
+    resetSession();
+    state.file = file;
+    state.kind = kind;
+    state.ext = HeliumFFmpeg.extOf(file.name || '', kind === 'video' ? 'mp4' : 'mp3');
+    state.base = (file.name || 'media').replace(/\.[^.]+$/, '').replace(/[^\w.-]+/g, '_') || 'media';
+    state.fmt = kind === 'video' ? (state.ext === 'webm' ? 'webm' : 'mp4') : 'mp3';
+    state.url = URL.createObjectURL(file);
+
+    metaKind.textContent = kind === 'video' ? 'Video' : 'Audio';
+    metaKindIcon.textContent = kind === 'video' ? 'movie' : 'graphic_eq';
+    metaSize.textContent = HeliumShell.fmtBytes(file.size);
+    metaDur.textContent = 'Analyzing…';
+    audioArtName.textContent = file.name;
+    audioArt.hidden = kind !== 'audio';
+    mediaEl.hidden = kind !== 'video';
+    stage.classList.toggle('is-audio', kind === 'audio');
+    mediaEl.src = state.url;
+    try { mediaEl.load(); } catch {}
+
+    renderFormatSeg();
+    syncFormatUI();
+    syncSliderLabels();
+    dropCard.hidden = true;
+    workspace.hidden = false;
+    analyzeFile(file);
+    HeliumShell.toast(`Loaded ${file.name}`);
+  }
+
+  // ---------- FFmpeg export (trim/atrim + concat filter_complex) ----------
+  function codecArgs(fmt) {
+    if (fmt === 'mp4') {
+      return ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-pix_fmt', 'yuv420p',
+        '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', '-f', 'mp4'];
+    }
+    if (fmt === 'webm') {
+      // VP8 (libvpx) + Vorbis: in this single-threaded ffmpeg.wasm core the VP9
+      // encoder always traps ("memory access out of bounds") and libopus traps on
+      // 44.1 kHz stereo input, while VP8 + libvorbis encode every input reliably.
+      return ['-c:v', 'libvpx', '-deadline', 'good', '-cpu-used', '5', '-crf', '28', '-b:v', '0',
+        '-pix_fmt', 'yuv420p', '-c:a', 'libvorbis', '-b:a', '128k', '-f', 'webm'];
+    }
+    if (fmt === 'mp3') return ['-vn', '-c:a', 'libmp3lame', '-b:a', '192k', '-f', 'mp3'];
+    return ['-vn', '-c:a', 'pcm_s16le', '-f', 'wav'];
+  }
+
+  function buildFilterGraph(kept, isVideo) {
+    const parts = [];
+    const concatIn = [];
+    kept.forEach(([s, e], i) => {
+      const S = (Math.round(s * 1000) / 1000).toFixed(3);
+      const E = (Math.round(e * 1000) / 1000).toFixed(3);
+      if (isVideo) parts.push(`[0:v:0]trim=start=${S}:end=${E},setpts=PTS-STARTPTS[v${i}]`);
+      parts.push(`[0:a:0]atrim=start=${S}:end=${E},asetpts=PTS-STARTPTS[a${i}]`);
+      concatIn.push(isVideo ? `[v${i}][a${i}]` : `[a${i}]`);
+    });
+    if (kept.length === 1) {
+      return { filter: parts.join(';'), v: isVideo ? '[v0]' : '', a: '[a0]' };
+    }
+    if (isVideo) {
+      parts.push(`${concatIn.join('')}concat=n=${kept.length}:v=1:a=1[vout][aout]`);
+      return { filter: parts.join(';'), v: '[vout]', a: '[aout]' };
+    }
+    parts.push(`${concatIn.join('')}concat=n=${kept.length}:v=0:a=1[aout]`);
+    return { filter: parts.join(';'), v: '', a: '[aout]' };
+  }
+
+  function setBusy(busy) {
+    state.busy = busy;
+    if (busy) errBox.hidden = true;
+    updateExportState();
+  }
+
+  async function runExport() {
+    if (state.busy || !state.analysis || !state.kept.length || state.kept.length > MAX_SEGMENTS) return;
+    const kind = state.kind;
+    const fmt = state.fmt;
+    const file = state.file;
+    const ext = state.ext;
+    const kept = state.kept.map(([s, e]) => [s, e]);
+    const trimmed = state.trimmed;
+    const savedPct = state.savedPct;
+    const logs = [];
+    let ff = null;
+    let inName = '';
+    let outName = '';
+    let ok = false;
+
+    clearResult();
+    setBusy(true);
+    showProgress(0, 'Preparing export…');
+
+    try {
+      ff = await HeliumFFmpeg.getFFmpeg({
+        onStatus: msg => { if (state.busy) setProgress(0, msg || 'Loading FFmpeg.wasm engine…'); },
+        onProgress: p => { if (state.busy) setProgress(4 + clamp(Number(p) || 0, 0, 1) * 95, `Cutting & stitching ${fmt.toUpperCase()} locally…`); },
+        onLog: msg => {
+          if (typeof msg !== 'string') return;
+          logs.push(msg);
+          if (logs.length > 140) logs.shift();
+        }
+      });
+
+      inName = `sc_in.${ext || (kind === 'video' ? 'mp4' : 'mp3')}`;
+      outName = `sc_out.${fmt}`;
+      setProgress(2, 'Reading file locally…');
+      await HeliumFFmpeg.writeFile(ff, inName, file);
+      setProgress(4, `Cutting & stitching ${fmt.toUpperCase()} locally…`);
+
+      const graph = buildFilterGraph(kept, kind === 'video');
+      const args = ['-y', '-i', inName, '-filter_complex', graph.filter];
+      if (graph.v) args.push('-map', graph.v);
+      args.push('-map', graph.a);
+      args.push(...codecArgs(fmt), outName);
+
+      const code = await ff.exec(args);
+      if (typeof code === 'number' && code !== 0) {
+        throw new Error(extractFFmpegError(logs) || `FFmpeg exited with code ${code}.`);
+      }
+
+      const data = await ff.readFile(outName);
+      let u8;
+      if (data instanceof Uint8Array) u8 = data;
+      else if (data instanceof ArrayBuffer) u8 = new Uint8Array(data);
+      else if (ArrayBuffer.isView(data)) u8 = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+      else throw new Error('FFmpeg returned no readable output.');
+      const buf = u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength);
+      const blob = new Blob([buf], { type: MIME[fmt] });
+      if (!blob.size) throw new Error('The trimmed file came back empty. Try another format.');
+
+      state.trimmed = trimmed;
+      state.savedPct = savedPct;
+      const filename = `${state.base}_silencecut.${fmt}`;
+      setProgress(100, `${fmt.toUpperCase()} export complete`);
+      showResult(blob, filename);
+      ok = true;
+      HeliumShell.toast(`${fmt.toUpperCase()} ready - ${HeliumShell.fmtBytes(blob.size)}, saved ${savedPct.toFixed(0)}%`);
+      try { resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch {}
+    } catch (err) {
+      clearResult();
+      const msg = errText(err, 'Export failed.');
+      showError(msg);
+      HeliumShell.toast(`Export failed: ${shortText(msg, 110)}`, true);
+      console.error(err);
+    } finally {
+      if (ff) {
+        if (inName) await HeliumFFmpeg.safeDelete(ff, inName);
+        if (outName) await HeliumFFmpeg.safeDelete(ff, outName);
+      }
+      setBusy(false);
+      if (ok) {
+        setProgress(100, `${fmt.toUpperCase()} export complete`);
+        hideProgressSoon(1400);
+      } else {
+        clearTimeout(progHideTimer);
+        progBox.hidden = true;
+      }
+    }
+  }
+
+  // ---------- Wiring ----------
+  exportBtn.addEventListener('click', runExport);
+  changeBtn.addEventListener('click', () => { if (!state.busy) fileInput.click(); });
+  pickBtn.addEventListener('click', e => { e.stopPropagation(); fileInput.click(); });
+
+  downloadBtn.addEventListener('click', () => {
+    if (downloadBtn.disabled || !state.resultBlob || !state.resultName) return;
+    HeliumShell.saveBlob(state.resultBlob, state.resultName);
+    HeliumShell.toast(`Saved ${state.resultName}`);
+  });
+
+  HeliumShell.wireDropzone(dropZone, fileInput, files => {
+    if (files.length) loadFile(files[0]);
+  });
+
+  // Initial state
+  syncSliderLabels();
+  scheduleDraw();
+})();
+</script>
+</body>
+</html>

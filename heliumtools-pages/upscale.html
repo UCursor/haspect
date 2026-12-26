@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="theme-color" content="#000000" />
+<title>Upscaler - Helium Tools</title>
+<meta name="description" content="Upscale and sharpen images or videos 2x, 4x, to 1080p or 4K locally in your browser with interactive Before/After split comparison." />
+<link rel="canonical" href="https://helium-tools.pages.dev/upscale.html" />
+<link rel="icon" type="image/png" href="./shared/logo.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" /></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=block" />
+<link rel="stylesheet" href="./shared/studio.css" />
+<style>
+  .up-head-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .up-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .up-stage {
+    position: relative;
+    width: 100%;
+    min-height: 360px;
+    max-height: 66vh;
+    background: repeating-conic-gradient(#090909 0% 25%, #030303 0% 50%) 50% / 20px 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    touch-action: none;
+    cursor: ew-resize;
+  }
+  .up-stage canvas {
+    display: block;
+    max-width: 100%;
+    max-height: 64vh;
+    width: auto;
+    height: auto;
+  }
+  .up-tag {
+    position: absolute;
+    top: 10px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    pointer-events: none;
+  }
+  .up-tag.left {
+    left: 10px;
+    background: rgba(0, 0, 0, 0.78);
+    border: 1px solid var(--line2);
+    color: var(--ink2);
+  }
+  .up-tag.right {
+    right: 10px;
+    background: #ffffff;
+    border: 1px solid #ffffff;
+    color: #000000;
+  }
+  .up-split-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .up-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .up-metric {
+    background: #050505;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: 9px 10px;
+  }
+  .up-metric-lbl {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .up-metric-val {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 2px;
+  }
+  .up-divider {
+    height: 1px;
+    background: var(--line);
+    margin: 12px 0;
+  }
+  .up-note {
+    font-size: 11px;
+    color: var(--muted);
+    background: #050505;
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    padding: 7px 9px;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .up-vid-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .up-vid-ctrl input[type="range"] { flex: 1; }
+  .up-export-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+</style>
+</head>
+<body>
+<div id="ht-app">
+  <section id="upDropCard" class="ht-card">
+    <div id="upDrop" class="ht-drop" role="button" tabindex="0" aria-label="Drop an image or video to upscale">
+      <span class="ms lg">hd</span>
+      <strong>Drop an image or video to upscale</strong>
+      <small>Multi-pass high-quality scaling with unsharp-mask convolution, clarity boost, and denoise smoothing. Compare Before &amp; After right on the canvas and export locally.</small>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
+        <button id="upPickBtn" type="button" class="btn btn-primary"><span class="ms sm">folder_open</span>Choose Image or Video</button>
+      </div>
+      <input id="upFileInput" type="file" accept="image/*,video/*" hidden />
+    </div>
+  </section>
+
+  <div id="upWorkspace" class="ht-workspace" hidden>
+    <div style="display:flex;flex-direction:column;gap:14px;min-width:0;">
+      <section class="ht-card">
+        <div class="up-head-row">
+          <div class="up-pills">
+            <span id="upFilePill" class="ht-pill"><span class="ms sm">image</span>-</span>
+            <span id="upSizePill" class="ht-pill tabular">-</span>
+            <span id="upTypePill" class="ht-pill">-</span>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button id="upReplaceBtn" type="button" class="btn btn-xs"><span class="ms sm">upload_file</span>Replace</button>
+            <button id="upResetBtn" type="button" class="btn btn-xs btn-ghost"><span class="ms sm">restart_alt</span>Reset</button>
+          </div>
+        </div>
+
+        <div id="upStage" class="up-stage" aria-label="Before and after split comparison canvas">
+          <canvas id="upCanvas"></canvas>
+          <span class="up-tag left">Original</span>
+          <span class="up-tag right">Enhanced</span>
+        </div>
+
+        <div id="upVidCtrl" class="up-vid-ctrl" hidden>
+          <button id="upVidPlayBtn" type="button" class="btn btn-xs"><span id="upVidPlayIcon" class="ms sm">play_arrow</span></button>
+          <input id="upVidScrub" class="ht-range" type="range" min="0" max="1" step="0.01" value="0" aria-label="Preview video frame" />
+          <span id="upVidTime" class="tabular" style="font-size:11.5px;color:var(--ink2);min-width:92px;text-align:right;">0:00.0 / 0:00.0</span>
+        </div>
+
+        <div class="up-split-bar">
+          <span style="font-size:11.5px;color:var(--muted);">Drag divider directly on the canvas to compare Before / After.</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:11.5px;color:var(--ink2);">Split</span>
+            <input id="upSplitRange" class="ht-range" type="range" min="0" max="100" value="50" style="width:120px;" aria-label="Split comparison position" />
+            <span id="upSplitVal" class="tabular" style="font-size:11.5px;color:var(--ink2);min-width:34px;text-align:right;">50%</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="upProgCard" class="ht-card" hidden>
+        <div class="ht-prog">
+          <div class="ht-prog-meta">
+            <span id="upProgText">Processing…</span>
+            <span id="upProgPct" class="tabular">0%</span>
+          </div>
+          <div class="ht-prog-track"><div id="upProgFill" class="ht-prog-fill"></div></div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="ht-card">
+      <h2 class="ht-card-title"><span>Upscale &amp; Enhance</span><span id="upScaleBadge" class="tabular" style="font-size:11px;color:var(--muted);">2.0×</span></h2>
+
+      <div class="up-metrics">
+        <div class="up-metric">
+          <div class="up-metric-lbl">Input</div>
+          <div id="upInRes" class="up-metric-val">-</div>
+        </div>
+        <div class="up-metric">
+          <div class="up-metric-lbl">Output Target</div>
+          <div id="upOutRes" class="up-metric-val">-</div>
+        </div>
+      </div>
+
+      <div class="ht-field">
+        <div class="ht-label-row"><span>Scale Target</span></div>
+        <div class="ht-seg" role="group" aria-label="Upscale target">
+          <button type="button" class="up-scale-btn active" data-scale="2x">2×</button>
+          <button type="button" class="up-scale-btn" data-scale="4x">4×</button>
+          <button type="button" class="up-scale-btn" data-scale="1080p">1080p</button>
+          <button type="button" class="up-scale-btn" data-scale="4k">4K</button>
+        </div>
+      </div>
+
+      <div class="ht-field">
+        <div class="ht-label-row"><span>Sharpness (Unsharp Mask)</span><span id="upSharpVal" class="tabular">45%</span></div>
+        <input id="upSharp" class="ht-range" type="range" min="0" max="100" step="1" value="45" />
+      </div>
+
+      <div class="ht-field">
+        <div class="ht-label-row"><span>Contrast &amp; Clarity</span><span id="upContrastVal" class="tabular">+10%</span></div>
+        <input id="upContrast" class="ht-range" type="range" min="-20" max="50" step="1" value="10" />
+      </div>
+
+      <div class="ht-field">
+        <div class="ht-label-row"><span>Denoise Smoothing</span><span id="upDenoiseVal" class="tabular">15%</span></div>
+        <input id="upDenoise" class="ht-range" type="range" min="0" max="100" step="1" value="15" />
+      </div>
+
+      <div class="up-divider"></div>
+
+      <div class="ht-field">
+        <div class="ht-label-row"><span>Export Format</span></div>
+        <select id="upFormat" class="ht-select"></select>
+      </div>
+
+      <div id="upQualField" class="ht-field" hidden>
+        <div class="ht-label-row"><span>Quality</span><span id="upQualVal" class="tabular">92%</span></div>
+        <input id="upQual" class="ht-range" type="range" min="60" max="100" step="1" value="92" />
+      </div>
+
+      <div class="up-export-stack">
+        <button id="upExportBtn" type="button" class="btn btn-primary" style="width:100%;">
+          <span class="ms sm">download</span><span id="upExportLabel">Export Upscaled PNG</span>
+        </button>
+        <div id="upCapNote" class="up-note" hidden>
+          <span class="ms sm">warning</span>
+          <span id="upCapText">Output capped to stay safely within browser memory limits.</span>
+        </div>
+        <div id="upVideoHint" class="up-note" hidden>
+          <span class="ms sm">info</span>
+          <span>Video upscaling uses FFmpeg.wasm <code>lanczos</code> scaling + <code>unsharp</code> filter with audio preserved.</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script src="./shared/shell.js"></script>
+<script src="./shared/ffmpeg-helper.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  const { mountShell, toast, saveBlob, fmtTime, fmtBytes, wireDropzone } = window.HeliumShell;
+  mountShell({
+    activeId: 'upscale',
+    title: 'Upscaler',
+    subtitle: '2x / 4x / 4K sharpen & enhance with split preview'
+  });
+
+  const els = {
+    dropCard: document.getElementById('upDropCard'),
+    drop: document.getElementById('upDrop'),
+    pickBtn: document.getElementById('upPickBtn'),
+    fileInput: document.getElementById('upFileInput'),
+    workspace: document.getElementById('upWorkspace'),
+    filePill: document.getElementById('upFilePill'),
+    sizePill: document.getElementById('upSizePill'),
+    typePill: document.getElementById('upTypePill'),
+    replaceBtn: document.getElementById('upReplaceBtn'),
+    resetBtn: document.getElementById('upResetBtn'),
+    stage: document.getElementById('upStage'),
+    canvas: document.getElementById('upCanvas'),
+    vidCtrl: document.getElementById('upVidCtrl'),
+    vidPlayBtn: document.getElementById('upVidPlayBtn'),
+    vidPlayIcon: document.getElementById('upVidPlayIcon'),
+    vidScrub: document.getElementById('upVidScrub'),
+    vidTime: document.getElementById('upVidTime'),
+    splitRange: document.getElementById('upSplitRange'),
+    splitVal: document.getElementById('upSplitVal'),
+    progCard: document.getElementById('upProgCard'),
+    progText: document.getElementById('upProgText'),
+    progPct: document.getElementById('upProgPct'),
+    progFill: document.getElementById('upProgFill'),
+    scaleBadge: document.getElementById('upScaleBadge'),
+    inRes: document.getElementById('upInRes'),
+    outRes: document.getElementById('upOutRes'),
+    sharp: document.getElementById('upSharp'),
+    sharpVal: document.getElementById('upSharpVal'),
+    contrast: document.getElementById('upContrast'),
+    contrastVal: document.getElementById('upContrastVal'),
+    denoise: document.getElementById('upDenoise'),
+    denoiseVal: document.getElementById('upDenoiseVal'),
+    format: document.getElementById('upFormat'),
+    qualField: document.getElementById('upQualField'),
+    qual: document.getElementById('upQual'),
+    qualVal: document.getElementById('upQualVal'),
+    exportBtn: document.getElementById('upExportBtn'),
+    exportLabel: document.getElementById('upExportLabel'),
+    capNote: document.getElementById('upCapNote'),
+    capText: document.getElementById('upCapText'),
+    videoHint: document.getElementById('upVideoHint')
+  };
+
+  let state = {
+    file: null,
+    isVideo: false,
+    objectUrl: '',
+    img: null,
+    video: null,
+    srcW: 0,
+    srcH: 0,
+    scaleMode: '2x',
+    sharp: 45,
+    contrast: 10,
+    denoise: 15,
+    split: 0.5,
+    busy: false
+  };
+
+  // Cached preview buffers so dragging the split slider is 60fps instant
+  let previewOrigCanvas = document.createElement('canvas');
+  let previewEnhCanvas = document.createElement('canvas');
+  let previewW = 0;
+  let previewH = 0;
+  let renderTimer = 0;
+  let vidRaf = 0;
+
+  function computeTargetSize(srcW, srcH, mode, isVideo) {
+    let tw = srcW;
+    let th = srcH;
+    if (mode === '2x') { tw = srcW * 2; th = srcH * 2; }
+    else if (mode === '4x') { tw = srcW * 4; th = srcH * 4; }
+    else if (mode === '1080p') {
+      const targetLong = 1920;
+      const ratio = targetLong / Math.max(srcW, srcH);
+      tw = Math.round(srcW * ratio);
+      th = Math.round(srcH * ratio);
+    } else if (mode === '4k') {
+      const targetLong = 3840;
+      const ratio = targetLong / Math.max(srcW, srcH);
+      tw = Math.round(srcW * ratio);
+      th = Math.round(srcH * ratio);
+    }
+
+    const maxEdge = isVideo ? 3840 : 6144;
+    let capped = false;
+    if (Math.max(tw, th) > maxEdge) {
+      const s = maxEdge / Math.max(tw, th);
+      tw = Math.round(tw * s);
+      th = Math.round(th * s);
+      capped = true;
+    }
+    // Even dimensions required by H.264 / yuv420p video codecs
+    if (isVideo) {
+      tw = Math.max(2, tw - (tw % 2));
+      th = Math.max(2, th - (th % 2));
+    }
+    return { w: Math.max(1, tw), h: Math.max(1, th), capped };
+  }
+
+  function updateMetrics() {
+    if (!state.srcW || !state.srcH) return;
+    const t = computeTargetSize(state.srcW, state.srcH, state.scaleMode, state.isVideo);
+    els.inRes.textContent = `${state.srcW} × ${state.srcH}`;
+    els.outRes.textContent = `${t.w} × ${t.h}`;
+    els.scaleBadge.textContent = `${(t.w / state.srcW).toFixed(2)}×`;
+    els.capNote.hidden = !t.capped;
+    if (t.capped) {
+      els.capText.textContent = `Capped to max ${state.isVideo ? '3840px' : '6144px'} edge for safe local processing.`;
+    }
+    els.sharpVal.textContent = `${state.sharp}%`;
+    els.contrastVal.textContent = `${state.contrast >= 0 ? '+' : ''}${state.contrast}%`;
+    els.denoiseVal.textContent = `${state.denoise}%`;
+    els.qualVal.textContent = `${els.qual.value}%`;
+  }
+
+  function syncExportFormats() {
+    els.format.innerHTML = '';
+    const opts = state.isVideo
+      ? [{ value: 'mp4', label: 'MP4 (H.264 + Lanczos)' }, { value: 'webm', label: 'WebM (VP9 + Lanczos)' }]
+      : [{ value: 'png', label: 'PNG (Lossless)' }, { value: 'webp', label: 'WebP (Crisp & compact)' }, { value: 'jpeg', label: 'JPEG (High compatibility)' }];
+    for (const o of opts) {
+      const el = document.createElement('option');
+      el.value = o.value;
+      el.textContent = o.label;
+      els.format.appendChild(el);
+    }
+    syncFormatUi();
+  }
+
+  function syncFormatUi() {
+    const fmt = els.format.value;
+    els.qualField.hidden = state.isVideo || fmt === 'png';
+    els.exportLabel.textContent = state.isVideo
+      ? `Export Upscaled ${fmt.toUpperCase()}`
+      : `Export Upscaled ${fmt.toUpperCase()}`;
+  }
+
+  // Multi-pass progressive canvas upscaling (2x step-ups for crispness)
+  function multiPassDraw(source, srcW, srcH, dstW, dstH) {
+    let curW = srcW;
+    let curH = srcH;
+    let curCanvas = document.createElement('canvas');
+    curCanvas.width = srcW;
+    curCanvas.height = srcH;
+    const c0 = curCanvas.getContext('2d');
+    c0.drawImage(source, 0, 0, srcW, srcH);
+
+    while (curW * 2 < dstW || curH * 2 < dstH) {
+      const nextW = Math.min(dstW, curW * 2);
+      const nextH = Math.min(dstH, curH * 2);
+      const step = document.createElement('canvas');
+      step.width = nextW;
+      step.height = nextH;
+      const sc = step.getContext('2d');
+      sc.imageSmoothingEnabled = true;
+      sc.imageSmoothingQuality = 'high';
+      sc.drawImage(curCanvas, 0, 0, curW, curH, 0, 0, nextW, nextH);
+      curCanvas = step;
+      curW = nextW;
+      curH = nextH;
+      if (curW === dstW && curH === dstH) break;
+    }
+
+    if (curW !== dstW || curH !== dstH) {
+      const finalC = document.createElement('canvas');
+      finalC.width = dstW;
+      finalC.height = dstH;
+      const fc = finalC.getContext('2d');
+      fc.imageSmoothingEnabled = true;
+      fc.imageSmoothingQuality = 'high';
+      fc.drawImage(curCanvas, 0, 0, curW, curH, 0, 0, dstW, dstH);
+      curCanvas = finalC;
+    }
+    return curCanvas;
+  }
+
+  // Fast 3x3 box-blur / denoise + Unsharp Mask + Contrast/Clarity pixel pipeline
+  function applyEnhancePipeline(canvas, sharpPct, contrastPct, denoisePct) {
+    const w = canvas.width;
+    const h = canvas.height;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const src = new Uint8ClampedArray(imgData.data);
+    const out = imgData.data;
+
+    const doDenoise = denoisePct > 0;
+    const denoiseMix = (denoisePct / 100) * 0.65;
+    const doSharp = sharpPct > 0;
+    const sharpAmt = (sharpPct / 100) * 1.45;
+    const cFactor = 1 + contrastPct / 100;
+
+    // Step 1: Edge-preserving light denoise smoothing when enabled
+    let base = src;
+    if (doDenoise) {
+      const smoothed = new Uint8ClampedArray(src.length);
+      for (let y = 0; y < h; y++) {
+        const y0 = Math.max(0, y - 1);
+        const y1 = Math.min(h - 1, y + 1);
+        for (let x = 0; x < w; x++) {
+          const x0 = Math.max(0, x - 1);
+          const x1 = Math.min(w - 1, x + 1);
+          const ci = (y * w + x) * 4;
+          const cr = src[ci], cg = src[ci + 1], cb = src[ci + 2];
+          let sr = 0, sg = 0, sb = 0, sw = 0;
+          const thresh = 14 + denoisePct * 0.45;
+          for (let ny = y0; ny <= y1; ny++) {
+            for (let nx = x0; nx <= x1; nx++) {
+              const ni = (ny * w + nx) * 4;
+              const dr = Math.abs(src[ni] - cr);
+              const dg = Math.abs(src[ni + 1] - cg);
+              const db = Math.abs(src[ni + 2] - cb);
+              const diff = (dr + dg + db) * 0.333;
+              if (diff < thresh) {
+                const wt = 1 - diff / thresh;
+                sr += src[ni] * wt;
+                sg += src[ni + 1] * wt;
+                sb += src[ni + 2] * wt;
+                sw += wt;
+              }
+            }
+          }
+          if (sw > 0) {
+            smoothed[ci] = cr * (1 - denoiseMix) + (sr / sw) * denoiseMix;
+            smoothed[ci + 1] = cg * (1 - denoiseMix) + (sg / sw) * denoiseMix;
+            smoothed[ci + 2] = cb * (1 - denoiseMix) + (sb / sw) * denoiseMix;
+          } else {
+            smoothed[ci] = cr;
+            smoothed[ci + 1] = cg;
+            smoothed[ci + 2] = cb;
+          }
+          smoothed[ci + 3] = src[ci + 3];
+        }
+      }
+      base = smoothed;
+    }
+
+    // Step 2: 3x3 Unsharp mask (sharpen) + contrast/clarity around mid-gray
+    for (let y = 0; y < h; y++) {
+      const ym = Math.max(0, y - 1) * w;
+      const yc = y * w;
+      const yp = Math.min(h - 1, y + 1) * w;
+      for (let x = 0; x < w; x++) {
+        const xm = Math.max(0, x - 1);
+        const xp = Math.min(w - 1, x + 1);
+        const i = (yc + x) * 4;
+        let r = base[i];
+        let g = base[i + 1];
+        let b = base[i + 2];
+
+        if (doSharp) {
+          const iL = (yc + xm) * 4;
+          const iR = (yc + xp) * 4;
+          const iU = (ym + x) * 4;
+          const iD = (yp + x) * 4;
+          const blurR = (base[iL] + base[iR] + base[iU] + base[iD] + r * 2) / 6;
+          const blurG = (base[iL + 1] + base[iR + 1] + base[iU + 1] + base[iD + 1] + g * 2) / 6;
+          const blurB = (base[iL + 2] + base[iR + 2] + base[iU + 2] + base[iD + 2] + b * 2) / 6;
+          r += (r - blurR) * sharpAmt;
+          g += (g - blurG) * sharpAmt;
+          b += (b - blurB) * sharpAmt;
+        }
+
+        if (contrastPct !== 0) {
+          r = (r - 128) * cFactor + 128;
+          g = (g - 128) * cFactor + 128;
+          b = (b - 128) * cFactor + 128;
+        }
+
+        out[i] = r;
+        out[i + 1] = g;
+        out[i + 2] = b;
+        out[i + 3] = base[i + 3];
+      }
+    }
+    ctx.putImageData(imgData, 0, 0);
+  }
+
+  function currentSource() {
+    return state.isVideo ? state.video : state.img;
+  }
+
+  function rebuildPreviewBuffers() {
+    const src = currentSource();
+    if (!src || !state.srcW || !state.srcH) return;
+
+    const maxPreview = 1080;
+    const scale = Math.min(1, maxPreview / Math.max(state.srcW, state.srcH));
+    // Preview keeps crisp detail proportional to output without blocking UI
+    previewW = Math.max(120, Math.round(state.srcW * scale));
+    previewH = Math.max(120, Math.round(state.srcH * scale));
+
+    previewOrigCanvas.width = previewW;
+    previewOrigCanvas.height = previewH;
+    const octx = previewOrigCanvas.getContext('2d');
+    octx.imageSmoothingEnabled = false;
+    octx.drawImage(src, 0, 0, previewW, previewH);
+
+    // Enhanced preview uses smooth multi-pass draw + enhancement filters
+    previewEnhCanvas = multiPassDraw(src, state.srcW, state.srcH, previewW, previewH);
+    applyEnhancePipeline(previewEnhCanvas, state.sharp, state.contrast, state.denoise);
+
+    drawSplit();
+  }
+
+  function drawSplit() {
+    if (!previewW || !previewH) return;
+    const c = els.canvas;
+    if (c.width !== previewW || c.height !== previewH) {
+      c.width = previewW;
+      c.height = previewH;
+    }
+    const ctx = c.getContext('2d');
+    const splitX = Math.round(previewW * state.split);
+
+    ctx.clearRect(0, 0, previewW, previewH);
+    // Left half: Original
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, splitX, previewH);
+    ctx.clip();
+    ctx.drawImage(previewOrigCanvas, 0, 0);
+    ctx.restore();
+
+    // Right half: Enhanced
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(splitX, 0, previewW - splitX, previewH);
+    ctx.clip();
+    ctx.drawImage(previewEnhCanvas, 0, 0);
+    ctx.restore();
+
+    // Divider line & monochrome drag handle
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(splitX - 1, 0, 2, previewH);
+
+    const hy = previewH / 2;
+    const hr = Math.max(12, Math.min(20, previewW * 0.022));
+    ctx.beginPath();
+    ctx.arc(splitX, hy, hr, 0, Math.PI * 2);
+    ctx.fillStyle = '#000000';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
+
+    // Left / right chevron arrows inside handle
+    const aw = hr * 0.34;
+    ctx.beginPath();
+    ctx.moveTo(splitX - aw * 0.6, hy - aw * 0.9);
+    ctx.lineTo(splitX - aw * 1.45, hy);
+    ctx.lineTo(splitX - aw * 0.6, hy + aw * 0.9);
+    ctx.moveTo(splitX + aw * 0.6, hy - aw * 0.9);
+    ctx.lineTo(splitX + aw * 1.45, hy);
+    ctx.lineTo(splitX + aw * 0.6, hy + aw * 0.9);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+  }
+
+  function schedulePreviewRebuild() {
+    clearTimeout(renderTimer);
+    renderTimer = setTimeout(rebuildPreviewBuffers, 45);
+  }
+
+  function setProgress(text, frac) {
+    els.progCard.hidden = false;
+    els.progText.textContent = text;
+    const pct = Math.max(0, Math.min(100, Math.round(frac * 100)));
+    els.progPct.textContent = `${pct}%`;
+    els.progFill.style.width = `${pct}%`;
+  }
+
+  function hideProgress() { els.progCard.hidden = true; }
+
+  function setBusy(b) {
+    state.busy = b;
+    els.exportBtn.disabled = b;
+  }
+
+  function baseName(name) {
+    return (name || 'upscaled').replace(/\.[^.]+$/, '');
+  }
+
+  async function handleExport() {
+    if (!state.file || state.busy) return;
+    setBusy(true);
+    const fmt = els.format.value;
+    const target = computeTargetSize(state.srcW, state.srcH, state.scaleMode, state.isVideo);
+
+    try {
+      if (!state.isVideo) {
+        setProgress(`Upscaling to ${target.w} × ${target.h}…`, 0.25);
+        await new Promise(r => setTimeout(r, 20));
+        const outCanvas = multiPassDraw(state.img, state.srcW, state.srcH, target.w, target.h);
+        setProgress('Applying unsharp mask, clarity & denoise…', 0.62);
+        await new Promise(r => setTimeout(r, 20));
+        applyEnhancePipeline(outCanvas, state.sharp, state.contrast, state.denoise);
+        setProgress(`Encoding ${fmt.toUpperCase()}…`, 0.9);
+        const mime = fmt === 'png' ? 'image/png' : fmt === 'webp' ? 'image/webp' : 'image/jpeg';
+        const q = fmt === 'png' ? undefined : Number(els.qual.value) / 100;
+        const blob = await new Promise((resolve, reject) => {
+          outCanvas.toBlob(b => b ? resolve(b) : reject(new Error('Canvas encoding failed')), mime, q);
+        });
+        saveBlob(blob, `${baseName(state.file.name)}-${target.w}x${target.h}.${fmt === 'jpeg' ? 'jpg' : fmt}`);
+        setProgress('Export complete', 1);
+        toast(`Saved ${target.w}×${target.h} ${fmt.toUpperCase()} (${fmtBytes(blob.size)})`);
+        setTimeout(hideProgress, 1800);
+      } else {
+        const ff = await window.HeliumFFmpeg.getFFmpeg({
+          onStatus: s => setProgress(s, 0.14),
+          onProgress: p => setProgress(`Upscaling video to ${target.w}×${target.h}…`, 0.14 + p * 0.82)
+        });
+        const ext = window.HeliumFFmpeg.extOf(state.file.name, 'mp4');
+        const inName = `up_in.${ext}`;
+        const outName = `up_out.${fmt}`;
+        await window.HeliumFFmpeg.writeFile(ff, inName, state.file);
+
+        const buildVf = (includeDenoise) => {
+          const filters = [`scale=${target.w}:${target.h}:flags=lanczos`];
+          if (includeDenoise && state.denoise > 0) {
+            const luma = ((state.denoise / 100) * 3.5).toFixed(2);
+            filters.push(`hqdn3d=${luma}:${(luma * 0.7).toFixed(2)}:4:3`);
+          }
+          if (state.sharp > 0) {
+            const amt = ((state.sharp / 100) * 1.8).toFixed(2);
+            filters.push(`unsharp=5:5:${amt}:5:5:0.0`);
+          }
+          if (state.contrast !== 0) {
+            const c = (1 + state.contrast / 100).toFixed(2);
+            filters.push(`eq=contrast=${c}`);
+          }
+          return filters.join(',');
+        };
+
+        const runCmd = async (includeDenoise) => {
+          const args = ['-y', '-i', inName, '-vf', buildVf(includeDenoise)];
+          if (fmt === 'mp4') {
+            args.push('-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart');
+          } else {
+            args.push('-c:v', 'libvpx-vp9', '-crf', '28', '-b:v', '0', '-c:a', 'libopus', '-b:a', '128k');
+          }
+          args.push(outName);
+          await ff.exec(args);
+        };
+
+        try {
+          await runCmd(true);
+        } catch {
+          setProgress('Retrying with core Lanczos + unsharp filters…', 0.25);
+          await runCmd(false);
+        }
+
+        const data = await ff.readFile(outName);
+        await window.HeliumFFmpeg.safeDelete(ff, inName);
+        await window.HeliumFFmpeg.safeDelete(ff, outName);
+        const blob = new Blob([data.buffer], { type: fmt === 'mp4' ? 'video/mp4' : 'video/webm' });
+        saveBlob(blob, `${baseName(state.file.name)}-${target.w}x${target.h}.${fmt}`);
+        setProgress('Video upscale complete', 1);
+        toast(`Saved ${target.w}×${target.h} ${fmt.toUpperCase()} (${fmtBytes(blob.size)})`);
+        setTimeout(hideProgress, 1800);
+      }
+    } catch (err) {
+      console.error(err);
+      hideProgress();
+      toast(`Export failed: ${err.message}`, true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function loadFile(file) {
+    if (!file) return;
+    if (state.objectUrl) URL.revokeObjectURL(state.objectUrl);
+    if (state.video) {
+      state.video.pause();
+      cancelAnimationFrame(vidRaf);
+    }
+    const url = URL.createObjectURL(file);
+    state.file = file;
+    state.objectUrl = url;
+    state.isVideo = file.type.startsWith('video/') || /\.(mp4|mov|webm|mkv|avi)$/i.test(file.name);
+
+    els.filePill.innerHTML = `<span class="ms sm">${state.isVideo ? 'movie' : 'image'}</span><span></span>`;
+    els.filePill.lastChild.textContent = file.name;
+    els.sizePill.textContent = fmtBytes(file.size);
+    els.typePill.textContent = state.isVideo ? 'Video' : 'Image';
+    els.videoHint.hidden = !state.isVideo;
+    els.vidCtrl.hidden = !state.isVideo;
+    syncExportFormats();
+
+    if (state.isVideo) {
+      const v = document.createElement('video');
+      v.muted = true;
+      v.playsInline = true;
+      v.preload = 'auto';
+      v.src = url;
+      v.onloadeddata = () => {
+        state.video = v;
+        state.srcW = v.videoWidth;
+        state.srcH = v.videoHeight;
+        els.vidScrub.max = String(v.duration || 1);
+        els.vidScrub.value = '0';
+        els.vidTime.textContent = `0:00.0 / ${fmtTime(v.duration)}`;
+        updateMetrics();
+        els.dropCard.hidden = true;
+        els.workspace.hidden = false;
+        rebuildPreviewBuffers();
+        toast('Video ready - drag the split slider to inspect');
+      };
+      v.onseeked = () => {
+        els.vidTime.textContent = `${fmtTime(v.currentTime)} / ${fmtTime(v.duration)}`;
+        rebuildPreviewBuffers();
+      };
+      v.onerror = () => toast('Could not decode that video in the browser.', true);
+    } else {
+      const img = new Image();
+      img.onload = () => {
+        state.img = img;
+        state.srcW = img.naturalWidth;
+        state.srcH = img.naturalHeight;
+        updateMetrics();
+        els.dropCard.hidden = true;
+        els.workspace.hidden = false;
+        rebuildPreviewBuffers();
+        toast('Image loaded - drag the split slider to compare');
+      };
+      img.onerror = () => toast('Could not decode that image file.', true);
+      img.src = url;
+    }
+  }
+
+  // Interactive draggable Before/After split slider on the canvas
+  let dragging = false;
+  function updateSplitFromPointer(e) {
+    const rect = els.canvas.getBoundingClientRect();
+    if (!rect.width) return;
+    state.split = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const pct = Math.round(state.split * 100);
+    els.splitRange.value = String(pct);
+    els.splitVal.textContent = `${pct}%`;
+    drawSplit();
+  }
+  els.stage.addEventListener('pointerdown', e => {
+    dragging = true;
+    els.stage.setPointerCapture(e.pointerId);
+    updateSplitFromPointer(e);
+  });
+  els.stage.addEventListener('pointermove', e => { if (dragging) updateSplitFromPointer(e); });
+  els.stage.addEventListener('pointerup', () => { dragging = false; });
+
+  els.splitRange.oninput = () => {
+    state.split = Number(els.splitRange.value) / 100;
+    els.splitVal.textContent = `${els.splitRange.value}%`;
+    drawSplit();
+  };
+
+  // Controls
+  wireDropzone(els.drop, els.fileInput, files => loadFile(files[0]));
+  els.pickBtn.onclick = () => els.fileInput.click();
+  els.replaceBtn.onclick = () => els.fileInput.click();
+  els.resetBtn.onclick = () => {
+    state.scaleMode = '2x';
+    state.sharp = 45;
+    state.contrast = 10;
+    state.denoise = 15;
+    els.sharp.value = 45;
+    els.contrast.value = 10;
+    els.denoise.value = 15;
+    document.querySelectorAll('.up-scale-btn').forEach(b => b.classList.toggle('active', b.dataset.scale === '2x'));
+    updateMetrics();
+    schedulePreviewRebuild();
+  };
+
+  document.querySelectorAll('.up-scale-btn').forEach(btn => {
+    btn.onclick = () => {
+      state.scaleMode = btn.dataset.scale;
+      document.querySelectorAll('.up-scale-btn').forEach(b => b.classList.toggle('active', b === btn));
+      updateMetrics();
+    };
+  });
+
+  els.sharp.oninput = () => { state.sharp = Number(els.sharp.value); updateMetrics(); schedulePreviewRebuild(); };
+  els.contrast.oninput = () => { state.contrast = Number(els.contrast.value); updateMetrics(); schedulePreviewRebuild(); };
+  els.denoise.oninput = () => { state.denoise = Number(els.denoise.value); updateMetrics(); schedulePreviewRebuild(); };
+  els.format.onchange = syncFormatUi;
+  els.qual.oninput = updateMetrics;
+  els.exportBtn.onclick = handleExport;
+
+  els.vidScrub.oninput = () => {
+    if (!state.video) return;
+    state.video.currentTime = Number(els.vidScrub.value);
+  };
+  els.vidPlayBtn.onclick = () => {
+    const v = state.video;
+    if (!v) return;
+    if (v.paused) {
+      v.play();
+      els.vidPlayIcon.textContent = 'pause';
+      const loop = () => {
+        if (!v || v.paused) { els.vidPlayIcon.textContent = 'play_arrow'; return; }
+        els.vidScrub.value = String(v.currentTime);
+        els.vidTime.textContent = `${fmtTime(v.currentTime)} / ${fmtTime(v.duration)}`;
+        rebuildPreviewBuffers();
+        vidRaf = requestAnimationFrame(loop);
+      };
+      vidRaf = requestAnimationFrame(loop);
+    } else {
+      v.pause();
+      els.vidPlayIcon.textContent = 'play_arrow';
+    }
+  };
+})();
+</script>
+</body>
+</html>

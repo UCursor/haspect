@@ -1,0 +1,1164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="theme-color" content="#000000" />
+<title>Speed Changer &amp; Speed Ramps - Helium Tools</title>
+<meta name="description" content="Change video or audio speed from 0.25x slow-mo to 8x timelapse, reverse clips, or sculpt smooth speed ramp curves locally in your browser via FFmpeg.wasm. Zero uploads." />
+<link rel="canonical" href="https://helium-tools.pages.dev/speed.html" />
+<link rel="icon" type="image/png" href="./shared/logo.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" /></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=block" />
+<link rel="stylesheet" href="./shared/studio.css" />
+<style>
+  .sp-stage-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sp-meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .sp-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .sp-transport {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 4px;
+  }
+  .sp-transport-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .sp-scrub {
+    width: 100%;
+    accent-color: #ffffff;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+  .sp-presets {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .sp-preset-btn {
+    height: 32px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--line);
+    background: #050505;
+    color: var(--ink2);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+  }
+  .sp-preset-btn:hover {
+    color: var(--ink);
+    border-color: var(--line2);
+  }
+  .sp-preset-btn.active {
+    background: #ffffff;
+    color: #000000;
+    border-color: #ffffff;
+  }
+  .sp-curve-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .sp-curve-wrap {
+    position: relative;
+    width: 100%;
+    height: 200px;
+    background: #030303;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    overflow: hidden;
+    touch-action: none;
+    cursor: crosshair;
+  }
+  .sp-curve-wrap canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .sp-curve-presets {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .sp-dur-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #050505;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+  }
+  .sp-dur-box {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .sp-dur-box span {
+    font-size: 10.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .sp-dur-box strong {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .sp-check {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 11px;
+    border-radius: var(--r-md);
+    border: 1px solid var(--line);
+    background: #050505;
+    cursor: pointer;
+    user-select: none;
+  }
+  .sp-check-left {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .sp-check-left strong {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .sp-check-left small {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .sp-check input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: #ffffff;
+    cursor: pointer;
+  }
+  .sp-audio-preview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--ink2);
+  }
+  .sp-audio-preview .ms {
+    font-size: 42px;
+    color: var(--ink);
+  }
+  .sp-help {
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.45;
+    margin: 0;
+  }
+  .sp-actions-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .sp-actions-stack .btn {
+    width: 100%;
+    height: 38px;
+  }
+</style>
+</head>
+<body>
+<div id="ht-app">
+  <div class="ht-workspace">
+    <div class="sp-stage-wrap">
+      <div class="ht-card">
+        <div class="sp-meta-strip" style="margin-bottom:10px;">
+          <div class="sp-pills">
+            <span class="ht-pill tabular" id="spFilePill">No file loaded</span>
+            <span class="ht-pill tabular" id="spRatePill">1.00x live</span>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button type="button" class="btn btn-xs btn-ghost" id="spChangeBtn" hidden>
+              <span class="ms sm">upload_file</span>Replace clip
+            </button>
+          </div>
+        </div>
+
+        <div class="ht-drop" id="spDrop">
+          <span class="ms lg">speed</span>
+          <strong>Drop a video or audio clip</strong>
+          <small>MP4, MOV, WebM, MKV, MP3, WAV, or M4A. Preview speed &amp; ramps instantly, then export locally with FFmpeg.wasm.</small>
+          <button type="button" class="btn btn-primary" id="spPickBtn">
+            <span class="ms sm">folder_open</span>Choose file
+          </button>
+          <input type="file" id="spFileIn" accept="video/*,audio/*" hidden />
+        </div>
+
+        <div id="spStageBox" hidden>
+          <div class="ht-stage" id="spStage">
+            <video id="spVideo" playsinline preload="metadata" hidden></video>
+            <div class="sp-audio-preview" id="spAudioCard" hidden>
+              <span class="ms">graphic_eq</span>
+              <strong id="spAudioTitle" style="color:var(--ink);font-family:var(--font-display);font-size:15px;">Audio track</strong>
+              <small class="tabular" id="spAudioSub">Ready for speed adjustment</small>
+            </div>
+            <audio id="spAudio" preload="metadata" hidden></audio>
+          </div>
+
+          <input type="range" class="sp-scrub" id="spScrub" min="0" max="1000" value="0" aria-label="Playback position" />
+
+          <div class="sp-transport">
+            <div class="sp-transport-left">
+              <button type="button" class="btn btn-primary btn-xs" id="spPlayBtn">
+                <span class="ms sm" id="spPlayIcon">play_arrow</span>
+                <span id="spPlayText">Play</span>
+              </button>
+              <button type="button" class="btn btn-xs" id="spResetPlayBtn" title="Restart from 0:00">
+                <span class="ms sm">replay</span>
+              </button>
+              <span class="tabular" id="spTimeReadout" style="font-size:12px;color:var(--ink2);">0:00.0 / 0:00.0</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="ht-pill tabular" id="spLiveSpeedBadge">1.00x</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ht-card sp-curve-card" id="spCurveCard" hidden>
+        <div class="ht-card-title">
+          <span>Speed Ramp Curve</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button type="button" class="btn btn-xs" id="spAddPtBtn" title="Add keyframe at midpoint">
+              <span class="ms sm">add</span>Keyframe
+            </button>
+            <button type="button" class="btn btn-xs btn-ghost" id="spDelPtBtn" title="Remove selected keyframe">
+              <span class="ms sm">delete</span>Remove
+            </button>
+            <button type="button" class="btn btn-xs btn-ghost" id="spResetCurveBtn" title="Reset curve to flat 1.0x">
+              <span class="ms sm">restart_alt</span>Reset
+            </button>
+          </div>
+        </div>
+
+        <div class="sp-curve-wrap" id="spCurveWrap">
+          <canvas id="spCurveCanvas"></canvas>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+          <p class="sp-help">Drag points to sculpt speed (0.25x to 4.0x). Double-click empty space to add a keyframe.</p>
+          <span class="ht-pill tabular" id="spPtReadout">Selected: 0% @ 1.00x</span>
+        </div>
+
+        <div class="sp-curve-presets">
+          <button type="button" class="btn btn-xs" data-ramp="hero">Hero Slow-Mo Dip</button>
+          <button type="button" class="btn btn-xs" data-ramp="flash">Flash Speed-Up</button>
+          <button type="button" class="btn btn-xs" data-ramp="easeIn">Slow Start to Fast</button>
+          <button type="button" class="btn btn-xs" data-ramp="pulse">Double Pulse</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="ht-card">
+        <div class="ht-card-title"><span>Speed Mode</span></div>
+        <div class="ht-seg" id="spModeSeg" role="tablist" aria-label="Speed mode">
+          <button type="button" class="active" data-mode="constant" role="tab" aria-selected="true">Constant</button>
+          <button type="button" data-mode="ramp" role="tab" aria-selected="false">Speed Ramp</button>
+        </div>
+
+        <div id="spConstPanel" style="margin-top:14px;">
+          <div class="ht-field">
+            <div class="ht-label-row">
+              <span>Speed multiplier</span>
+              <strong class="tabular" id="spSpeedVal" style="color:var(--ink);">1.00x</strong>
+            </div>
+            <input type="range" class="ht-range" id="spSpeedRange" min="0.25" max="8" step="0.05" value="1" aria-label="Speed multiplier" />
+          </div>
+          <div class="sp-presets" id="spPresets">
+            <button type="button" class="sp-preset-btn" data-spd="0.25">0.25x</button>
+            <button type="button" class="sp-preset-btn" data-spd="0.5">0.5x</button>
+            <button type="button" class="sp-preset-btn" data-spd="0.75">0.75x</button>
+            <button type="button" class="sp-preset-btn active" data-spd="1">1x</button>
+            <button type="button" class="sp-preset-btn" data-spd="1.25">1.25x</button>
+            <button type="button" class="sp-preset-btn" data-spd="1.5">1.5x</button>
+            <button type="button" class="sp-preset-btn" data-spd="2">2x</button>
+            <button type="button" class="sp-preset-btn" data-spd="4">4x</button>
+          </div>
+          <div style="margin-top:8px;display:flex;gap:6px;">
+            <button type="button" class="sp-preset-btn" style="flex:1;" data-spd="6">6x Timelapse</button>
+            <button type="button" class="sp-preset-btn" style="flex:1;" data-spd="8">8x Hyperlapse</button>
+          </div>
+        </div>
+
+        <div id="spRampSummary" style="margin-top:14px;" hidden>
+          <div class="ht-field">
+            <div class="ht-label-row">
+              <span>Curve sample slices</span>
+              <strong class="tabular" id="spSlicesVal">12 segments</strong>
+            </div>
+            <input type="range" class="ht-range" id="spSlicesRange" min="4" max="24" step="2" value="12" aria-label="Ramp curve segments" />
+            <p class="sp-help" style="margin-top:4px;">Higher slice counts create smoother FFmpeg ramp transitions (takes slightly longer to encode).</p>
+          </div>
+        </div>
+
+        <div class="sp-dur-grid" style="margin-top:14px;">
+          <div class="sp-dur-box">
+            <span>Original</span>
+            <strong id="spOrigDur">0:00.0</strong>
+          </div>
+          <span class="ms sm" style="color:var(--muted);">arrow_forward</span>
+          <div class="sp-dur-box" style="text-align:right;">
+            <span>Output</span>
+            <strong id="spNewDur">0:00.0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="ht-card">
+        <div class="ht-card-title"><span>Audio &amp; Motion</span></div>
+
+        <div class="ht-field">
+          <div class="ht-label-row"><span>Audio handling</span></div>
+          <select class="ht-select" id="spAudioMode" aria-label="Audio handling">
+            <option value="pitch">Preserve voice pitch (atempo)</option>
+            <option value="tape">Natural tape speed (shift pitch)</option>
+            <option value="mute">Mute / remove audio track</option>
+          </select>
+        </div>
+
+        <div class="ht-field" id="spFpsField">
+          <div class="ht-label-row"><span>Output frame rate</span></div>
+          <select class="ht-select" id="spFpsSelect" aria-label="Output frame rate">
+            <option value="source">Keep source FPS</option>
+            <option value="30">30 fps (Smooth standard)</option>
+            <option value="60">60 fps (Silky slow-mo feel)</option>
+          </select>
+        </div>
+
+        <label class="sp-check" for="spReverseChk">
+          <div class="sp-check-left">
+            <strong>Reverse playback</strong>
+            <small>Play video and audio backwards</small>
+          </div>
+          <input type="checkbox" id="spReverseChk" />
+        </label>
+      </div>
+
+      <div class="ht-card">
+        <div class="ht-card-title"><span>Export</span></div>
+
+        <div class="ht-prog" id="spProgBox" style="margin-bottom:12px;" hidden>
+          <div class="ht-prog-meta">
+            <span id="spProgLabel">Preparing...</span>
+            <span class="tabular" id="spProgPct">0%</span>
+          </div>
+          <div class="ht-prog-track">
+            <div class="ht-prog-fill" id="spProgFill"></div>
+          </div>
+        </div>
+
+        <div class="sp-actions-stack">
+          <button type="button" class="btn btn-primary" id="spExportBtn" disabled>
+            <span class="ms sm">bolt</span>Render &amp; Export
+          </button>
+          <a class="btn" id="spDownloadLink" hidden download>
+            <span class="ms sm">download</span>Download Output
+          </a>
+        </div>
+        <p class="sp-help" style="margin-top:10px;">Runs 100% locally in your browser with FFmpeg.wasm. First run downloads the ~30 MB codec engine once and caches it.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="./shared/shell.js"></script>
+<script src="./shared/ffmpeg-helper.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  const { mountShell, toast, saveBlob, fmtTime, fmtBytes, wireDropzone } = window.HeliumShell;
+  mountShell({
+    activeId: 'speed',
+    title: 'Speed Changer',
+    subtitle: 'Slow-mo, timelapse, reverse & ramp curves'
+  });
+
+  const $ = id => document.getElementById(id);
+
+  const state = {
+    file: null,
+    url: null,
+    isAudio: false,
+    duration: 0,
+    mode: 'constant',
+    speed: 1.0,
+    slices: 12,
+    audioMode: 'pitch',
+    fps: 'source',
+    reverse: false,
+    busy: false,
+    outUrl: null,
+    // Ramp points: normalized time [0..1] -> speed [0.25..4.0]
+    points: [
+      { t: 0, s: 1.0 },
+      { t: 0.35, s: 0.45 },
+      { t: 0.65, s: 0.45 },
+      { t: 1, s: 1.0 }
+    ],
+    selectedPt: 1,
+    draggingPt: -1
+  };
+
+  const mediaEl = () => state.isAudio ? $('spAudio') : $('spVideo');
+
+  function formatDur(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return '0:00.0';
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${m}:${s < 10 ? '0' : ''}${s.toFixed(1)}`;
+  }
+
+  function clamp(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+
+  // Evaluate speed ramp curve at normalized time u in [0, 1] using smoothstep interpolation
+  function evalRamp(u) {
+    const pts = state.points;
+    if (!pts.length) return 1;
+    if (u <= pts[0].t) return pts[0].s;
+    if (u >= pts[pts.length - 1].t) return pts[pts.length - 1].s;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i];
+      const b = pts[i + 1];
+      if (u >= a.t && u <= b.t) {
+        const span = Math.max(1e-5, b.t - a.t);
+        const f = clamp((u - a.t) / span, 0, 1);
+        const smooth = f * f * (3 - 2 * f);
+        return a.s + (b.s - a.s) * smooth;
+      }
+    }
+    return 1;
+  }
+
+  function estimateOutputDuration() {
+    if (!state.duration) return 0;
+    if (state.mode === 'constant') {
+      return state.duration / state.speed;
+    }
+    // Numerical integration of dt / speed(t)
+    const steps = 120;
+    let total = 0;
+    const dt = state.duration / steps;
+    for (let i = 0; i < steps; i++) {
+      const u = (i + 0.5) / steps;
+      total += dt / Math.max(0.2, evalRamp(u));
+    }
+    return total;
+  }
+
+  function updateDurationUI() {
+    $('spOrigDur').textContent = formatDur(state.duration);
+    $('spNewDur').textContent = formatDur(estimateOutputDuration());
+    const live = state.mode === 'constant'
+      ? state.speed
+      : (state.duration > 0 ? evalRamp(clamp(mediaEl().currentTime / state.duration, 0, 1)) : 1);
+    $('spRatePill').textContent = `${live.toFixed(2)}x live`;
+    $('spLiveSpeedBadge').textContent = `${live.toFixed(2)}x`;
+  }
+
+  function applyLiveSpeed() {
+    const el = mediaEl();
+    if (!state.file || !el) return;
+    let target = state.speed;
+    if (state.mode === 'ramp' && state.duration > 0) {
+      target = evalRamp(clamp(el.currentTime / state.duration, 0, 1));
+    }
+    // Browsers reliably support playbackRate 0.25..8 (some cap at 4..16)
+    try {
+      el.playbackRate = clamp(target, 0.25, 8);
+    } catch {
+      el.playbackRate = clamp(target, 0.5, 4);
+    }
+    el.muted = state.audioMode === 'mute';
+    if ('preservesPitch' in el) {
+      el.preservesPitch = state.audioMode !== 'tape';
+    }
+    $('spLiveSpeedBadge').textContent = `${target.toFixed(2)}x`;
+    $('spRatePill').textContent = `${target.toFixed(2)}x live`;
+  }
+
+  function loadFile(file) {
+    if (!file) return;
+    const isAud = file.type.startsWith('audio/') || /\.(mp3|wav|m4a|aac|ogg|flac)$/i.test(file.name);
+    const isVid = file.type.startsWith('video/') || /\.(mp4|mov|webm|mkv|avi|m4v)$/i.test(file.name);
+    if (!isAud && !isVid) {
+      toast('Please choose a video or audio file', true);
+      return;
+    }
+
+    if (state.url) URL.revokeObjectURL(state.url);
+    if (state.outUrl) {
+      URL.revokeObjectURL(state.outUrl);
+      state.outUrl = null;
+      $('spDownloadLink').hidden = true;
+    }
+
+    state.file = file;
+    state.isAudio = isAud && !isVid;
+    state.url = URL.createObjectURL(file);
+
+    const v = $('spVideo');
+    const a = $('spAudio');
+    v.pause();
+    a.pause();
+    v.removeAttribute('src');
+    a.removeAttribute('src');
+
+    if (state.isAudio) {
+      v.hidden = true;
+      $('spAudioCard').hidden = false;
+      $('spAudioTitle').textContent = file.name;
+      $('spAudioSub').textContent = `${fmtBytes(file.size)} - Ready`;
+      $('spFpsField').hidden = true;
+      a.src = state.url;
+      a.load();
+    } else {
+      $('spAudioCard').hidden = true;
+      v.hidden = false;
+      $('spFpsField').hidden = false;
+      v.src = state.url;
+      v.load();
+    }
+
+    $('spDrop').hidden = true;
+    $('spStageBox').hidden = false;
+    $('spChangeBtn').hidden = false;
+    $('spExportBtn').disabled = false;
+    $('spFilePill').textContent = `${file.name} (${fmtBytes(file.size)})`;
+    $('spPlayIcon').textContent = 'play_arrow';
+    $('spPlayText').textContent = 'Play';
+
+    const el = mediaEl();
+    el.onloadedmetadata = () => {
+      state.duration = Number.isFinite(el.duration) ? el.duration : 0;
+      if (state.isAudio) {
+        $('spAudioSub').textContent = `${fmtBytes(file.size)} - ${formatDur(state.duration)}`;
+      }
+      updateDurationUI();
+      applyLiveSpeed();
+      drawCurve();
+    };
+  }
+
+  wireDropzone($('spDrop'), $('spFileIn'), files => loadFile(files[0]));
+  $('spPickBtn').addEventListener('click', e => {
+    e.stopPropagation();
+    $('spFileIn').click();
+  });
+  $('spChangeBtn').addEventListener('click', () => $('spFileIn').click());
+
+  // Playback controls & live ramp modulation loop
+  let rafId = null;
+  function tickPlayback() {
+    const el = mediaEl();
+    if (!state.file || !el) return;
+    if (state.duration > 0) {
+      const ratio = clamp(el.currentTime / state.duration, 0, 1);
+      $('spScrub').value = String(Math.round(ratio * 1000));
+      $('spTimeReadout').textContent = `${formatDur(el.currentTime)} / ${formatDur(state.duration)}`;
+      if (state.mode === 'ramp') {
+        applyLiveSpeed();
+        drawCurve(ratio);
+      }
+    }
+    if (!el.paused && !el.ended) {
+      rafId = requestAnimationFrame(tickPlayback);
+    } else {
+      $('spPlayIcon').textContent = 'play_arrow';
+      $('spPlayText').textContent = 'Play';
+      rafId = null;
+    }
+  }
+
+  $('spPlayBtn').addEventListener('click', () => {
+    const el = mediaEl();
+    if (!state.file || !el) return;
+    if (el.paused || el.ended) {
+      if (el.ended) el.currentTime = 0;
+      applyLiveSpeed();
+      el.play().then(() => {
+        $('spPlayIcon').textContent = 'pause';
+        $('spPlayText').textContent = 'Pause';
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(tickPlayback);
+      }).catch(() => toast('Could not start playback', true));
+    } else {
+      el.pause();
+      $('spPlayIcon').textContent = 'play_arrow';
+      $('spPlayText').textContent = 'Play';
+    }
+  });
+
+  $('spResetPlayBtn').addEventListener('click', () => {
+    const el = mediaEl();
+    if (!state.file || !el) return;
+    el.currentTime = 0;
+    $('spScrub').value = '0';
+    $('spTimeReadout').textContent = `0:00.0 / ${formatDur(state.duration)}`;
+    applyLiveSpeed();
+    drawCurve(0);
+  });
+
+  $('spScrub').addEventListener('input', () => {
+    const el = mediaEl();
+    if (!state.file || !state.duration) return;
+    const ratio = Number($('spScrub').value) / 1000;
+    el.currentTime = ratio * state.duration;
+    $('spTimeReadout').textContent = `${formatDur(el.currentTime)} / ${formatDur(state.duration)}`;
+    applyLiveSpeed();
+    drawCurve(ratio);
+  });
+
+  // Mode switching
+  $('spModeSeg').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-mode]');
+    if (!btn) return;
+    state.mode = btn.dataset.mode;
+    for (const b of $('spModeSeg').querySelectorAll('button')) {
+      const on = b === btn;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+    const isRamp = state.mode === 'ramp';
+    $('spConstPanel').hidden = isRamp;
+    $('spRampSummary').hidden = !isRamp;
+    $('spCurveCard').hidden = !isRamp;
+    updateDurationUI();
+    applyLiveSpeed();
+    if (isRamp) requestAnimationFrame(() => drawCurve());
+  });
+
+  // Constant speed controls
+  function setSpeed(val) {
+    state.speed = clamp(Math.round(val * 20) / 20, 0.25, 8);
+    $('spSpeedRange').value = String(state.speed);
+    $('spSpeedVal').textContent = `${state.speed.toFixed(2)}x`;
+    for (const b of document.querySelectorAll('.sp-preset-btn')) {
+      b.classList.toggle('active', Math.abs(Number(b.dataset.spd) - state.speed) < 0.01);
+    }
+    updateDurationUI();
+    applyLiveSpeed();
+  }
+
+  $('spSpeedRange').addEventListener('input', e => setSpeed(Number(e.target.value)));
+  document.querySelectorAll('.sp-preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => setSpeed(Number(btn.dataset.spd)));
+  });
+
+  $('spSlicesRange').addEventListener('input', e => {
+    state.slices = Number(e.target.value);
+    $('spSlicesVal').textContent = `${state.slices} segments`;
+  });
+
+  $('spAudioMode').addEventListener('change', e => {
+    state.audioMode = e.target.value;
+    applyLiveSpeed();
+  });
+  $('spFpsSelect').addEventListener('change', e => {
+    state.fps = e.target.value;
+  });
+  $('spReverseChk').addEventListener('change', e => {
+    state.reverse = e.target.checked;
+  });
+
+  // Speed Ramp Curve Editor
+  const curveCanvas = $('spCurveCanvas');
+  const ctx = curveCanvas.getContext('2d');
+  const MIN_RAMP = 0.25;
+  const MAX_RAMP = 4.0;
+  const PAD = { l: 42, r: 16, t: 16, b: 24 };
+
+  function speedToY(s, h) {
+    const plotH = h - PAD.t - PAD.b;
+    // Log-ish mapping so 0.25..1 gets clear visual room alongside 1..4
+    const norm = (Math.log2(s) - Math.log2(MIN_RAMP)) / (Math.log2(MAX_RAMP) - Math.log2(MIN_RAMP));
+    return PAD.t + (1 - clamp(norm, 0, 1)) * plotH;
+  }
+
+  function yToSpeed(y, h) {
+    const plotH = h - PAD.t - PAD.b;
+    const norm = 1 - clamp((y - PAD.t) / plotH, 0, 1);
+    const logVal = Math.log2(MIN_RAMP) + norm * (Math.log2(MAX_RAMP) - Math.log2(MIN_RAMP));
+    return clamp(Math.round(Math.pow(2, logVal) * 20) / 20, MIN_RAMP, MAX_RAMP);
+  }
+
+  function tToX(t, w) {
+    return PAD.l + clamp(t, 0, 1) * (w - PAD.l - PAD.r);
+  }
+
+  function xToT(x, w) {
+    return clamp((x - PAD.l) / Math.max(1, w - PAD.l - PAD.r), 0, 1);
+  }
+
+  function updatePtReadout() {
+    const pt = state.points[state.selectedPt];
+    if (!pt) return;
+    $('spPtReadout').textContent = `Selected: ${Math.round(pt.t * 100)}% @ ${pt.s.toFixed(2)}x`;
+  }
+
+  function drawCurve(playheadRatio = null) {
+    const wrap = $('spCurveWrap');
+    if (!wrap || $('spCurveCard').hidden) return;
+    const rect = wrap.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(260, Math.round(rect.width));
+    const h = Math.max(160, Math.round(rect.height));
+    if (curveCanvas.width !== w * dpr || curveCanvas.height !== h * dpr) {
+      curveCanvas.width = w * dpr;
+      curveCanvas.height = h * dpr;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    // Background grid lines
+    const ticks = [0.25, 0.5, 1.0, 2.0, 4.0];
+    ctx.font = '500 10px "JetBrains Mono", monospace';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (const tk of ticks) {
+      const y = speedToY(tk, h);
+      ctx.strokeStyle = tk === 1.0 ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.07)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash(tk === 1.0 ? [4, 4] : []);
+      ctx.beginPath();
+      ctx.moveTo(PAD.l, y);
+      ctx.lineTo(w - PAD.r, y);
+      ctx.stroke();
+      ctx.fillStyle = tk === 1.0 ? '#ffffff' : '#737373';
+      ctx.fillText(`${tk}x`, PAD.l - 7, y);
+    }
+    ctx.setLineDash([]);
+
+    // Vertical time ticks
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    for (const p of [0, 0.25, 0.5, 0.75, 1]) {
+      const x = tToX(p, w);
+      ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+      ctx.beginPath();
+      ctx.moveTo(x, PAD.t);
+      ctx.lineTo(x, h - PAD.b);
+      ctx.stroke();
+      ctx.fillStyle = '#737373';
+      ctx.fillText(`${Math.round(p * 100)}%`, x, h - PAD.b + 6);
+    }
+
+    // Area fill under curve
+    const baseY = h - PAD.b;
+    ctx.beginPath();
+    ctx.moveTo(tToX(0, w), baseY);
+    for (let i = 0; i <= 100; i++) {
+      const u = i / 100;
+      ctx.lineTo(tToX(u, w), speedToY(evalRamp(u), h));
+    }
+    ctx.lineTo(tToX(1, w), baseY);
+    ctx.closePath();
+    const grad = ctx.createLinearGradient(0, PAD.t, 0, baseY);
+    grad.addColorStop(0, 'rgba(255,255,255,0.18)');
+    grad.addColorStop(1, 'rgba(255,255,255,0.01)');
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Curve stroke
+    ctx.beginPath();
+    for (let i = 0; i <= 100; i++) {
+      const u = i / 100;
+      const x = tToX(u, w);
+      const y = speedToY(evalRamp(u), h);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Playhead indicator
+    if (typeof playheadRatio === 'number') {
+      const px = tToX(playheadRatio, w);
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.85)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(px, PAD.t);
+      ctx.lineTo(px, h - PAD.b);
+      ctx.stroke();
+    }
+
+    // Control points
+    state.points.forEach((pt, idx) => {
+      const x = tToX(pt.t, w);
+      const y = speedToY(pt.s, h);
+      const sel = idx === state.selectedPt;
+      ctx.beginPath();
+      ctx.arc(x, y, sel ? 7 : 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = sel ? '#ffffff' : '#0a0a0a';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = sel ? '#000000' : '#ffffff';
+      ctx.stroke();
+      if (sel) {
+        ctx.beginPath();
+        ctx.arc(x, y, 9.5, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    });
+    updatePtReadout();
+  }
+
+  function pointerToCanvas(e) {
+    const rect = curveCanvas.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top, w: rect.width, h: rect.height };
+  }
+
+  curveCanvas.addEventListener('pointerdown', e => {
+    const { x, y, w, h } = pointerToCanvas(e);
+    let hit = -1;
+    let bestD = 18;
+    state.points.forEach((pt, i) => {
+      const dx = tToX(pt.t, w) - x;
+      const dy = speedToY(pt.s, h) - y;
+      const d = Math.hypot(dx, dy);
+      if (d < bestD) { bestD = d; hit = i; }
+    });
+    if (hit !== -1) {
+      state.selectedPt = hit;
+      state.draggingPt = hit;
+      curveCanvas.setPointerCapture(e.pointerId);
+      drawCurve();
+    }
+  });
+
+  curveCanvas.addEventListener('pointermove', e => {
+    if (state.draggingPt === -1) return;
+    const { x, y, w, h } = pointerToCanvas(e);
+    const idx = state.draggingPt;
+    const pt = state.points[idx];
+    pt.s = yToSpeed(y, h);
+    if (idx === 0) {
+      pt.t = 0;
+    } else if (idx === state.points.length - 1) {
+      pt.t = 1;
+    } else {
+      const prevT = state.points[idx - 1].t + 0.03;
+      const nextT = state.points[idx + 1].t - 0.03;
+      pt.t = clamp(xToT(x, w), prevT, nextT);
+    }
+    updateDurationUI();
+    applyLiveSpeed();
+    drawCurve();
+  });
+
+  curveCanvas.addEventListener('pointerup', () => {
+    state.draggingPt = -1;
+  });
+
+  curveCanvas.addEventListener('dblclick', e => {
+    if (state.points.length >= 10) {
+      toast('Maximum 10 keyframes reached');
+      return;
+    }
+    const { x, y, w, h } = pointerToCanvas(e);
+    const t = clamp(xToT(x, w), 0.05, 0.95);
+    const s = yToSpeed(y, h);
+    state.points.push({ t, s });
+    state.points.sort((a, b) => a.t - b.t);
+    state.selectedPt = state.points.findIndex(p => p.t === t && p.s === s);
+    updateDurationUI();
+    drawCurve();
+  });
+
+  $('spAddPtBtn').addEventListener('click', () => {
+    if (state.points.length >= 10) {
+      toast('Maximum 10 keyframes reached');
+      return;
+    }
+    // Insert midpoint in largest gap
+    let maxGap = 0;
+    let insertT = 0.5;
+    for (let i = 0; i < state.points.length - 1; i++) {
+      const g = state.points[i + 1].t - state.points[i].t;
+      if (g > maxGap) {
+        maxGap = g;
+        insertT = (state.points[i].t + state.points[i + 1].t) / 2;
+      }
+    }
+    const newPt = { t: insertT, s: evalRamp(insertT) };
+    state.points.push(newPt);
+    state.points.sort((a, b) => a.t - b.t);
+    state.selectedPt = state.points.indexOf(newPt);
+    updateDurationUI();
+    drawCurve();
+  });
+
+  $('spDelPtBtn').addEventListener('click', () => {
+    if (state.selectedPt <= 0 || state.selectedPt >= state.points.length - 1) {
+      toast('Start and end keyframes cannot be removed');
+      return;
+    }
+    state.points.splice(state.selectedPt, 1);
+    state.selectedPt = Math.min(state.selectedPt, state.points.length - 1);
+    updateDurationUI();
+    drawCurve();
+  });
+
+  $('spResetCurveBtn').addEventListener('click', () => {
+    state.points = [{ t: 0, s: 1.0 }, { t: 0.5, s: 1.0 }, { t: 1, s: 1.0 }];
+    state.selectedPt = 1;
+    updateDurationUI();
+    drawCurve();
+  });
+
+  const RAMP_PRESETS = {
+    hero: [{ t: 0, s: 1.5 }, { t: 0.3, s: 0.35 }, { t: 0.7, s: 0.35 }, { t: 1, s: 1.5 }],
+    flash: [{ t: 0, s: 0.8 }, { t: 0.35, s: 3.0 }, { t: 0.65, s: 3.0 }, { t: 1, s: 0.8 }],
+    easeIn: [{ t: 0, s: 0.4 }, { t: 0.45, s: 0.7 }, { t: 0.8, s: 2.2 }, { t: 1, s: 3.0 }],
+    pulse: [{ t: 0, s: 1.0 }, { t: 0.25, s: 2.4 }, { t: 0.5, s: 0.45 }, { t: 0.75, s: 2.4 }, { t: 1, s: 1.0 }]
+  };
+
+  document.querySelectorAll('[data-ramp]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = RAMP_PRESETS[btn.dataset.ramp];
+      if (!p) return;
+      state.points = p.map(pt => ({ t: pt.t, s: pt.s }));
+      state.selectedPt = 1;
+      updateDurationUI();
+      applyLiveSpeed();
+      drawCurve();
+    });
+  });
+
+  window.addEventListener('resize', () => {
+    if (state.mode === 'ramp') drawCurve();
+  });
+
+  // Build valid FFmpeg atempo chain for any speed in [0.25..8] (atempo accepts 0.5..2.0 per stage)
+  function buildAtempoChain(spd) {
+    const parts = [];
+    let rem = spd;
+    while (rem > 2.0) {
+      parts.push('atempo=2.0');
+      rem /= 2.0;
+    }
+    while (rem < 0.5) {
+      parts.push('atempo=0.5');
+      rem /= 0.5;
+    }
+    parts.push(`atempo=${rem.toFixed(4)}`);
+    return parts.join(',');
+  }
+
+  function buildAudioFilterForSpeed(spd) {
+    if (state.audioMode === 'tape') {
+      const sr = Math.max(8000, Math.min(192000, Math.round(44100 * spd)));
+      return `asetrate=${sr},aresample=44100`;
+    }
+    return buildAtempoChain(spd);
+  }
+
+  function setProgress(label, pct) {
+    $('spProgBox').hidden = false;
+    $('spProgLabel').textContent = label;
+    const p = clamp(Math.round(pct * 100), 0, 100);
+    $('spProgPct').textContent = `${p}%`;
+    $('spProgFill').style.width = `${p}%`;
+  }
+
+  $('spExportBtn').addEventListener('click', async () => {
+    if (!state.file || state.busy) return;
+    state.busy = true;
+    $('spExportBtn').disabled = true;
+    $('spDownloadLink').hidden = true;
+    setProgress('Loading FFmpeg.wasm...', 0.04);
+
+    const ext = window.HeliumFFmpeg.extOf(state.file.name, state.isAudio ? 'mp3' : 'mp4');
+    const inName = `input.${ext}`;
+    const outExt = state.isAudio ? 'mp3' : 'mp4';
+    const outName = `output.${outExt}`;
+    const baseName = state.file.name.replace(/\.[^.]+$/, '');
+    const suffix = state.mode === 'constant'
+      ? `${state.speed.toFixed(2).replace(/\.00$/, '')}x`
+      : 'speedramp';
+    const dlName = `${baseName}-${suffix}${state.reverse ? '-rev' : ''}.${outExt}`;
+
+    let ff = null;
+    try {
+      ff = await window.HeliumFFmpeg.getFFmpeg({
+        onStatus: msg => setProgress(msg, 0.08),
+        onProgress: p => setProgress('Rendering locally...', 0.12 + p * 0.84)
+      });
+
+      setProgress('Writing clip to memory...', 0.1);
+      await window.HeliumFFmpeg.writeFile(ff, inName, state.file);
+
+      const args = ['-i', inName];
+      const includeAudio = state.audioMode !== 'mute';
+
+      if (state.isAudio) {
+        if (state.mode === 'constant') {
+          let af = buildAudioFilterForSpeed(state.speed);
+          if (state.reverse) af += ',areverse';
+          args.push('-filter:a', af, '-c:a', 'libmp3lame', '-b:a', '192k', outName);
+        } else {
+          const n = state.slices;
+          const segDur = Math.max(0.05, state.duration / n);
+          const fc = [];
+          const labels = [];
+          for (let i = 0; i < n; i++) {
+            const t0 = (i * segDur).toFixed(3);
+            const t1 = Math.min(state.duration, (i + 1) * segDur).toFixed(3);
+            const spd = evalRamp((i + 0.5) / n);
+            fc.push(`[0:a]atrim=start=${t0}:end=${t1},asetpts=PTS-STARTPTS,${buildAudioFilterForSpeed(spd)}[a${i}]`);
+            labels.push(`[a${i}]`);
+          }
+          const rev = state.reverse ? ',areverse' : '';
+          fc.push(`${labels.join('')}concat=n=${n}:v=0:a=1${rev}[aout]`);
+          args.push('-filter_complex', fc.join(';'), '-map', '[aout]', '-c:a', 'libmp3lame', '-b:a', '192k', outName);
+        }
+      } else {
+        // Video export
+        const runVideoCmd = async (withAudio) => {
+          const vArgs = ['-i', inName];
+          const fpsFilter = state.fps !== 'source' ? `,fps=${state.fps}` : '';
+          if (state.mode === 'constant') {
+            const vf = `setpts=(1/${state.speed.toFixed(4)})*PTS${fpsFilter}${state.reverse ? ',reverse' : ''}`;
+            if (withAudio) {
+              const af = `${buildAudioFilterForSpeed(state.speed)}${state.reverse ? ',areverse' : ''}`;
+              vArgs.push('-vf', vf, '-af', af, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '22', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', outName);
+            } else {
+              vArgs.push('-vf', vf, '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '22', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', outName);
+            }
+          } else {
+            const n = state.slices;
+            const segDur = Math.max(0.08, state.duration / n);
+            const fc = [];
+            const concatInputs = [];
+            for (let i = 0; i < n; i++) {
+              const t0 = (i * segDur).toFixed(3);
+              const t1 = Math.min(state.duration, (i + 1) * segDur).toFixed(3);
+              const spd = evalRamp((i + 0.5) / n);
+              fc.push(`[0:v]trim=start=${t0}:end=${t1},setpts=(PTS-STARTPTS)/${spd.toFixed(4)}[v${i}]`);
+              if (withAudio) {
+                fc.push(`[0:a]atrim=start=${t0}:end=${t1},asetpts=PTS-STARTPTS,${buildAudioFilterForSpeed(spd)}[a${i}]`);
+                concatInputs.push(`[v${i}][a${i}]`);
+              } else {
+                concatInputs.push(`[v${i}]`);
+              }
+            }
+            if (withAudio) {
+              fc.push(`${concatInputs.join('')}concat=n=${n}:v=1:a=1[vc][ac]`);
+              const vTail = (fpsFilter || state.reverse)
+                ? `[vc]${fpsFilter ? fpsFilter.slice(1) : 'null'}${state.reverse ? ',reverse' : ''}[vout]`
+                : `[vc]null[vout]`;
+              const aTail = state.reverse ? `[ac]areverse[aout]` : `[ac]anull[aout]`;
+              fc.push(vTail, aTail);
+              vArgs.push('-filter_complex', fc.join(';'), '-map', '[vout]', '-map', '[aout]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '22', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', outName);
+            } else {
+              fc.push(`${concatInputs.join('')}concat=n=${n}:v=1:a=0[vc]`);
+              const vTail = (fpsFilter || state.reverse)
+                ? `[vc]${fpsFilter ? fpsFilter.slice(1) : 'null'}${state.reverse ? ',reverse' : ''}[vout]`
+                : `[vc]null[vout]`;
+              fc.push(vTail);
+              vArgs.push('-filter_complex', fc.join(';'), '-map', '[vout]', '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '22', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', outName);
+            }
+          }
+          const code = await ff.exec(vArgs);
+          if (code !== 0) throw new Error(`FFmpeg exit ${code}`);
+        };
+
+        if (includeAudio) {
+          try {
+            await runVideoCmd(true);
+          } catch {
+            // Video might not have an audio stream; retry video-only cleanly
+            setProgress('No audio stream detected, retrying video-only...', 0.25);
+            await window.HeliumFFmpeg.safeDelete(ff, outName);
+            await runVideoCmd(false);
+          }
+        } else {
+          await runVideoCmd(false);
+        }
+      }
+
+      if (state.isAudio) {
+        const code = await ff.exec(args);
+        if (code !== 0) throw new Error(`FFmpeg exit ${code}`);
+      }
+
+      setProgress('Packaging output...', 0.98);
+      const outData = await ff.readFile(outName);
+      const mime = state.isAudio ? 'audio/mpeg' : 'video/mp4';
+      const blob = new Blob([outData.buffer], { type: mime });
+      if (state.outUrl) URL.revokeObjectURL(state.outUrl);
+      state.outUrl = URL.createObjectURL(blob);
+
+      const dl = $('spDownloadLink');
+      dl.href = state.outUrl;
+      dl.download = dlName;
+      dl.hidden = false;
+      saveBlob(blob, dlName);
+      setProgress(`Done - ${fmtBytes(blob.size)}`, 1);
+      toast(`Exported ${dlName}`);
+    } catch (err) {
+      console.error(err);
+      setProgress('Export failed', 0);
+      toast(err.message || 'Speed export failed', true);
+    } finally {
+      if (ff) {
+        await window.HeliumFFmpeg.safeDelete(ff, inName);
+        await window.HeliumFFmpeg.safeDelete(ff, outName);
+      }
+      state.busy = false;
+      $('spExportBtn').disabled = false;
+    }
+  });
+
+  window.addEventListener('beforeunload', () => {
+    if (state.url) URL.revokeObjectURL(state.url);
+    if (state.outUrl) URL.revokeObjectURL(state.outUrl);
+  });
+})();
+</script>
+</body>
+</html>

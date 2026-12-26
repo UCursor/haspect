@@ -1,0 +1,868 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="theme-color" content="#000000" />
+<title>Frame Grabber - Helium Tools</title>
+<meta name="description" content="Capture full-resolution video frames or generate burst contact sheets privately in your browser. Zero uploads, PNG/JPG/WebP export." />
+<link rel="canonical" href="https://helium-tools.pages.dev/frame-grabber.html" />
+<link rel="icon" type="image/png" href="./shared/logo.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" /></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=block" />
+<link rel="stylesheet" href="./shared/studio.css" />
+<style>
+  .fg-stage-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .fg-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .fg-transport {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .fg-scrub-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .fg-scrub-row .tabular {
+    font-size: 11.5px;
+    color: var(--ink2);
+    white-space: nowrap;
+    min-width: 118px;
+  }
+  .fg-scrub-row .tabular.right {
+    text-align: right;
+    min-width: 72px;
+  }
+  .fg-btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .fg-step-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .fg-jump {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .fg-jump input {
+    width: 104px;
+    height: 30px;
+    padding: 0 8px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .fg-hints {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .fg-hints kbd {
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    background: #050505;
+    color: var(--ink2);
+    font-family: var(--font-mono);
+    font-size: 10px;
+  }
+  .fg-check {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--ink2);
+    cursor: pointer;
+    user-select: none;
+  }
+  .fg-check input { accent-color: #ffffff; cursor: pointer; }
+  .fg-color-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .fg-swatch {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: 1px solid var(--line2);
+    cursor: pointer;
+    padding: 0;
+  }
+  .fg-swatch.active {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+  }
+  .fg-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 10px;
+  }
+  .fg-thumb {
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: #050505;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .fg-thumb img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    display: block;
+    background: #000000;
+    cursor: pointer;
+  }
+  .fg-thumb-bar {
+    padding: 7px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--ink2);
+  }
+  .fg-thumb-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .fg-thumb-actions .btn-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+  }
+  .fg-filename {
+    padding: 7px 9px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--line);
+    background: #050505;
+    color: var(--ink2);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<div id="ht-app">
+  <!-- Dropzone (initial state) -->
+  <div id="dropCard" class="ht-card">
+    <div id="dropZone" class="ht-drop" role="button" tabindex="0" aria-label="Drop a video file">
+      <span class="ms lg">photo_camera</span>
+      <strong>Drop any video to grab full-res frames</strong>
+      <small>Processed 100% locally in your browser. Step frame-by-frame, copy to clipboard, save PNG/JPG/WebP, or generate burst contact sheets.</small>
+      <button type="button" class="btn btn-primary" id="pickVideoBtn">
+        <span class="ms sm">upload_file</span>
+        Choose video file
+      </button>
+      <input id="fileInput" type="file" accept="video/*" hidden />
+    </div>
+  </div>
+
+  <!-- Studio Workspace (shown once video loaded) -->
+  <div id="studio" class="ht-workspace" hidden>
+    <div class="ht-card">
+      <div class="fg-stage-head">
+        <div class="ht-seg" id="viewSeg" style="width:240px;">
+          <button type="button" class="active" data-view="video">Video Frame</button>
+          <button type="button" data-view="sheet">Contact Sheet</button>
+        </div>
+        <div class="fg-meta">
+          <span class="ht-pill tabular" id="metaRes">-</span>
+          <span class="ht-pill tabular" id="metaDur">-</span>
+          <button type="button" class="btn btn-xs" id="swapBtn">
+            <span class="ms sm">swap_horiz</span>
+            Change video
+          </button>
+        </div>
+      </div>
+
+      <div class="ht-stage" id="stage">
+        <video id="videoEl" muted playsinline preload="auto"></video>
+        <canvas id="sheetCanvas" hidden></canvas>
+      </div>
+
+      <!-- Transport -->
+      <div class="fg-transport" id="transport">
+        <div class="fg-scrub-row">
+          <span class="tabular" id="timeReadout">0:00.000 / 0:00.000</span>
+          <input id="scrubber" class="ht-range" type="range" min="0" max="1" step="0.001" value="0" aria-label="Video timeline" />
+          <span class="tabular right" id="frameReadout">F 0</span>
+        </div>
+
+        <div class="fg-btn-row">
+          <div class="fg-step-group">
+            <button type="button" class="btn btn-xs" id="stepBack1s" title="Back 1 second (Shift + Left)">-1s</button>
+            <button type="button" class="btn btn-xs" id="stepBack1f" title="Previous frame (Left arrow)">
+              <span class="ms sm">chevron_left</span>-1 frame
+            </button>
+            <button type="button" class="btn btn-xs btn-icon" id="playBtn" title="Play / Pause (Space)" aria-label="Play or pause">
+              <span class="ms sm" id="playIcon">play_arrow</span>
+            </button>
+            <button type="button" class="btn btn-xs" id="stepFwd1f" title="Next frame (Right arrow)">
+              +1 frame<span class="ms sm">chevron_right</span>
+            </button>
+            <button type="button" class="btn btn-xs" id="stepFwd1s" title="Forward 1 second (Shift + Right)">+1s</button>
+          </div>
+          <div class="fg-jump">
+            <input id="jumpInput" class="ht-input" type="text" placeholder="0:12.5" aria-label="Jump to timestamp" />
+            <button type="button" class="btn btn-xs" id="jumpBtn">Go</button>
+          </div>
+        </div>
+
+        <div class="fg-hints">
+          <span><kbd>←</kbd> <kbd>→</kbd> ±1 frame</span>
+          <span><kbd>Shift</kbd>+<kbd>←</kbd>/<kbd>→</kbd> ±1s</span>
+          <span><kbd>Space</kbd> Play/Pause</span>
+          <span><kbd>S</kbd> Save frame</span>
+        </div>
+      </div>
+
+      <!-- Sheet Actions (shown on Contact Sheet view) -->
+      <div class="fg-btn-row" id="sheetActions" style="margin-top:12px;" hidden>
+        <span class="ht-pill tabular" id="sheetMeta">No contact sheet yet</span>
+        <div class="fg-step-group">
+          <button type="button" class="btn btn-xs" id="dlBurstFramesBtn" disabled>
+            <span class="ms sm">collections</span>Download frames
+          </button>
+          <button type="button" class="btn btn-xs btn-primary" id="dlSheetBtn" disabled>
+            <span class="ms sm">download</span>Download Sheet PNG
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls Sidebar -->
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="ht-card">
+        <div class="ht-card-title">
+          <span>Capture Current Frame</span>
+          <span class="ms sm" style="color:var(--muted)">crop_free</span>
+        </div>
+
+        <div class="ht-field">
+          <div class="ht-label-row"><span>Format</span><span class="tabular" id="nativeDim">-</span></div>
+          <div class="ht-seg" id="fmtSeg">
+            <button type="button" class="active" data-fmt="image/png" data-ext="png">PNG</button>
+            <button type="button" data-fmt="image/jpeg" data-ext="jpg">JPG</button>
+            <button type="button" data-fmt="image/webp" data-ext="webp">WebP</button>
+          </div>
+        </div>
+
+        <div class="ht-field" id="qualityField" hidden>
+          <div class="ht-label-row"><span>Quality</span><span class="tabular" id="qualityVal">92%</span></div>
+          <input id="qualityRange" class="ht-range" type="range" min="40" max="100" value="92" />
+        </div>
+
+        <div class="ht-field">
+          <div class="ht-label-row"><span>Step FPS reference</span><span class="tabular" id="fpsInfo">30 fps</span></div>
+          <select id="fpsSelect" class="ht-select">
+            <option value="23.976">23.976 fps (Cinema)</option>
+            <option value="24">24 fps</option>
+            <option value="25">25 fps (PAL)</option>
+            <option value="29.97">29.97 fps (NTSC)</option>
+            <option value="30" selected>30 fps</option>
+            <option value="50">50 fps</option>
+            <option value="59.94">59.94 fps</option>
+            <option value="60">60 fps</option>
+          </select>
+        </div>
+
+        <div class="ht-field">
+          <div class="ht-label-row"><span>Output filename</span></div>
+          <div class="fg-filename" id="filenamePreview">frame.png</div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
+          <button type="button" class="btn btn-primary" id="captureBtn">
+            <span class="ms sm">download</span>Download Frame
+          </button>
+          <div class="ht-row">
+            <button type="button" class="btn" id="copyBtn">
+              <span class="ms sm">content_copy</span>Copy PNG
+            </button>
+            <button type="button" class="btn" id="pinBtn">
+              <span class="ms sm">push_pin</span>Pin to Strip
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ht-card">
+        <div class="ht-card-title">
+          <span>Burst Contact Sheet</span>
+          <span class="ms sm" style="color:var(--muted)">grid_view</span>
+        </div>
+
+        <div class="ht-field">
+          <div class="ht-label-row"><span>Frames in grid</span></div>
+          <div class="ht-seg" id="burstSeg">
+            <button type="button" data-count="4">4 (2×2)</button>
+            <button type="button" class="active" data-count="6">6 (3×2)</button>
+            <button type="button" data-count="9">9 (3×3)</button>
+          </div>
+        </div>
+
+        <div class="ht-field">
+          <label class="fg-check">
+            <span>Timestamp badges on frames</span>
+            <input type="checkbox" id="burstTimestamps" checked />
+          </label>
+        </div>
+        <div class="ht-field">
+          <label class="fg-check">
+            <span>Grid padding &amp; hairlines</span>
+            <input type="checkbox" id="burstGaps" checked />
+          </label>
+        </div>
+
+        <div class="ht-field">
+          <div class="ht-label-row"><span>Sheet background</span></div>
+          <div class="fg-color-row">
+            <button type="button" class="fg-swatch active" data-bg="#000000" style="background:#000000" title="Pure Black"></button>
+            <button type="button" class="fg-swatch" data-bg="#111111" style="background:#111111" title="Obsidian"></button>
+            <button type="button" class="fg-swatch" data-bg="#ffffff" style="background:#ffffff" title="White"></button>
+          </div>
+        </div>
+
+        <div id="burstProg" class="ht-prog" style="margin-bottom:10px;" hidden>
+          <div class="ht-prog-meta"><span id="burstProgLabel">Sampling frames…</span><span class="tabular" id="burstProgPct">0%</span></div>
+          <div class="ht-prog-track"><div class="ht-prog-fill" id="burstProgFill"></div></div>
+        </div>
+
+        <button type="button" class="btn" style="width:100%;" id="genBurstBtn">
+          <span class="ms sm">auto_awesome_mosaic</span>Generate Contact Sheet
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pinned / Burst Gallery Strip -->
+  <div id="galleryCard" class="ht-card" hidden>
+    <div class="ht-card-title">
+      <span id="galleryTitle">Captured Frames</span>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn btn-xs" id="dlAllStripBtn">
+          <span class="ms sm">download</span>Download All
+        </button>
+        <button type="button" class="btn btn-xs btn-ghost" id="clearStripBtn">Clear</button>
+      </div>
+    </div>
+    <div class="fg-gallery" id="galleryGrid"></div>
+  </div>
+</div>
+
+<script src="./shared/shell.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  HeliumShell.mountShell({
+    activeId: 'frame-grabber',
+    title: 'Frame Grabber',
+    subtitle: 'Full-resolution video frames & burst contact sheets'
+  });
+
+  const $ = id => document.getElementById(id);
+  const dropCard = $('dropCard');
+  const dropZone = $('dropZone');
+  const pickVideoBtn = $('pickVideoBtn');
+  const fileInput = $('fileInput');
+  const studio = $('studio');
+  const videoEl = $('videoEl');
+  const sheetCanvas = $('sheetCanvas');
+  const transport = $('transport');
+  const sheetActions = $('sheetActions');
+  const scrubber = $('scrubber');
+  const timeReadout = $('timeReadout');
+  const frameReadout = $('frameReadout');
+  const playBtn = $('playBtn');
+  const playIcon = $('playIcon');
+  const jumpInput = $('jumpInput');
+  const metaRes = $('metaRes');
+  const metaDur = $('metaDur');
+  const nativeDim = $('nativeDim');
+  const qualityField = $('qualityField');
+  const qualityRange = $('qualityRange');
+  const qualityVal = $('qualityVal');
+  const fpsSelect = $('fpsSelect');
+  const fpsInfo = $('fpsInfo');
+  const filenamePreview = $('filenamePreview');
+  const burstProg = $('burstProg');
+  const burstProgLabel = $('burstProgLabel');
+  const burstProgPct = $('burstProgPct');
+  const burstProgFill = $('burstProgFill');
+  const sheetMeta = $('sheetMeta');
+  const dlSheetBtn = $('dlSheetBtn');
+  const dlBurstFramesBtn = $('dlBurstFramesBtn');
+  const galleryCard = $('galleryCard');
+  const galleryTitle = $('galleryTitle');
+  const galleryGrid = $('galleryGrid');
+
+  let objectUrl = '';
+  let baseName = 'frame';
+  let mime = 'image/png';
+  let ext = 'png';
+  let burstCount = 6;
+  let burstBg = '#000000';
+  let currentView = 'video';
+  let busyBurst = false;
+  let capturedFrames = []; // { id, time, blob, url, filename, w, h }
+  let burstFrames = [];
+  let hasSheet = false;
+
+  const offCanvas = document.createElement('canvas');
+  const offCtx = offCanvas.getContext('2d');
+
+  function fmtPrecise(sec) {
+    const s = Math.max(0, Number(sec) || 0);
+    const hrs = Math.floor(s / 3600);
+    const mins = Math.floor((s % 3600) / 60);
+    const rem = s % 60;
+    const secStr = rem.toFixed(3).padStart(6, '0');
+    return hrs > 0
+      ? `${hrs}:${String(mins).padStart(2, '0')}:${secStr}`
+      : `${mins}:${secStr}`;
+  }
+
+  function fmtStampFile(sec) {
+    const s = Math.max(0, Number(sec) || 0);
+    const m = Math.floor(s / 60);
+    const whole = Math.floor(s % 60);
+    const ms = Math.round((s - Math.floor(s)) * 1000);
+    return `${String(m).padStart(2, '0')}-${String(whole).padStart(2, '0')}-${String(ms).padStart(3, '0')}`;
+  }
+
+  function parseTimestamp(raw) {
+    const s = (raw || '').trim();
+    if (!s) return NaN;
+    if (!s.includes(':')) return parseFloat(s);
+    const parts = s.split(':').map(Number);
+    if (parts.some(Number.isNaN)) return NaN;
+    if (parts.length === 2) return parts[0] * 60 + parts[1];
+    if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+    return NaN;
+  }
+
+  function getFps() {
+    return parseFloat(fpsSelect.value) || 30;
+  }
+
+  function updateReadout() {
+    const dur = videoEl.duration || 0;
+    const cur = videoEl.currentTime || 0;
+    timeReadout.textContent = `${fmtPrecise(cur)} / ${fmtPrecise(dur)}`;
+    frameReadout.textContent = `F ${Math.round(cur * getFps())}`;
+    scrubber.value = dur > 0 ? String(cur) : '0';
+    filenamePreview.textContent = `${baseName}_${fmtStampFile(cur)}.${ext}`;
+  }
+
+  function setView(view) {
+    currentView = view;
+    document.querySelectorAll('#viewSeg button').forEach(b => {
+      b.classList.toggle('active', b.dataset.view === view);
+    });
+    const showVideo = view === 'video';
+    videoEl.hidden = !showVideo;
+    transport.hidden = !showVideo;
+    sheetCanvas.hidden = showVideo;
+    sheetActions.hidden = showVideo;
+  }
+
+  function loadFile(files) {
+    const file = files[0];
+    if (!file || !file.type.startsWith('video/')) {
+      HeliumShell.toast('Please choose a valid video file.', true);
+      return;
+    }
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl = URL.createObjectURL(file);
+    baseName = (file.name || 'frame').replace(/\.[^.]+$/, '').replace(/[^\w.-]+/g, '_') || 'frame';
+    videoEl.src = objectUrl;
+    hasSheet = false;
+    burstFrames = [];
+    dlSheetBtn.disabled = true;
+    dlBurstFramesBtn.disabled = true;
+    sheetMeta.textContent = 'No contact sheet yet';
+    setView('video');
+    dropCard.hidden = true;
+    studio.hidden = false;
+    HeliumShell.toast(`Loaded ${file.name}`);
+  }
+
+  videoEl.addEventListener('loadedmetadata', () => {
+    const w = videoEl.videoWidth || 0;
+    const h = videoEl.videoHeight || 0;
+    const dur = videoEl.duration || 0;
+    scrubber.max = String(dur || 1);
+    scrubber.step = String(Math.max(0.001, 1 / getFps() / 2));
+    metaRes.textContent = `${w}×${h}`;
+    nativeDim.textContent = `${w}×${h} px`;
+    metaDur.textContent = HeliumShell.fmtTime(dur);
+    if (dur > 0) videoEl.currentTime = Math.min(0.1, dur * 0.05);
+    updateReadout();
+  });
+
+  videoEl.addEventListener('timeupdate', updateReadout);
+  videoEl.addEventListener('seeked', updateReadout);
+  videoEl.addEventListener('play', () => { playIcon.textContent = 'pause'; });
+  videoEl.addEventListener('pause', () => { playIcon.textContent = 'play_arrow'; });
+
+  function seekTo(sec) {
+    const dur = videoEl.duration || 0;
+    if (!dur) return;
+    videoEl.pause();
+    videoEl.currentTime = Math.max(0, Math.min(dur, sec));
+  }
+
+  function seekAsync(sec) {
+    return new Promise(resolve => {
+      const target = Math.max(0, Math.min(videoEl.duration || 0, sec));
+      if (Math.abs(videoEl.currentTime - target) < 0.002 && videoEl.readyState >= 2) {
+        requestAnimationFrame(() => resolve());
+        return;
+      }
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        videoEl.removeEventListener('seeked', finish);
+        resolve();
+      };
+      const timer = setTimeout(finish, 1800);
+      videoEl.addEventListener('seeked', finish, { once: true });
+      videoEl.currentTime = target;
+    });
+  }
+
+  function captureCanvasBlob(targetMime = mime, quality = Number(qualityRange.value) / 100) {
+    const w = videoEl.videoWidth;
+    const h = videoEl.videoHeight;
+    if (!w || !h) return Promise.resolve(null);
+    offCanvas.width = w;
+    offCanvas.height = h;
+    offCtx.drawImage(videoEl, 0, 0, w, h);
+    return new Promise(resolve => {
+      offCanvas.toBlob(blob => resolve(blob ? { blob, w, h } : null), targetMime, targetMime === 'image/png' ? undefined : quality);
+    });
+  }
+
+  async function downloadCurrentFrame() {
+    if (!videoEl.videoWidth) return;
+    const res = await captureCanvasBlob();
+    if (!res) { HeliumShell.toast('Could not capture frame.', true); return; }
+    const name = `${baseName}_${fmtStampFile(videoEl.currentTime)}.${ext}`;
+    HeliumShell.saveBlob(res.blob, name);
+    HeliumShell.toast(`Saved ${name} (${res.w}×${res.h} · ${HeliumShell.fmtBytes(res.blob.size)})`);
+  }
+
+  async function copyCurrentFrame() {
+    if (!videoEl.videoWidth) return;
+    if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
+      HeliumShell.toast('Clipboard image copy is not supported in this browser.', true);
+      return;
+    }
+    try {
+      const res = await captureCanvasBlob('image/png', 1);
+      if (!res) throw new Error('empty');
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': res.blob })]);
+      HeliumShell.toast(`Copied PNG frame (${res.w}×${res.h})`);
+    } catch {
+      HeliumShell.toast('Clipboard copy blocked - use Download Frame instead.', true);
+    }
+  }
+
+  function addToGallery(item) {
+    capturedFrames.unshift(item);
+    renderGallery();
+  }
+
+  function renderGallery() {
+    galleryCard.hidden = capturedFrames.length === 0;
+    galleryTitle.textContent = `Captured Frames (${capturedFrames.length})`;
+    galleryGrid.innerHTML = '';
+    for (const f of capturedFrames) {
+      const card = document.createElement('div');
+      card.className = 'fg-thumb';
+      card.innerHTML = `
+        <img src="${f.url}" alt="Frame at ${fmtPrecise(f.time)}" title="Click to jump to ${fmtPrecise(f.time)}" />
+        <div class="fg-thumb-bar">
+          <span class="tabular">${fmtPrecise(f.time)}</span>
+          <div class="fg-thumb-actions">
+            <button type="button" class="btn btn-ghost btn-icon" data-act="dl" title="Download"><span class="ms sm">download</span></button>
+            <button type="button" class="btn btn-ghost btn-icon" data-act="rm" title="Remove"><span class="ms sm">close</span></button>
+          </div>
+        </div>
+      `;
+      card.querySelector('img').onclick = () => {
+        setView('video');
+        seekTo(f.time);
+      };
+      card.querySelector('[data-act="dl"]').onclick = () => HeliumShell.saveBlob(f.blob, f.filename);
+      card.querySelector('[data-act="rm"]').onclick = () => {
+        URL.revokeObjectURL(f.url);
+        capturedFrames = capturedFrames.filter(x => x.id !== f.id);
+        renderGallery();
+      };
+      galleryGrid.appendChild(card);
+    }
+  }
+
+  async function pinCurrentFrame() {
+    if (!videoEl.videoWidth) return;
+    const res = await captureCanvasBlob();
+    if (!res) return;
+    const time = videoEl.currentTime;
+    const filename = `${baseName}_${fmtStampFile(time)}.${ext}`;
+    const url = URL.createObjectURL(res.blob);
+    addToGallery({ id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()), time, blob: res.blob, url, filename, w: res.w, h: res.h });
+    HeliumShell.toast(`Pinned frame at ${fmtPrecise(time)}`);
+  }
+
+  async function generateContactSheet() {
+    if (busyBurst || !videoEl.duration || !videoEl.videoWidth) return;
+    busyBurst = true;
+    videoEl.pause();
+    const prevTime = videoEl.currentTime;
+    const count = burstCount;
+    const cols = count === 4 ? 2 : 3;
+    const rows = Math.ceil(count / cols);
+    const vw = videoEl.videoWidth;
+    const vh = videoEl.videoHeight;
+    const dur = videoEl.duration;
+    const showStamp = $('burstTimestamps').checked;
+    const useGaps = $('burstGaps').checked;
+
+    const gap = useGaps ? 16 : 0;
+    const targetTotalW = Math.min(2400, cols * Math.min(vw, 960));
+    const cellW = Math.floor((targetTotalW - gap * (cols + 1)) / cols);
+    const cellH = Math.max(120, Math.round(cellW * (vh / vw)));
+    const sheetW = cols * cellW + gap * (cols + 1);
+    const sheetH = rows * cellH + gap * (rows + 1);
+
+    sheetCanvas.width = sheetW;
+    sheetCanvas.height = sheetH;
+    const sCtx = sheetCanvas.getContext('2d');
+    sCtx.fillStyle = burstBg;
+    sCtx.fillRect(0, 0, sheetW, sheetH);
+
+    burstFrames = [];
+    burstProg.hidden = false;
+    $('genBurstBtn').disabled = true;
+
+    const startFrac = 0.03;
+    const endFrac = 0.97;
+    try {
+      for (let i = 0; i < count; i++) {
+        const frac = count === 1 ? 0.5 : startFrac + (endFrac - startFrac) * (i / (count - 1));
+        const t = dur * frac;
+        burstProgLabel.textContent = `Capturing frame ${i + 1} of ${count}…`;
+        const pct = Math.round(((i) / count) * 100);
+        burstProgPct.textContent = `${pct}%`;
+        burstProgFill.style.width = `${pct}%`;
+
+        await seekAsync(t);
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+        const x = gap + col * (cellW + gap);
+        const y = gap + row * (cellH + gap);
+
+        sCtx.drawImage(videoEl, x, y, cellW, cellH);
+
+        if (useGaps) {
+          sCtx.strokeStyle = burstBg === '#ffffff' ? 'rgba(0,0,0,0.14)' : 'rgba(255,255,255,0.14)';
+          sCtx.lineWidth = 1;
+          sCtx.strokeRect(x + 0.5, y + 0.5, cellW - 1, cellH - 1);
+        }
+
+        if (showStamp) {
+          const label = fmtPrecise(t).replace(/\.(\d)\d\d$/, '.$1');
+          const fontSize = Math.max(13, Math.round(cellW * 0.034));
+          sCtx.font = `600 ${fontSize}px 'JetBrains Mono', monospace`;
+          const tw = sCtx.measureText(label).width;
+          const padX = Math.round(fontSize * 0.55);
+          const bh = Math.round(fontSize * 1.65);
+          const bx = x + 10;
+          const by = y + cellH - bh - 10;
+          sCtx.fillStyle = 'rgba(0, 0, 0, 0.78)';
+          sCtx.beginPath();
+          sCtx.roundRect(bx, by, tw + padX * 2, bh, 6);
+          sCtx.fill();
+          sCtx.fillStyle = '#ffffff';
+          sCtx.textBaseline = 'middle';
+          sCtx.fillText(label, bx + padX, by + bh / 2 + 0.5);
+        }
+
+        // Save full-res individual frame blob for batch download
+        const cap = await captureCanvasBlob();
+        if (cap) {
+          burstFrames.push({
+            blob: cap.blob,
+            filename: `${baseName}_burst_${String(i + 1).padStart(2, '0')}_${fmtStampFile(t)}.${ext}`
+          });
+        }
+      }
+
+      burstProgPct.textContent = '100%';
+      burstProgFill.style.width = '100%';
+      hasSheet = true;
+      dlSheetBtn.disabled = false;
+      dlBurstFramesBtn.disabled = burstFrames.length === 0;
+      sheetMeta.textContent = `${count} frames · ${sheetW}×${sheetH} px`;
+      setView('sheet');
+      HeliumShell.toast(`Contact sheet ready (${cols}×${rows})`);
+    } finally {
+      await seekAsync(prevTime);
+      busyBurst = false;
+      $('genBurstBtn').disabled = false;
+      setTimeout(() => { burstProg.hidden = true; }, 500);
+    }
+  }
+
+  // Wiring
+  HeliumShell.wireDropzone(dropZone, fileInput, loadFile);
+  pickVideoBtn.onclick = e => { e.stopPropagation(); fileInput.click(); };
+  $('swapBtn').onclick = () => fileInput.click();
+
+  document.querySelectorAll('#viewSeg button').forEach(b => {
+    b.onclick = () => setView(b.dataset.view);
+  });
+
+  document.querySelectorAll('#fmtSeg button').forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll('#fmtSeg button').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      mime = b.dataset.fmt;
+      ext = b.dataset.ext;
+      qualityField.hidden = mime === 'image/png';
+      updateReadout();
+    };
+  });
+
+  qualityRange.oninput = () => { qualityVal.textContent = `${qualityRange.value}%`; };
+  fpsSelect.onchange = () => {
+    fpsInfo.textContent = `${fpsSelect.value} fps`;
+    scrubber.step = String(Math.max(0.001, 1 / getFps() / 2));
+    updateReadout();
+  };
+
+  document.querySelectorAll('#burstSeg button').forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll('#burstSeg button').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      burstCount = Number(b.dataset.count) || 6;
+    };
+  });
+
+  document.querySelectorAll('.fg-swatch').forEach(s => {
+    s.onclick = () => {
+      document.querySelectorAll('.fg-swatch').forEach(x => x.classList.remove('active'));
+      s.classList.add('active');
+      burstBg = s.dataset.bg;
+    };
+  });
+
+  scrubber.oninput = () => seekTo(Number(scrubber.value));
+  playBtn.onclick = () => { if (videoEl.paused) videoEl.play(); else videoEl.pause(); };
+  $('stepBack1s').onclick = () => seekTo(videoEl.currentTime - 1);
+  $('stepFwd1s').onclick = () => seekTo(videoEl.currentTime + 1);
+  $('stepBack1f').onclick = () => seekTo(videoEl.currentTime - 1 / getFps());
+  $('stepFwd1f').onclick = () => seekTo(videoEl.currentTime + 1 / getFps());
+
+  function doJump() {
+    const t = parseTimestamp(jumpInput.value);
+    if (Number.isNaN(t)) { HeliumShell.toast('Enter seconds or mm:ss.ms', true); return; }
+    seekTo(t);
+  }
+  $('jumpBtn').onclick = doJump;
+  jumpInput.addEventListener('keydown', e => { if (e.key === 'Enter') doJump(); });
+
+  $('captureBtn').onclick = downloadCurrentFrame;
+  $('copyBtn').onclick = copyCurrentFrame;
+  $('pinBtn').onclick = pinCurrentFrame;
+  $('genBurstBtn').onclick = generateContactSheet;
+
+  dlSheetBtn.onclick = () => {
+    if (!hasSheet) return;
+    sheetCanvas.toBlob(blob => {
+      if (!blob) return;
+      HeliumShell.saveBlob(blob, `${baseName}_contact-sheet_${burstCount}.png`);
+      HeliumShell.toast('Downloaded contact sheet PNG');
+    }, 'image/png');
+  };
+
+  dlBurstFramesBtn.onclick = async () => {
+    for (let i = 0; i < burstFrames.length; i++) {
+      HeliumShell.saveBlob(burstFrames[i].blob, burstFrames[i].filename);
+      await new Promise(r => setTimeout(r, 180));
+    }
+    HeliumShell.toast(`Downloaded ${burstFrames.length} frames`);
+  };
+
+  $('dlAllStripBtn').onclick = async () => {
+    for (let i = 0; i < capturedFrames.length; i++) {
+      HeliumShell.saveBlob(capturedFrames[i].blob, capturedFrames[i].filename);
+      await new Promise(r => setTimeout(r, 180));
+    }
+    HeliumShell.toast(`Downloaded ${capturedFrames.length} pinned frames`);
+  };
+
+  $('clearStripBtn').onclick = () => {
+    capturedFrames.forEach(f => URL.revokeObjectURL(f.url));
+    capturedFrames = [];
+    renderGallery();
+  };
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', e => {
+    if (studio.hidden || currentView !== 'video') return;
+    if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      seekTo(videoEl.currentTime - (e.shiftKey ? 1 : 1 / getFps()));
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      seekTo(videoEl.currentTime + (e.shiftKey ? 1 : 1 / getFps()));
+    } else if (e.key === ' ') {
+      e.preventDefault();
+      if (videoEl.paused) videoEl.play(); else videoEl.pause();
+    } else if (e.key.toLowerCase() === 's' && !e.metaKey && !e.ctrlKey) {
+      e.preventDefault();
+      downloadCurrentFrame();
+    }
+  });
+})();
+</script>
+</body>
+</html>
