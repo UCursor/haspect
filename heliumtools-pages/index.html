@@ -103,8 +103,159 @@
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" /></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=block" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/splitting@1.1.0/dist/splitting.css" />
-<link rel="stylesheet" href="./shared/studio.css?v=20261226b" />
+<link rel="stylesheet" href="./shared/studio.css?v=20261226c" />
 <style>
+  /* --- Aceternity UI & Simple UI Components --- */
+  @property --beam-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+  }
+  @keyframes borderBeamSpin {
+    to { --beam-angle: 360deg; }
+  }
+  @keyframes marqueeScroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* 1. Dot-Grid Backdrop (Aceternity) */
+  .ht-main {
+    background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  :root[data-theme="light"] .ht-main {
+    background-image: radial-gradient(rgba(0,0,0,0.065) 1px, transparent 1px);
+  }
+
+  /* 2. Rotating Border Beam (Aceternity) on Hero & Flagship card */
+  .beam-card {
+    position: relative;
+  }
+  .beam-card::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: conic-gradient(from var(--beam-angle), transparent 0deg, transparent 275deg, rgba(255,255,255,0.65) 325deg, transparent 360deg);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    animation: borderBeamSpin 7s linear infinite;
+    opacity: 0.75;
+    z-index: 3;
+  }
+  :root[data-theme="light"] .beam-card::after {
+    background: conic-gradient(from var(--beam-angle), transparent 0deg, transparent 275deg, rgba(0,0,0,0.45) 325deg, transparent 360deg);
+  }
+
+  /* 3. Infinite Format Marquee Ribbon (Magic/Aceternity) */
+  .marquee-wrap {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    corner-shape: squircle;
+    background: var(--surface);
+    padding: 11px 0;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    gap: 10px;
+    animation: marqueeScroll 28s linear infinite;
+  }
+  .marquee-wrap:hover .marquee-track { animation-play-state: paused; }
+  .mq-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--ctrl);
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink2);
+    white-space: nowrap;
+  }
+  .mq-pill .ms { color: var(--ink); font-size: 14px; }
+
+  /* 4. Floating Glass Quick Dock (Aceternity Floating Dock) */
+  .ht-dock {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    z-index: 70;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    border-radius: 20px;
+    corner-shape: squircle;
+    border: 1px solid var(--line2);
+    background: rgba(20, 22, 27, 0.82);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.48);
+  }
+  :root[data-theme="light"] .ht-dock {
+    background: rgba(255, 255, 255, 0.86);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.14);
+  }
+  .dock-item {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+    corner-shape: squircle;
+    border: 1px solid transparent;
+    background: var(--ctrl);
+    color: var(--ink2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), background 140ms ease, color 140ms ease, border-color 140ms ease;
+  }
+  .dock-item:hover {
+    transform: translateY(-6px) scale(1.12);
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+  .dock-item::before {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 9px);
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    padding: 3px 8px;
+    border-radius: 8px;
+    background: var(--ink);
+    color: var(--bg);
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 140ms ease, transform 160ms ease;
+  }
+  .dock-item:hover::before { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .dock-sep { width: 1px; height: 22px; background: var(--line2); margin: 0 2px; }
+  .ht-page { padding-bottom: 92px; }
+  @media (max-width: 640px) {
+    .ht-dock { bottom: 12px; gap: 4px; padding: 6px 8px; }
+    .dock-item { width: 36px; height: 36px; }
+  }
+
   /* GPU Aurora + Spotlight Bento + Stagger Entrance + Subtle 3D Tilt */
   @keyframes auroraDrift {
     0%, 100% { transform: translate(-6%, -6%) scale(1); opacity: 0.55; }
@@ -763,7 +914,7 @@
 <body>
 <div id="ht-app">
   <!-- Hero -->
-  <section class="home-hero" aria-label="Helium Tools overview">
+  <section class="home-hero beam-card" aria-label="Helium Tools overview">
     <div class="home-hero-grid">
       <div class="home-hero-inner">
         <h2 class="home-h1" data-splitting>Helium Tools</h2>
@@ -934,6 +1085,30 @@
     </div>
   </section>
 
+  <!-- Infinite Format Marquee Ribbon (Aceternity/Magic UI) -->
+  <div class="marquee-wrap" aria-label="Supported formats and specs">
+    <div class="marquee-track">
+      <span class="mq-pill"><span class="ms">movie</span>MP4 · WebM · MOV</span>
+      <span class="mq-pill"><span class="ms">subtitles</span>SRT · VTT · ASS</span>
+      <span class="mq-pill"><span class="ms">image</span>PNG · WebP · JPG</span>
+      <span class="mq-pill"><span class="ms">gif_box</span>Palette GIF</span>
+      <span class="mq-pill"><span class="ms">graphic_eq</span>MP3 · WAV · M4A</span>
+      <span class="mq-pill"><span class="ms">aspect_ratio</span>16:9 · 9:16 · 1:1 · 4:5</span>
+      <span class="mq-pill"><span class="ms">auto_fix_high</span>2x · 4x · 4K</span>
+      <span class="mq-pill"><span class="ms">layers</span>Alpha Transparency</span>
+      <span class="mq-pill"><span class="ms">tune</span>-14 LUFS · EDL</span>
+      <span class="mq-pill"><span class="ms">movie</span>MP4 · WebM · MOV</span>
+      <span class="mq-pill"><span class="ms">subtitles</span>SRT · VTT · ASS</span>
+      <span class="mq-pill"><span class="ms">image</span>PNG · WebP · JPG</span>
+      <span class="mq-pill"><span class="ms">gif_box</span>Palette GIF</span>
+      <span class="mq-pill"><span class="ms">graphic_eq</span>MP3 · WAV · M4A</span>
+      <span class="mq-pill"><span class="ms">aspect_ratio</span>16:9 · 9:16 · 1:1 · 4:5</span>
+      <span class="mq-pill"><span class="ms">auto_fix_high</span>2x · 4x · 4K</span>
+      <span class="mq-pill"><span class="ms">layers</span>Alpha Transparency</span>
+      <span class="mq-pill"><span class="ms">tune</span>-14 LUFS · EDL</span>
+    </div>
+  </div>
+
   <!-- Footer -->
   <footer class="home-footer">
     <span>Helium Tools · 100% local open-source creator suite</span>
@@ -950,7 +1125,7 @@
 <script src="https://cdn.jsdelivr.net/npm/splitting@1.1.0/dist/splitting.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/typed.js@2.1.0/dist/typed.umd.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/vanilla-tilt@1.8.1/dist/vanilla-tilt.min.js" defer></script>
-<script src="./shared/shell.js?v=20261226b"></script>
+<script src="./shared/shell.js?v=20261226c"></script>
 <script>
 (() => {
   'use strict';
@@ -1049,7 +1224,7 @@
       const a = document.createElement('a');
       a.href = t.href;
       const spanFeatured = t.featured && activeCat === 'All' && !q;
-      a.className = 'tool-card' + (spanFeatured ? ' featured' : '');
+      a.className = 'tool-card' + (spanFeatured ? ' featured beam-card' : '');
       a.style.animationDelay = `${Math.min(idx * 28, 320)}ms`;
       a.innerHTML = `
         <div class="tool-top">
@@ -1219,6 +1394,22 @@
 
   renderFilters();
   renderGrid();
+
+  // Mount Aceternity-style Floating Quick Dock
+  const dock = document.createElement('nav');
+  dock.className = 'ht-dock';
+  dock.setAttribute('aria-label', 'Quick dock');
+  dock.innerHTML = `
+    <a class="dock-item" href="./index.html" data-tip="Home"><span class="ms sm">apps</span></a>
+    <a class="dock-item" href="./captions.html" data-tip="Captions"><span class="ms sm">subtitles</span></a>
+    <a class="dock-item" href="./upscale.html" data-tip="Upscaler"><span class="ms sm">auto_fix_high</span></a>
+    <a class="dock-item" href="./thumbnail.html" data-tip="Image Editor"><span class="ms sm">layers</span></a>
+    <a class="dock-item" href="./timer.html" data-tip="Timers"><span class="ms sm">timer</span></a>
+    <a class="dock-item" href="./convert.html" data-tip="Convert"><span class="ms sm">swap_horiz</span></a>
+    <span class="dock-sep" aria-hidden="true"></span>
+    <a class="dock-item" href="https://github.com/UCursor/helium-tools" target="_blank" rel="noopener" data-tip="Star on GitHub"><span class="ms sm" style="color:var(--amber);">star</span></a>
+  `;
+  document.body.appendChild(dock);
 })();
 </script>
 </body>
