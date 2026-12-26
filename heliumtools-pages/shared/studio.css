@@ -1,16 +1,16 @@
-/* Helium Tools — Shared Compact Minimalist OLED Design System */
+/* Helium Tools - Shared Compact Minimalist Design System */
 :root {
   color-scheme: dark;
-  --bg: #000000;
-  --surface: #0a0a0a;
-  --surface2: #111111;
-  --ctrl: rgba(255, 255, 255, 0.06);
+  --bg: #0d0e11;
+  --surface: #14161b;
+  --surface2: #1c1f26;
+  --ctrl: rgba(255, 255, 255, 0.065);
   --ctrl-hover: rgba(255, 255, 255, 0.12);
-  --line: rgba(255, 255, 255, 0.09);
-  --line2: rgba(255, 255, 255, 0.22);
-  --ink: #ffffff;
-  --ink2: #a3a3a3;
-  --muted: #737373;
+  --line: rgba(255, 255, 255, 0.10);
+  --line2: rgba(255, 255, 255, 0.20);
+  --ink: #f4f4f6;
+  --ink2: #a5aab8;
+  --muted: #787e8d;
   --amber: #f59e0b;
   --danger: #ef4444;
   --r-lg: 14px;
@@ -316,7 +316,7 @@ html, body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background: rgba(0, 0, 0, 0.9);
+  background: rgba(13, 14, 17, 0.88);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
   z-index: 40;
@@ -353,12 +353,12 @@ html, body {
 /* Tool Workspace Containers */
 .ht-page {
   width: 100%;
-  max-width: 1260px;
+  max-width: 1320px;
   margin: 0 auto;
-  padding: 20px 22px 48px;
+  padding: 28px 28px 64px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 24px;
 }
 .ht-workspace {
   display: grid;
@@ -385,7 +385,11 @@ html, body {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
-  padding: 16px;
+  padding: 18px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+}
+:root[data-theme="light"] .ht-card {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
 }
 .ht-card-title {
   font-family: var(--font-display);
@@ -484,7 +488,7 @@ html, body {
   padding: 0 10px;
   border-radius: var(--r-md);
   border: 1px solid var(--line);
-  background: #050505;
+  background: #0f1116;
   color: var(--ink);
   font-family: var(--font-ui);
   font-size: 12.5px;
@@ -506,7 +510,7 @@ html, body {
   grid-auto-columns: 1fr;
   gap: 3px;
   padding: 3px;
-  background: #050505;
+  background: #0f1116;
   border: 1px solid var(--line);
   border-radius: var(--r-md);
 }
@@ -530,7 +534,7 @@ html, body {
 .ht-drop {
   border: 1px dashed var(--line2);
   border-radius: var(--r-lg);
-  background: #050505;
+  background: #0f1116;
   padding: 36px 20px;
   display: flex;
   flex-direction: column;
@@ -575,7 +579,7 @@ html, body {
   padding: 10px 12px;
   border-radius: var(--r-md);
   border: 1px solid var(--line);
-  background: #050505;
+  background: #0f1116;
 }
 .ht-prog-meta {
   display: flex;

@@ -147,19 +147,75 @@
   }
   .home-hero {
     position: relative;
-    padding: clamp(28px, 5vw, 56px) clamp(20px, 4vw, 44px);
+    padding: clamp(28px, 4vw, 44px) clamp(22px, 3.5vw, 40px);
     border: 1px solid var(--line);
     border-radius: 18px;
     background:
-      radial-gradient(65% 85% at 50% 0%, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0) 70%),
+      radial-gradient(65% 85% at 20% 0%, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 70%),
       var(--surface);
     overflow: hidden;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
+  }
+  .home-hero-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(270px, 0.65fr);
+    gap: 28px;
+    align-items: center;
   }
   .home-hero-inner {
-    max-width: 780px;
+    max-width: 720px;
     display: flex;
     flex-direction: column;
     gap: 16px;
+  }
+  .hero-quick {
+    background: var(--ctrl);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .hero-quick-lbl {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    padding: 2px 6px 6px;
+  }
+  .hero-qlink {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+    transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
+  }
+  .hero-qlink:hover {
+    border-color: var(--line2);
+    background: var(--surface2);
+    transform: translateX(2px);
+  }
+  .hero-qlink .ms { color: var(--ink); }
+  .hero-qlink-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+  }
+  .hero-qlink-text strong { font-size: 12.5px; font-weight: 600; line-height: 1.2; }
+  .hero-qlink-text small { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 960px) {
+    .home-hero-grid { grid-template-columns: minmax(0, 1fr); }
   }
   .home-eyebrow {
     display: inline-flex;
@@ -345,29 +401,30 @@
     color: var(--ink);
   }
 
-  /* Bento Grid */
+  /* Balanced 3-Column Bento Grid */
   .home-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
   }
   .tool-card {
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    padding: 16px;
-    min-height: 146px;
+    gap: 14px;
+    padding: 18px;
+    min-height: 152px;
     border-radius: var(--r-lg);
     border: 1px solid var(--line);
     background: var(--surface);
     color: var(--ink);
     text-decoration: none;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
     transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
   }
   .tool-card:hover {
-    background: #101010;
-    border-color: rgba(255, 255, 255, 0.28);
+    background: var(--surface2);
+    border-color: rgba(255, 255, 255, 0.26);
     transform: translateY(-1px);
   }
   .tool-card:focus-visible {
@@ -698,24 +755,50 @@
 <div id="ht-app">
   <!-- Hero -->
   <section class="home-hero" aria-label="Helium Tools overview">
-    <div class="home-hero-inner">
-      <span class="home-eyebrow"><span class="home-dot" aria-hidden="true"></span>Open Source · MIT License · Creator Suite</span>
-      <h2 class="home-h1" data-splitting>Edit faster.<br /><span>Stay in one tab.</span></h2>
-      <p class="home-sub">
-        Subtitles, audio cleanup, upscaling, motion overlays &amp; edits: <strong id="typedTools" style="color:var(--ink);font-weight:600;">Auto Captions</strong>
-      </p>
-      <div class="home-cta-row">
-        <a class="btn btn-primary" href="./captions.html">
+    <div class="home-hero-grid">
+      <div class="home-hero-inner">
+        <span class="home-eyebrow"><span class="home-dot" aria-hidden="true"></span>Open Source · MIT License · Creator Suite</span>
+        <h2 class="home-h1" data-splitting>Edit faster.<br /><span>Stay in one tab.</span></h2>
+        <p class="home-sub">
+          Subtitles, audio cleanup, upscaling, motion overlays &amp; edits: <strong id="typedTools" style="color:var(--ink);font-weight:600;">Auto Captions</strong>
+        </p>
+        <div class="home-cta-row">
+          <a class="btn btn-primary" href="./captions.html">
+            <span class="ms sm">closed_caption</span>
+            Launch Auto Captions
+          </a>
+          <a class="btn" href="#tools">
+            <span class="ms sm">grid_view</span>
+            Browse tools
+          </a>
+          <a class="btn btn-ghost" href="https://github.com/UCursor/helium-tools" target="_blank" rel="noopener" style="border-color:var(--line);">
+            <span class="ms sm" style="color:var(--amber);">star</span>
+            Star on GitHub
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-quick" aria-label="Popular tools">
+        <div class="hero-quick-lbl">Quick Launch</div>
+        <a class="hero-qlink" href="./captions.html">
           <span class="ms sm">closed_caption</span>
-          Launch Auto Captions
+          <span class="hero-qlink-text"><strong>Auto Captions</strong><small>Whisper AI &amp; 31 styles</small></span>
+          <span class="ms sm" style="color:var(--muted);">arrow_forward</span>
         </a>
-        <a class="btn" href="#tools">
-          <span class="ms sm">grid_view</span>
-          Browse tools
+        <a class="hero-qlink" href="./upscale.html">
+          <span class="ms sm">hd</span>
+          <span class="hero-qlink-text"><strong>AI Upscaler</strong><small>Swin2SR 2x/4x &amp; Rust WASM</small></span>
+          <span class="ms sm" style="color:var(--muted);">arrow_forward</span>
         </a>
-        <a class="btn btn-ghost" href="https://github.com/UCursor/helium-tools" target="_blank" rel="noopener" style="border-color:var(--line);">
-          <span class="ms sm" style="color:var(--amber);">star</span>
-          Star on GitHub
+        <a class="hero-qlink" href="./thumbnail.html">
+          <span class="ms sm">photo_filter</span>
+          <span class="hero-qlink-text"><strong>Image Editor</strong><small>Multi-layer media &amp; alpha PNG</small></span>
+          <span class="ms sm" style="color:var(--muted);">arrow_forward</span>
+        </a>
+        <a class="hero-qlink" href="./timer.html">
+          <span class="ms sm">timer</span>
+          <span class="hero-qlink-text"><strong>Counter Studio</strong><small>Timers, layers &amp; No-BG WebM</small></span>
+          <span class="ms sm" style="color:var(--muted);">arrow_forward</span>
         </a>
       </div>
     </div>
