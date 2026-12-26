@@ -19,8 +19,8 @@
   --rail-w: 236px;
   --rail-collapsed: 58px;
   --hdr-h: 50px;
-  --font-display: 'Bricolage Grotesque', 'Space Grotesk', 'Inter', system-ui, sans-serif;
-  --font-ui: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-display: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
+  --font-ui: 'Bricolage Grotesque', 'Inter', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
@@ -246,27 +246,53 @@ html, body {
 .ht-rail-link {
   display: flex;
   align-items: center;
-  gap: 9px;
-  height: 33px;
-  padding: 0 9px;
-  border-radius: var(--r-md);
+  gap: 10px;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 12px;
+  corner-shape: squircle;
   color: var(--ink2);
   text-decoration: none;
-  font-size: 12.5px;
+  font-family: var(--font-display);
+  font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
   border: 1px solid transparent;
-  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+.ht-ico-pill {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  corner-shape: squircle;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 140ms ease, color 140ms ease;
 }
 .ht-rail-link:hover {
   background: var(--ctrl);
   color: var(--ink);
 }
-.ht-rail-link.active {
-  background: rgba(255, 255, 255, 0.08);
+.ht-rail-link:hover .ht-ico-pill {
+  background: var(--ctrl-hover);
   color: var(--ink);
-  border-color: rgba(255, 255, 255, 0.28);
+}
+.ht-rail-link.active {
+  background: var(--ctrl-hover);
+  color: var(--ink);
+  font-weight: 700;
+  border-color: var(--line2);
+}
+.ht-rail-link.active .ht-ico-pill {
+  background: var(--ink);
+  color: var(--bg);
+}
+.ht-rail-link.active .ms {
+  font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 20;
 }
 .ht-rail-link .ht-label {
   overflow: hidden;

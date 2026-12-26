@@ -28,7 +28,7 @@
 
 /shared/helium_dsp.wasm
   Content-Type: application/wasm
-  Cache-Control: public, max-age=86400, must-revalidate
+  Cache-Control: public, max-age=3600, must-revalidate
 
 /shared/*
-  Cache-Control: public, max-age=3600, must-revalidate
+  Cache-Control: public, max-age=0, must-revalidate

@@ -103,7 +103,7 @@
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" /></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=block" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/splitting@1.1.0/dist/splitting.css" />
-<link rel="stylesheet" href="./shared/studio.css" />
+<link rel="stylesheet" href="./shared/studio.css?v=20261226b" />
 <style>
   /* GPU Aurora + Spotlight Bento + Stagger Entrance + Subtle 3D Tilt */
   @keyframes auroraDrift {
@@ -766,21 +766,20 @@
   <section class="home-hero" aria-label="Helium Tools overview">
     <div class="home-hero-grid">
       <div class="home-hero-inner">
-        <span class="home-eyebrow"><span class="home-dot" aria-hidden="true"></span>Open Source · MIT License · Creator Suite</span>
-        <h2 class="home-h1" data-splitting>Edit faster.<br /><span>Stay in one tab.</span></h2>
+        <h2 class="home-h1" data-splitting>Helium Tools</h2>
         <p class="home-sub">
-          Subtitles, audio cleanup, upscaling, motion overlays &amp; edits: <strong id="typedTools" style="color:var(--ink);font-weight:600;">Auto Captions</strong>
+          Fast video, audio &amp; image tools in one workspace. <strong id="typedTools" style="color:var(--ink);font-weight:700;">Auto Captions</strong>
         </p>
         <div class="home-cta-row">
           <a class="btn btn-primary" href="./captions.html">
-            <span class="ms sm">closed_caption</span>
-            Launch Auto Captions
+            <span class="ms sm">subtitles</span>
+            Open Auto Captions
           </a>
           <a class="btn" href="#tools">
-            <span class="ms sm">grid_view</span>
-            Browse tools
+            <span class="ms sm">apps</span>
+            All tools
           </a>
-          <a class="btn btn-ghost" href="https://github.com/UCursor/helium-tools" target="_blank" rel="noopener" style="border-color:var(--line);">
+          <a class="btn" href="https://github.com/UCursor/helium-tools" target="_blank" rel="noopener">
             <span class="ms sm" style="color:var(--amber);">star</span>
             Star on GitHub
           </a>
@@ -788,34 +787,28 @@
       </div>
 
       <div class="hero-quick" aria-label="Popular tools">
-        <div class="hero-quick-lbl">Quick Launch</div>
+        <div class="hero-quick-lbl">Popular</div>
         <a class="hero-qlink" href="./captions.html">
-          <span class="ms sm">closed_caption</span>
-          <span class="hero-qlink-text"><strong>Auto Captions</strong><small>Whisper AI &amp; 31 styles</small></span>
+          <span class="ms sm">subtitles</span>
+          <span class="hero-qlink-text"><strong>Auto Captions</strong><small>Subtitles &amp; styles</small></span>
           <span class="ms sm" style="color:var(--muted);">arrow_forward</span>
         </a>
         <a class="hero-qlink" href="./upscale.html">
-          <span class="ms sm">hd</span>
-          <span class="hero-qlink-text"><strong>AI Upscaler</strong><small>Swin2SR 2x/4x &amp; Rust WASM</small></span>
+          <span class="ms sm">auto_fix_high</span>
+          <span class="hero-qlink-text"><strong>Upscaler</strong><small>2x / 4x sharpen &amp; resize</small></span>
           <span class="ms sm" style="color:var(--muted);">arrow_forward</span>
         </a>
         <a class="hero-qlink" href="./thumbnail.html">
-          <span class="ms sm">photo_filter</span>
-          <span class="hero-qlink-text"><strong>Image Editor</strong><small>Multi-layer media &amp; alpha PNG</small></span>
+          <span class="ms sm">layers</span>
+          <span class="hero-qlink-text"><strong>Image Editor</strong><small>Layers, text &amp; PNG</small></span>
           <span class="ms sm" style="color:var(--muted);">arrow_forward</span>
         </a>
         <a class="hero-qlink" href="./timer.html">
           <span class="ms sm">timer</span>
-          <span class="hero-qlink-text"><strong>Counter Studio</strong><small>Timers, layers &amp; No-BG WebM</small></span>
+          <span class="hero-qlink-text"><strong>Timers &amp; Counters</strong><small>Count up, down &amp; numbers</small></span>
           <span class="ms sm" style="color:var(--muted);">arrow_forward</span>
         </a>
       </div>
-    </div>
-    <div class="home-stats" aria-label="Suite highlights">
-      <div class="home-stat"><strong>0 KB</strong><span>Sent to servers</span></div>
-      <div class="home-stat"><strong>$0</strong><span>No paywalls or watermarks</span></div>
-      <div class="home-stat"><strong>WASM</strong><span>Rust + FFmpeg + Whisper</span></div>
-      <div class="home-stat"><strong>MIT</strong><span>Personal &amp; commercial use</span></div>
     </div>
   </section>
 
@@ -957,15 +950,15 @@
 <script src="https://cdn.jsdelivr.net/npm/splitting@1.1.0/dist/splitting.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/typed.js@2.1.0/dist/typed.umd.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/vanilla-tilt@1.8.1/dist/vanilla-tilt.min.js" defer></script>
-<script src="./shared/shell.js"></script>
+<script src="./shared/shell.js?v=20261226b"></script>
 <script>
 (() => {
   'use strict';
 
   HeliumShell.mountShell({
     activeId: 'home',
-    title: 'All Tools',
-    subtitle: 'Creator studio & utilities'
+    title: 'Home',
+    subtitle: 'Creator tools'
   });
 
   const CATEGORIES = [

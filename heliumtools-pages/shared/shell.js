@@ -3,26 +3,26 @@
   'use strict';
 
   const TOOLS = [
-    { group: 'Overview', id: 'home', name: 'All Tools', href: './index.html', icon: 'grid_view', desc: 'Creator suite hub' },
+    { group: 'Suite', id: 'home', name: 'Home', href: './index.html', icon: 'apps', desc: 'All tools' },
 
-    { group: 'Captions & Audio', id: 'captions', name: 'Auto Captions', href: './captions.html', icon: 'closed_caption', desc: 'Whisper AI subtitles & styles' },
-    { group: 'Captions & Audio', id: 'audio-clean', name: 'Audio Cleaner', href: './audio-clean.html', icon: 'graphic_eq', desc: 'Denoise, EQ & normalize voice' },
-    { group: 'Captions & Audio', id: 'silence-cut', name: 'Silence Cutter', href: './silence-cut.html', icon: 'content_cut', desc: 'Auto jump-cut dead air' },
-    { group: 'Captions & Audio', id: 'waveform', name: 'Waveform & Extract', href: './waveform.html', icon: 'audiotrack', desc: 'Extract audio & reactive visuals' },
+    { group: 'Audio & Text', id: 'captions', name: 'Auto Captions', href: './captions.html', icon: 'subtitles', desc: 'Subtitles & styles' },
+    { group: 'Audio & Text', id: 'audio-clean', name: 'Audio Cleaner', href: './audio-clean.html', icon: 'tune', desc: 'EQ, gate & LUFS' },
+    { group: 'Audio & Text', id: 'silence-cut', name: 'Silence Cutter', href: './silence-cut.html', icon: 'content_cut', desc: 'Jump-cut pauses' },
+    { group: 'Audio & Text', id: 'waveform', name: 'Waveform', href: './waveform.html', icon: 'graphic_eq', desc: 'Extract & visualize' },
 
-    { group: 'Video Edit', id: 'trim-merge', name: 'Trim & Merge', href: './trim-merge.html', icon: 'movie_edit', desc: 'Cut & join video/audio clips' },
-    { group: 'Video Edit', id: 'reframe', name: 'Reframer', href: './reframe.html', icon: 'crop', desc: '16:9 to 9:16 or 1:1 crop + blur' },
-    { group: 'Video Edit', id: 'speed', name: 'Speed Changer', href: './speed.html', icon: 'speed', desc: 'Slow-mo, timelapse & ramps' },
-    { group: 'Video Edit', id: 'collage', name: 'Video Collage', href: './collage.html', icon: 'dashboard', desc: 'Side-by-side & split grids' },
+    { group: 'Video', id: 'trim-merge', name: 'Trim & Merge', href: './trim-merge.html', icon: 'movie_filter', desc: 'Cut & join clips' },
+    { group: 'Video', id: 'reframe', name: 'Reframer', href: './reframe.html', icon: 'aspect_ratio', desc: '9:16 / 1:1 / 4:5 crop' },
+    { group: 'Video', id: 'speed', name: 'Speed Changer', href: './speed.html', icon: 'fast_forward', desc: 'Slow-mo & ramps' },
+    { group: 'Video', id: 'collage', name: 'Video Collage', href: './collage.html', icon: 'view_quilt', desc: 'Split-screen grids' },
 
-    { group: 'Overlays & Motion', id: 'progress-bar', name: 'Progress Bar', href: './progress-bar.html', icon: 'linear_scale', desc: 'Burn retention bars into Shorts' },
-    { group: 'Overlays & Motion', id: 'timer', name: 'Countdown & Timer', href: './timer.html', icon: 'timer', desc: 'Styled animated timers & intros' },
-    { group: 'Overlays & Motion', id: 'thumbnail', name: 'Image Editor', href: './thumbnail.html', icon: 'photo_filter', desc: 'Multi-layer images, text & stickers' },
+    { group: 'Design', id: 'progress-bar', name: 'Progress Bar', href: './progress-bar.html', icon: 'linear_scale', desc: 'Animated bars' },
+    { group: 'Design', id: 'timer', name: 'Timers & Counters', href: './timer.html', icon: 'timer', desc: 'Count down, up & numbers' },
+    { group: 'Design', id: 'thumbnail', name: 'Image Editor', href: './thumbnail.html', icon: 'layers', desc: 'Multi-layer editor' },
 
-    { group: 'Convert & Export', id: 'convert', name: 'Convert & Shrink', href: './convert.html', icon: 'compress', desc: 'Format converter & compressor' },
-    { group: 'Convert & Export', id: 'gif-maker', name: 'GIF Maker', href: './gif-maker.html', icon: 'gif_box', desc: 'Clip to crisp looping GIF' },
-    { group: 'Convert & Export', id: 'upscale', name: 'Upscaler', href: './upscale.html', icon: 'hd', desc: '2x/4x sharpen & upscale media' },
-    { group: 'Convert & Export', id: 'frame-grabber', name: 'Frame Grabber', href: './frame-grabber.html', icon: 'photo_camera', desc: 'Save full-res video frames' }
+    { group: 'Tools', id: 'convert', name: 'Convert & Shrink', href: './convert.html', icon: 'swap_horiz', desc: 'Format & compress' },
+    { group: 'Tools', id: 'gif-maker', name: 'GIF Maker', href: './gif-maker.html', icon: 'gif_box', desc: 'Looping GIFs' },
+    { group: 'Tools', id: 'upscale', name: 'Upscaler', href: './upscale.html', icon: 'auto_fix_high', desc: 'Sharpen & enlarge' },
+    { group: 'Tools', id: 'frame-grabber', name: 'Frame Grabber', href: './frame-grabber.html', icon: 'photo_camera', desc: 'Save video stills' }
   ];
 
   const LOGO_SVG = `<img src="./shared/logo.png" width="24" height="24" alt="" aria-hidden="true" />`;
@@ -40,7 +40,7 @@
         navHtml += `<div class="ht-rail-group">${t.group}</div>`;
       }
       const cls = t.id === activeId ? 'ht-rail-link active' : 'ht-rail-link';
-      navHtml += `<a class="${cls}" href="${t.href}" data-name="${t.name.toLowerCase()} ${t.desc.toLowerCase()}" title="${t.name} - ${t.desc}"><span class="ms sm">${t.icon}</span><span class="ht-label">${t.name}</span></a>`;
+      navHtml += `<a class="${cls}" href="${t.href}" data-name="${t.name.toLowerCase()} ${t.desc.toLowerCase()}" title="${t.name}"><span class="ht-ico-pill"><span class="ms sm">${t.icon}</span></span><span class="ht-label">${t.name}</span></a>`;
     }
 
     rail.innerHTML = `
