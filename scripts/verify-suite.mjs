@@ -44,8 +44,12 @@ try {
 for (const jsRel of ['shared/shell.js', 'shared/ffmpeg-helper.js']) {
   const full = path.join(root, jsRel);
   if (fs.existsSync(full)) {
-    try { new Function(fs.readFileSync(full, 'utf8')); }
+    const code = fs.readFileSync(full, 'utf8');
+    try { new Function(code); }
     catch (err) { fail(jsRel, `JS syntax error: ${err.message}`); }
+    if (jsRel === 'shared/ffmpeg-helper.js' && !code.includes('allowCrossOriginModuleWorkers')) {
+      fail(jsRel, 'Missing cross-origin module worker shim');
+    }
   }
 }
 

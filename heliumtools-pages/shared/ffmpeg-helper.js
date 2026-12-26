@@ -1,6 +1,29 @@
-/* Helium Tools — Lazy FFmpeg.wasm Loader (100% Local Browser Processing) */
+/* Helium Tools - Lazy FFmpeg.wasm Loader (100% Local Browser Processing) */
 (() => {
   'use strict';
+
+  // Route cross-origin ESM workers through a same-origin Blob loader so
+  // @ffmpeg/ffmpeg@0.12.10 can spawn its CDN worker without a SecurityError.
+  (function allowCrossOriginModuleWorkers() {
+    const NativeWorker = window.Worker;
+    if (!NativeWorker || NativeWorker.__heliumPatched) return;
+    function HeliumWorker(url, options) {
+      try {
+        const abs = new URL(String(url), document.baseURI);
+        if (options && options.type === 'module' && abs.origin !== location.origin) {
+          const loader = URL.createObjectURL(
+            new Blob([`import ${JSON.stringify(abs.href)};`], { type: 'text/javascript' })
+          );
+          return new NativeWorker(loader, options);
+        }
+      } catch { /* fall through to native Worker */ }
+      return new NativeWorker(url, options);
+    }
+    HeliumWorker.prototype = NativeWorker.prototype;
+    Object.setPrototypeOf(HeliumWorker, NativeWorker);
+    HeliumWorker.__heliumPatched = true;
+    window.Worker = HeliumWorker;
+  })();
 
   let instance = null;
   let loadPromise = null;
@@ -22,7 +45,7 @@
 
     loadPromise = (async () => {
       try {
-        if (onStatus) onStatus('Loading FFmpeg.wasm engine (~30 MB, cached after first run)…');
+        if (onStatus) onStatus('Loading FFmpeg.wasm engine (~30 MB, cached after first run)...');
         const mod = await import('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js');
         const { FFmpeg } = mod;
         const ff = new FFmpeg();

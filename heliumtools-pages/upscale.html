@@ -724,7 +724,8 @@
           if (fmt === 'mp4') {
             args.push('-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart');
           } else {
-            args.push('-c:v', 'libvpx-vp9', '-crf', '28', '-b:v', '0', '-c:a', 'libopus', '-b:a', '128k');
+            // @ffmpeg/core@0.12.6 traps on libvpx-vp9 and flaky libopus; use VP8 + Vorbis
+        args.push('-c:v', 'libvpx', '-crf', '28', '-b:v', '1500k', '-c:a', 'libvorbis', '-q:a', '4');
           }
           args.push(outName);
           await ff.exec(args);
