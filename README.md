@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>A 100% local, open-source creator suite in your browser.</strong><br />
-  15 fast video, audio &amp; image tools powered by Whisper, FFmpeg.wasm, Rust WebAssembly, Web Audio, and HTML5 Canvas. Zero uploads, zero watermarks, MIT licensed.
+  15 fast video, audio &amp; image tools powered by Whisper, FFmpeg.wasm, Blood WebAssembly, Web Audio, and HTML5 Canvas. Zero uploads, zero watermarks, MIT licensed.
 </p>
 
 <p align="center">

@@ -399,7 +399,7 @@
 </div>
 
 <script src="./shared/shell.js?v=20261226d"></script>
-<script src="./shared/helium-wasm.js?v=20261226b"></script>
+<script src="./shared/helium-wasm.js?v=20261226e"></script>
 <script src="./shared/ffmpeg-helper.js?v=20261226b"></script>
 <script>
 (() => {
@@ -872,7 +872,7 @@
     sctx.drawImage(source, 0, 0, srcW, srcH);
     const src = sctx.getImageData(0, 0, srcW, srcH).data;
 
-    // Fast path: compiled Rust WebAssembly Lanczos-3 kernel!
+    // Fast path: compiled Blood WebAssembly Lanczos-3 kernel!
     if (window.HeliumWasm && window.HeliumWasm.isReady()) {
       const wasmOut = window.HeliumWasm.resizeLanczos3(src, srcW, srcH, dstW, dstH);
       if (wasmOut) {
@@ -964,7 +964,7 @@
       origData = octx.getImageData(0, 0, w, h).data;
     }
 
-    // Fast path: fused Rust WebAssembly bilateral denoise + CAS + contrast + vibrance + blend!
+    // Fast path: fused Blood WebAssembly bilateral denoise + CAS + contrast + vibrance + blend!
     if (window.HeliumWasm && window.HeliumWasm.isReady()) {
       const ok = window.HeliumWasm.enhanceCAS(
         out, w, h, sharpPct, contrastPct, denoisePct, vibPct, origData, blendPct

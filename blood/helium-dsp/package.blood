@@ -9,8 +9,5 @@ Package {
             "compute_rms_peaks"
             "apply_gate_and_normalize"
         ]
-        common: Link {
-            ld_flags: ["--export-memory"]
-        }
     }
 }
