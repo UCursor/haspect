@@ -141,13 +141,18 @@
         </div>
         <div class="ht-topbar-right">
           ${actionsHtml}
-          <a class="btn btn-xs btn-ghost" href="https://github.com/UCursor/helium-tools" target="_blank" rel="noopener" title="Star Helium Tools on GitHub" aria-label="Star Helium Tools on GitHub" style="border-color:var(--line);height:30px;padding:0 11px;">
+          <a class="btn btn-xs" href="https://github.com/UCursor/helium-tools" target="_blank" rel="noopener" title="Star Helium Tools on GitHub" aria-label="Star Helium Tools on GitHub" style="height:32px;padding:0 12px;border-radius:12px;">
             <span class="ms sm" style="color:var(--amber);">star</span>
             <span class="ht-star-label">Star on GitHub</span>
           </a>
-          <button id="htThemeBtn" type="button" class="btn btn-ghost btn-icon" title="Switch Light / Dark Mode" aria-label="Switch Light or Dark Mode" style="width:30px;height:30px;border-color:var(--line);">
-            <span class="ms sm" id="htThemeIcon">${savedTheme === 'light' ? 'dark_mode' : 'light_mode'}</span>
-          </button>
+          <div class="ht-seg" id="htThemeSeg" role="group" aria-label="Color theme" style="padding:2px;border-radius:12px;">
+            <button type="button" data-theme-val="light" class="${savedTheme === 'light' ? 'active' : ''}" style="height:26px;padding:0 9px;border-radius:9px;display:inline-flex;align-items:center;gap:4px;" title="Light Mode">
+              <span class="ms sm">light_mode</span><span class="ht-star-label">Light</span>
+            </button>
+            <button type="button" data-theme-val="dark" class="${savedTheme !== 'light' ? 'active' : ''}" style="height:26px;padding:0 9px;border-radius:9px;display:inline-flex;align-items:center;gap:4px;" title="Dark Mode">
+              <span class="ms sm">dark_mode</span><span class="ht-star-label">Dark</span>
+            </button>
+          </div>
           ${hasRightPanel ? `<button id="htRightCollapseBtn" type="button" class="btn btn-ghost btn-icon ht-right-toggle" title="Toggle right sidebar (])" aria-label="Toggle right sidebar"><span class="ms sm">dock_to_right</span></button>` : ''}
         </div>
       `;
@@ -163,24 +168,24 @@
     root.innerHTML = '';
     root.appendChild(layout);
 
-    // Light / Dark Mode toggle
-    const themeBtn = document.getElementById('htThemeBtn');
-    const themeIcon = document.getElementById('htThemeIcon');
-    if (themeBtn) {
-      themeBtn.onclick = () => {
-        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-        if (isLight) {
-          document.documentElement.removeAttribute('data-theme');
-          try { localStorage.setItem('ht-theme', 'dark'); } catch {}
-          if (themeIcon) themeIcon.textContent = 'light_mode';
-          toast('Dark mode');
-        } else {
+    // Light / Dark Mode segmented switch
+    const themeSeg = document.getElementById('htThemeSeg');
+    if (themeSeg) {
+      themeSeg.addEventListener('click', e => {
+        const b = e.target.closest('button[data-theme-val]');
+        if (!b) return;
+        const val = b.dataset.themeVal;
+        themeSeg.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+        if (val === 'light') {
           document.documentElement.setAttribute('data-theme', 'light');
           try { localStorage.setItem('ht-theme', 'light'); } catch {}
-          if (themeIcon) themeIcon.textContent = 'dark_mode';
           toast('Light mode');
+        } else {
+          document.documentElement.removeAttribute('data-theme');
+          try { localStorage.setItem('ht-theme', 'dark'); } catch {}
+          toast('Dark mode');
         }
-      };
+      });
     }
 
     // Collapse toggle (left sidebar)

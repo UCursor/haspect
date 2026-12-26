@@ -13,9 +13,9 @@
   --muted: #787e8d;
   --amber: #f59e0b;
   --danger: #ef4444;
-  --r-lg: 14px;
-  --r-md: 10px;
-  --r-sm: 8px;
+  --r-lg: 20px;
+  --r-md: 14px;
+  --r-sm: 10px;
   --rail-w: 236px;
   --rail-collapsed: 58px;
   --hdr-h: 50px;
@@ -324,9 +324,9 @@ html, body {
 .ht-topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .ht-topbar-title {
   font-family: var(--font-display);
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
   margin: 0;
   white-space: nowrap;
   overflow: hidden;
@@ -385,6 +385,7 @@ html, body {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
+  corner-shape: squircle;
   padding: 18px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
 }
@@ -418,8 +419,8 @@ html, body {
   border: 1px solid var(--line2);
   background: var(--ctrl);
   color: var(--ink);
-  font-family: var(--font-ui);
-  font-size: 12.5px;
+  font-family: var(--font-display);
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   text-decoration: none;
