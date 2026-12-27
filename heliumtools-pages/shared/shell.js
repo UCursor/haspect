@@ -290,16 +290,23 @@
     if (title) {
       const topbar = document.createElement('header');
       topbar.className = 'ht-topbar';
+      const isHome = activeId === 'home';
+      const exploreHref = isHome ? '#tools' : routeFor('/', './index.html');
       topbar.innerHTML = `
         <div class="ht-topbar-left">
           <button id="htMobMenuBtn" type="button" class="btn btn-ghost btn-icon ht-mob-menu" aria-label="Open tools menu">
             <span class="ms">menu</span>
           </button>
+          <a class="ht-topbar-logo" href="${routeFor('/', './index.html')}" aria-label="Helium Tools Home">${LOGO_SVG}</a>
           <h1 class="ht-topbar-title">${title}</h1>
           ${subtitle ? `<span class="ht-topbar-sub">${subtitle}</span>` : ''}
         </div>
         <div class="ht-topbar-right">
           ${actionsHtml}
+          <a id="htExploreBtn" class="btn btn-xs ht-explore-btn" href="${exploreHref}" title="Explore all 15 tools" style="height:30px;padding:0 10px;border-radius:9px;">
+            <span class="ms sm">explore</span>
+            <span class="ht-star-label">Explore</span>
+          </a>
           <a class="btn btn-xs" href="https://github.com/UCursor/helium-tools" target="_blank" rel="noopener" title="Star Helium Tools on GitHub" aria-label="Star Helium Tools on GitHub" style="height:30px;padding:0 10px;border-radius:9px;">
             <span class="ms sm" style="color:var(--amber);">star</span>
             <span class="ht-star-label">Star on GitHub</span>
@@ -693,6 +700,10 @@
     if (titleEl && title) titleEl.textContent = title;
     const subEl = layout.querySelector('.ht-topbar-sub');
     if (subEl) subEl.textContent = subtitle || '';
+    const exploreBtn = document.getElementById('htExploreBtn');
+    if (exploreBtn) {
+      exploreBtn.setAttribute('href', activeId === 'home' ? '#tools' : routeFor('/', './index.html'));
+    }
     const rightGroup = layout.querySelector('.ht-topbar-right');
     const content = layout.querySelector('.ht-page');
     const hasRightPanel = Boolean(content && content.querySelector('.ht-workspace > :nth-child(2)'));
@@ -897,6 +908,14 @@
       const a = e.target.closest && e.target.closest('a[href]');
       if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
       const raw = a.getAttribute('href');
+      if (raw && raw.startsWith('#')) {
+        const targetEl = document.querySelector(raw);
+        if (targetEl) {
+          e.preventDefault();
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        return;
+      }
       const u = isSpaEligibleUrl(raw);
       if (!u) return;
       e.preventDefault();

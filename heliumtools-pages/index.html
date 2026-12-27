@@ -102,54 +102,143 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800;125,900&family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800;125,900&family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" /></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block" />
-<link rel="stylesheet" href="./shared/studio.css?v=20261227k" />
+<link rel="stylesheet" href="./shared/studio.css?v=20261227l" />
 <style>
   .ht-page {
     max-width: 1120px;
-    padding: 28px 28px 36px;
-    gap: 22px;
+    padding: 20px 28px 44px;
+    gap: 24px;
   }
 
-  /* Open header - big, broad Helium Tools masthead with no box or bloat */
-  .home-head {
+  /* Centered editorial hero matching the user's mockup + subtle ordered Bayer dither aura */
+  .home-hero {
+    position: relative;
+    min-height: clamp(320px, 50vh, 430px);
+    padding: clamp(44px, 7vh, 76px) 20px clamp(40px, 6vh, 64px);
     display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 18px 24px;
-    padding-top: 6px;
-  }
-  .home-head-left {
-    display: flex;
-    align-items: flex-start;
-    gap: 16px;
-    min-width: 0;
-  }
-  .home-head-left img {
-    width: 50px;
-    height: 50px;
-    margin-top: 1px;
-    border-radius: 14px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 22px;
     corner-shape: squircle;
-    flex-shrink: 0;
   }
-  .home-title {
+  /* Crisp 4px ordered dither pattern halo behind hero (no muddy blur, pure dither) */
+  .home-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      radial-gradient(circle, rgba(96, 114, 255, 0.34) 1px, transparent 1px),
+      radial-gradient(circle, rgba(96, 114, 255, 0.22) 1px, transparent 1px);
+    background-size: 8px 8px;
+    background-position: 0 0, 4px 4px;
+    -webkit-mask-image: radial-gradient(72% 78% at 50% 56%, #000 0%, rgba(0,0,0,0.45) 48%, transparent 82%);
+    mask-image: radial-gradient(72% 78% at 50% 56%, #000 0%, rgba(0,0,0,0.45) 48%, transparent 82%);
+  }
+  :root[data-theme="light"] .home-hero::before {
+    background-image:
+      radial-gradient(circle, rgba(64, 80, 208, 0.26) 1px, transparent 1px),
+      radial-gradient(circle, rgba(64, 80, 208, 0.16) 1px, transparent 1px);
+    background-size: 8px 8px;
+    background-position: 0 0, 4px 4px;
+  }
+  .home-hero::after {
+    content: '';
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent-line), transparent);
+    pointer-events: none;
+  }
+  .hero-title {
     margin: 0;
+    max-width: 960px;
     font-family: 'Archivo', var(--font-display);
     font-variation-settings: 'wdth' 125, 'wght' 800;
     font-stretch: 125%;
-    font-size: clamp(2.05rem, 4.4vw, 3.35rem);
+    font-size: clamp(2.15rem, 5.1vw, 3.85rem);
     font-weight: 800;
-    letter-spacing: -0.02em;
-    line-height: 0.96;
+    letter-spacing: -0.024em;
+    line-height: 1.04;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  .hero-sub {
+    margin: 18px 0 0;
+    max-width: 580px;
+    font-family: var(--font-ui);
+    font-size: clamp(1rem, 1.55vw, 1.2rem);
+    font-weight: 400;
+    line-height: 1.55;
+    color: var(--ink2);
+    text-wrap: balance;
+  }
+  .hero-actions {
+    margin-top: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+  .hero-btn {
+    height: 44px;
+    padding: 0 20px;
+    border-radius: 12px;
+    corner-shape: squircle;
+    font-family: var(--font-display);
+    font-size: 13.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 140ms ease, background 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+  }
+  .hero-btn:hover { transform: translateY(-1px); }
+  .hero-btn-primary {
+    background: var(--accent);
+    color: #ffffff;
+    border: 1px solid var(--accent-2);
+    box-shadow: 0 10px 26px rgba(64, 80, 208, 0.34);
+  }
+  .hero-btn-primary:hover {
+    background: #4658f5;
+    box-shadow: 0 14px 32px rgba(64, 80, 208, 0.44);
+  }
+  .hero-btn-ai {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line2);
+  }
+  .hero-btn-ai:hover {
+    background: var(--surface2);
+    border-color: var(--accent-line);
+  }
+  .hero-btn-ai.copied {
+    background: var(--accent-soft);
+    border-color: var(--accent-line);
     color: var(--ink);
   }
-  .home-sub {
-    margin: 7px 0 0;
-    max-width: 680px;
-    font-size: 13.5px;
-    line-height: 1.5;
-    color: var(--ink2);
+
+  /* Tools anchor toolbar (filters left, search right) */
+  .home-toolbar {
+    scroll-margin-top: 66px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
   }
 
   .home-search {
@@ -204,8 +293,6 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 4px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--line);
   }
   .f-chip {
     height: 28px;
@@ -582,12 +669,13 @@
     .dir-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 680px) {
-    .ht-page { padding: 18px 14px 32px; }
-    .home-head { align-items: flex-start; gap: 14px; }
-    .home-head-left { gap: 12px; }
-    .home-head-left img { width: 42px; height: 42px; border-radius: 12px; }
-    .home-title { font-size: clamp(1.8rem, 8.2vw, 2.3rem); }
-    .home-sub { font-size: 13px; }
+    .ht-page { padding: 14px 14px 32px; gap: 18px; }
+    .home-hero { min-height: 290px; padding: 36px 12px 32px; }
+    .hero-title { font-size: clamp(1.85rem, 8.2vw, 2.45rem); }
+    .hero-sub { font-size: 14.5px; margin-top: 14px; }
+    .hero-actions { width: 100%; margin-top: 22px; gap: 10px; }
+    .hero-btn { flex: 1; justify-content: center; min-width: 140px; padding: 0 12px; font-size: 12.5px; white-space: nowrap; }
+    .home-toolbar { flex-direction: column; align-items: stretch; }
     .home-search { width: 100%; }
     .wobble-grid { grid-template-columns: minmax(0, 1fr); }
     .wobble-card.wc-wide,
@@ -603,22 +691,29 @@
 </head>
 <body>
 <div id="ht-app">
-  <header class="home-head">
-    <div class="home-head-left">
-      <img src="./shared/logo.png" width="50" height="50" alt="" aria-hidden="true" />
-      <div>
-        <h2 class="home-title">Helium Tools</h2>
-        <p class="home-sub">Free, open-source video, audio &amp; image tools that run right in your browser with zero uploads. For example, drop in a clip to auto-generate captions, cut silence, upscale to 4x, or export transparent timers.</p>
-      </div>
+  <section class="home-hero" aria-label="Helium Tools overview">
+    <h2 class="hero-title">Edit Anything in Your Browser</h2>
+    <p class="hero-sub">Every creator tool you need, open source<br />and running locally in your browser.</p>
+    <div class="hero-actions">
+      <a href="#tools" class="hero-btn hero-btn-primary">
+        <span class="ms sm" aria-hidden="true">explore</span>
+        <span>Explore tools</span>
+      </a>
+      <button type="button" id="copyAiPromptBtn" class="hero-btn hero-btn-ai">
+        <span class="ms sm" aria-hidden="true">content_copy</span>
+        <span id="copyAiPromptTxt">Copy AI prompt</span>
+      </button>
     </div>
+  </section>
+
+  <div class="home-toolbar" id="tools">
+    <div class="home-filters" id="catFilters" role="tablist" aria-label="Filter by category"></div>
     <div class="home-search">
       <span class="ms sm">search</span>
       <input id="toolSearch" type="search" placeholder="Search tools or /path..." aria-label="Search tools" autocomplete="off" />
       <span class="home-kbd" aria-hidden="true">Ctrl K</span>
     </div>
-  </header>
-
-  <div class="home-filters" id="catFilters" role="tablist" aria-label="Filter by category"></div>
+  </div>
 
   <div class="home-sec-head" id="featHead">
     <h3 class="home-sec-title">Featured tools</h3>
@@ -643,16 +738,68 @@
   </footer>
 </div>
 
-<script src="./shared/shell.js?v=20261227k"></script>
+<script src="./shared/shell.js?v=20261227l"></script>
 <script>
 (() => {
   'use strict';
 
   HeliumShell.mountShell({
     activeId: 'home',
-    title: 'Home',
-    subtitle: 'Creator suite'
+    title: 'Helium Tools',
+    subtitle: 'Open-source creator suite'
   });
+
+  const AI_PROMPT = [
+    'I am using Helium Tools (https://helium-tools.pages.dev), a free, open-source (MIT) suite of 15 local in-browser creator tools with zero uploads:',
+    '- /captions (Auto Captions): local Whisper transcription, 31 styles, 14 animations, Arabic/RTL, alpha export',
+    '- /upscale (AI Upscaler): Swin2SR 2x/4x AI + Blood WebAssembly Lanczos-3 & CAS sharpening',
+    '- /image-editor (Image Editor): multi-layer images, text, badges, custom fonts, transparent PNG',
+    '- /timer (Timers & Counters): countdowns, count-ups, numeric counters, custom layers, no-BG WebM',
+    '- /audio-clean (Audio Cleaner): denoise, EQ, noise gate, -14 LUFS normalization',
+    '- /silence-cut (Silence Cutter): automatic jump-cut dead air removal with EDL/SRT/media export',
+    '- /waveform (Waveform & Extract): audio track extraction & reactive waveform visuals',
+    '- /trim-merge (Trim & Merge): cut and stitch video/audio clips',
+    '- /reframe (Reframer): 16:9 to 9:16, 1:1 or 4:5 with blur fill',
+    '- /speed (Speed Changer): slow-mo, timelapse & speed changes',
+    '- /collage (Video Collage): side-by-side, stacked & 2x2 split-screen layouts',
+    '- /progress-bar (Progress Bar): standalone or video retention bars with alpha export',
+    '- /convert (Convert & Shrink): format conversion & target-MB compression',
+    '- /gif-maker (GIF Maker): palette-optimized looping & boomerang GIFs',
+    '- /frame-grabber (Frame Grabber): frame-by-frame full-res still captures',
+    '',
+    'Help me pick the right Helium Tools workflow for my editing task and give me step-by-step settings.'
+  ].join('\n');
+
+  const copyAiBtn = document.getElementById('copyAiPromptBtn');
+  const copyAiTxt = document.getElementById('copyAiPromptTxt');
+  if (copyAiBtn) {
+    let resetTimer = 0;
+    copyAiBtn.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(AI_PROMPT);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = AI_PROMPT;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      copyAiBtn.classList.add('copied');
+      const ico = copyAiBtn.querySelector('.ms');
+      if (ico) ico.textContent = 'check';
+      if (copyAiTxt) copyAiTxt.textContent = 'Copied for AI!';
+      HeliumShell.toast('AI prompt copied to clipboard');
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(() => {
+        copyAiBtn.classList.remove('copied');
+        if (ico) ico.textContent = 'content_copy';
+        if (copyAiTxt) copyAiTxt.textContent = 'Copy AI prompt';
+      }, 2200);
+    };
+  }
 
   const CATEGORIES = ['All', 'Audio', 'Video', 'Design', 'Export'];
 

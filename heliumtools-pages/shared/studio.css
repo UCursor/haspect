@@ -519,6 +519,22 @@ html, body {
   z-index: 40;
 }
 .ht-topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ht-topbar-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 7px;
+  overflow: hidden;
+  transition: transform 140ms ease;
+}
+.ht-topbar-logo:hover { transform: scale(1.05); }
+.ht-topbar-logo img {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+}
 .ht-topbar-title {
   font-family: var(--font-display);
   font-size: 16px;
