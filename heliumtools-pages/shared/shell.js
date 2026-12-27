@@ -245,8 +245,18 @@
   function mountShell({ activeId, title, subtitle, actionsHtml = '' }) {
     mountUnifiedDitherShader();
     activeServiceId = sanitizeSlug(activeId || 'suite');
+
+    // In-place SPA update: keep sidebar, topbar, and live WebGL shader mounted!
+    if (window.__htSpaSwapping && document.querySelector('.ht-layout')) {
+      updateShellInPlace({ activeId, title, subtitle, actionsHtml });
+      return;
+    }
+
     const root = document.getElementById('ht-app') || document.body;
     const existingChildren = Array.from(root.childNodes);
+
+    // Tag initial page-scoped <style> blocks so SPA navigation swaps them cleanly
+    document.head.querySelectorAll('style:not([data-ht-page])').forEach(st => st.setAttribute('data-ht-page', '1'));
 
     const layout = document.createElement('div');
     layout.className = 'ht-layout';
@@ -383,25 +393,10 @@
     scrim.onclick = () => layout.classList.remove('mob-open');
 
     // Track recently used tool (for Command Palette quick access)
-    if (activeId && activeId !== 'home') {
-      try {
-        const prev = JSON.parse(localStorage.getItem('ht-recent') || '[]').filter(x => x !== activeId);
-        prev.unshift(activeId);
-        localStorage.setItem('ht-recent', JSON.stringify(prev.slice(0, 5)));
-      } catch {}
-    }
+    recordRecent(activeId);
 
-    // Prefetch sibling tool pages on hover for instant unified app-switching feel
-    rail.querySelectorAll('.ht-rail-link').forEach(link => {
-      link.addEventListener('pointerenter', () => {
-        const href = link.getAttribute('href');
-        if (!href || document.querySelector(`link[rel="prefetch"][href="${href}"]`)) return;
-        const pf = document.createElement('link');
-        pf.rel = 'prefetch';
-        pf.href = href;
-        document.head.appendChild(pf);
-      }, { once: true });
-    });
+    // Bind zero-refresh SPA router + hover prefetch once
+    initSpaRouter();
 
     // Quick tool filter
     const search = document.getElementById('htRailSearch');
@@ -518,7 +513,7 @@
       if (!item) return;
       closeCommandPalette();
       if (item.run) item.run();
-      else if (item.href) window.location.href = item.href;
+      else if (item.href) navigateSpa(item.href);
     };
 
     inp.addEventListener('input', () => { sel = 0; render(); });
@@ -664,5 +659,251 @@
     });
   }
 
-  window.HeliumShell = { TOOLS, mountShell, openCommandPalette, toast, saveBlob, makeFilename, fmtTime, fmtBytes, wireDropzone, LOGO_SVG };
+  // --- Zero-Refresh Same-Origin SPA Router (keeps sidebar + WebGL shader alive!) ---
+  const pageCache = new Map();
+  let loadedExternalScripts = null;
+  let activePageCleanups = [];
+  let spaBusy = false;
+
+  function recordRecent(activeId) {
+    if (!activeId || activeId === 'home') return;
+    try {
+      const prev = JSON.parse(localStorage.getItem('ht-recent') || '[]').filter(x => x !== activeId);
+      prev.unshift(activeId);
+      localStorage.setItem('ht-recent', JSON.stringify(prev.slice(0, 5)));
+    } catch {}
+  }
+
+  function updateShellInPlace({ activeId, title, subtitle }) {
+    const layout = document.querySelector('.ht-layout');
+    if (!layout) return;
+    layout.querySelectorAll('.ht-rail-link').forEach(a => {
+      const isAct = a.dataset.id === activeId;
+      a.classList.toggle('active', isAct);
+    });
+    const titleEl = layout.querySelector('.ht-topbar-title');
+    if (titleEl && title) titleEl.textContent = title;
+    const subEl = layout.querySelector('.ht-topbar-sub');
+    if (subEl) subEl.textContent = subtitle || '';
+    const rightGroup = layout.querySelector('.ht-topbar-right');
+    const content = layout.querySelector('.ht-page');
+    const hasRightPanel = Boolean(content && content.querySelector('.ht-workspace > :nth-child(2)'));
+    let rightBtn = document.getElementById('htRightCollapseBtn');
+    if (hasRightPanel && !rightBtn && rightGroup) {
+      rightBtn = document.createElement('button');
+      rightBtn.id = 'htRightCollapseBtn';
+      rightBtn.type = 'button';
+      rightBtn.className = 'btn btn-ghost btn-icon ht-right-toggle';
+      rightBtn.title = 'Toggle right sidebar (])';
+      rightBtn.setAttribute('aria-label', 'Toggle right sidebar');
+      rightBtn.innerHTML = '<span class="ms sm">dock_to_right</span>';
+      rightBtn.onclick = () => {
+        const col = layout.classList.toggle('right-collapsed');
+        try { localStorage.setItem('ht-right-collapsed', col ? '1' : '0'); } catch {}
+        rightBtn.classList.toggle('active', col);
+        window.dispatchEvent(new Event('resize'));
+      };
+      rightGroup.appendChild(rightBtn);
+    } else if (rightBtn) {
+      rightBtn.hidden = !hasRightPanel;
+    }
+    layout.classList.remove('mob-open');
+    recordRecent(activeId);
+  }
+
+  function isSpaEligibleUrl(rawHref) {
+    if (!rawHref) return null;
+    try {
+      const u = new URL(rawHref, location.href);
+      if (u.origin !== location.origin) return null;
+      const p = u.pathname.replace(/\/+$/, '') || '/';
+      // Captions is a large standalone studio: let it navigate natively with View Transitions
+      if (p === '/captions' || p.endsWith('/captions.html')) return null;
+      const match = TOOLS.find(t => {
+        if (t.id === 'captions') return false;
+        const slugPath = t.slug === '/' ? '/' : t.slug;
+        const htmlFile = t.id === 'home' ? '/index.html' : '/' + t.id + '.html';
+        return p === slugPath || p === htmlFile || (t.id === 'thumbnail' && p === '/thumbnail.html');
+      });
+      if (!match) return null;
+      return u.href;
+    } catch {
+      return null;
+    }
+  }
+
+  async function fetchPageHtml(url) {
+    const key = url.split('#')[0];
+    if (pageCache.has(key)) return pageCache.get(key);
+    const resp = await fetch(key, { credentials: 'same-origin' });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const html = await resp.text();
+    pageCache.set(key, html);
+    return html;
+  }
+
+  function ensureExternalScript(src) {
+    if (!loadedExternalScripts) {
+      loadedExternalScripts = new Set(
+        Array.from(document.scripts).map(s => {
+          const raw = s.getAttribute('src') || '';
+          return raw ? raw.split('?')[0].replace(/^\.\//, '') : '';
+        }).filter(Boolean)
+      );
+    }
+    const norm = src.split('?')[0].replace(/^\.\//, '');
+    if (loadedExternalScripts.has(norm) || norm.endsWith('shell.js')) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const el = document.createElement('script');
+      el.src = src;
+      el.onload = () => { loadedExternalScripts.add(norm); resolve(); };
+      el.onerror = () => reject(new Error(`Failed to load ${src}`));
+      document.head.appendChild(el);
+    });
+  }
+
+  function runWithTrackedListeners(fn) {
+    const origDocAdd = document.addEventListener.bind(document);
+    const origWinAdd = window.addEventListener.bind(window);
+    const cleanups = [];
+    document.addEventListener = function(type, listener, options) {
+      origDocAdd(type, listener, options);
+      cleanups.push(() => document.removeEventListener(type, listener, options));
+    };
+    window.addEventListener = function(type, listener, options) {
+      origWinAdd(type, listener, options);
+      cleanups.push(() => window.removeEventListener(type, listener, options));
+    };
+    try {
+      fn();
+    } finally {
+      document.addEventListener = origDocAdd;
+      window.addEventListener = origWinAdd;
+    }
+    return cleanups;
+  }
+
+  async function navigateSpa(href, push = true) {
+    const targetUrl = isSpaEligibleUrl(href);
+    if (!targetUrl) {
+      window.location.href = href;
+      return;
+    }
+    if (push && targetUrl.split('#')[0] === location.href.split('#')[0]) return;
+    if (spaBusy) return;
+    spaBusy = true;
+
+    const mainEl = document.querySelector('.ht-page');
+    if (mainEl) mainEl.classList.add('ht-swapping');
+
+    try {
+      const [html] = await Promise.all([
+        fetchPageHtml(targetUrl),
+        new Promise(r => setTimeout(r, 90))
+      ]);
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const nextApp = doc.getElementById('ht-app');
+      if (!nextApp || !mainEl) {
+        window.location.href = targetUrl;
+        return;
+      }
+
+      // Clean up previous SPA page's global listeners & media streams
+      while (activePageCleanups.length) {
+        try { activePageCleanups.pop()(); } catch {}
+      }
+
+      // Swap page-scoped styles
+      document.head.querySelectorAll('style[data-ht-page]').forEach(s => s.remove());
+      doc.head.querySelectorAll('style').forEach(st => {
+        const clone = document.createElement('style');
+        clone.setAttribute('data-ht-page', '1');
+        clone.textContent = st.textContent;
+        document.head.appendChild(clone);
+      });
+
+      // Update title + swap main content without touching sidebar/topbar/WebGL shader!
+      document.title = doc.title;
+      mainEl.innerHTML = nextApp.innerHTML;
+      mainEl.scrollTop = 0;
+      window.scrollTo(0, 0);
+
+      if (push) history.pushState({ htSpa: true }, '', targetUrl);
+
+      // Load any missing shared helper script once (ffmpeg-helper.js, helium-wasm.js)
+      const extSrcs = Array.from(doc.querySelectorAll('script[src]')).map(s => s.getAttribute('src'));
+      for (const src of extSrcs) {
+        if (src && !src.includes('shell.js') && /^(\.\/|\/)?shared\//.test(src)) {
+          await ensureExternalScript(src);
+        }
+      }
+
+      // Run target page's inline IIFE script cleanly in place
+      const inlineScripts = Array.from(doc.querySelectorAll('script:not([src])'))
+        .filter(s => !/ld\+json/i.test(s.getAttribute('type') || ''));
+
+      window.__htSpaSwapping = true;
+      try {
+        const newCleanups = [];
+        for (const s of inlineScripts) {
+          const code = s.textContent || '';
+          const c = runWithTrackedListeners(() => {
+            new Function(code)();
+          });
+          newCleanups.push(...c);
+        }
+        activePageCleanups = newCleanups;
+      } finally {
+        window.__htSpaSwapping = false;
+      }
+    } catch (err) {
+      console.warn('[HeliumSPA] Fallback navigation:', err);
+      window.location.href = targetUrl;
+    } finally {
+      if (mainEl) requestAnimationFrame(() => mainEl.classList.remove('ht-swapping'));
+      spaBusy = false;
+    }
+  }
+
+  function initSpaRouter() {
+    if (window.__htSpaBound) return;
+    window.__htSpaBound = true;
+
+    // Seed data-id on rail links once
+    document.querySelectorAll('.ht-rail-link').forEach((a, i) => {
+      if (TOOLS[i]) a.dataset.id = TOOLS[i].id;
+    });
+
+    // Prefetch internal pages on hover (0ms instant clicks!)
+    document.addEventListener('pointerenter', e => {
+      const a = e.target.closest && e.target.closest('a[href]');
+      if (!a) return;
+      const u = isSpaEligibleUrl(a.getAttribute('href'));
+      if (u) fetchPageHtml(u).catch(() => {});
+    }, true);
+
+    // Intercept clicks for zero-refresh transitions
+    document.addEventListener('click', e => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target.closest && e.target.closest('a[href]');
+      if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
+      const raw = a.getAttribute('href');
+      const u = isSpaEligibleUrl(raw);
+      if (!u) return;
+      e.preventDefault();
+      navigateSpa(u, true);
+    });
+
+    // Support browser Back / Forward instantaneously too
+    window.addEventListener('popstate', () => {
+      if (isSpaEligibleUrl(location.href)) navigateSpa(location.href, false);
+    });
+  }
+
+  function buildLink(id) {
+    const t = TOOLS.find(x => x.id === id);
+    return t ? t.href : './index.html';
+  }
+
+  window.HeliumShell = { TOOLS, mountShell, navigateSpa, buildLink, openCommandPalette, toast, saveBlob, makeFilename, fmtTime, fmtBytes, wireDropzone, LOGO_SVG };
 })();
