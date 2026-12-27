@@ -6,26 +6,26 @@
   const routeFor = (slug, fallback) => PRETTY_HOST ? slug : fallback;
 
   const TOOLS = [
-    { group: 'Suite', id: 'home', name: 'Home', slug: '/', href: routeFor('/', './index.html'), icon: 'apps', desc: 'All tools' },
+    { group: 'Suite', id: 'home', name: 'Home', slug: '/', href: routeFor('/', './index.html'), icon: 'grid_view', desc: 'All tools' },
 
-    { group: 'Audio & Text', id: 'captions', name: 'Auto Captions', slug: '/captions', href: routeFor('/captions', './captions.html'), icon: 'subtitles', desc: 'Subtitles & styles' },
-    { group: 'Audio & Text', id: 'audio-clean', name: 'Audio Cleaner', slug: '/audio-clean', href: routeFor('/audio-clean', './audio-clean.html'), icon: 'tune', desc: 'EQ, gate & LUFS' },
+    { group: 'Audio & Text', id: 'captions', name: 'Auto Captions', slug: '/captions', href: routeFor('/captions', './captions.html'), icon: 'closed_caption', desc: 'Subtitles & styles', featured: true },
+    { group: 'Audio & Text', id: 'audio-clean', name: 'Audio Cleaner', slug: '/audio-clean', href: routeFor('/audio-clean', './audio-clean.html'), icon: 'equalizer', desc: 'EQ, gate & LUFS' },
     { group: 'Audio & Text', id: 'silence-cut', name: 'Silence Cutter', slug: '/silence-cut', href: routeFor('/silence-cut', './silence-cut.html'), icon: 'content_cut', desc: 'Jump-cut pauses' },
     { group: 'Audio & Text', id: 'waveform', name: 'Waveform', slug: '/waveform', href: routeFor('/waveform', './waveform.html'), icon: 'graphic_eq', desc: 'Extract & visualize' },
 
-    { group: 'Video', id: 'trim-merge', name: 'Trim & Merge', slug: '/trim-merge', href: routeFor('/trim-merge', './trim-merge.html'), icon: 'movie_filter', desc: 'Cut & join clips' },
-    { group: 'Video', id: 'reframe', name: 'Reframer', slug: '/reframe', href: routeFor('/reframe', './reframe.html'), icon: 'aspect_ratio', desc: '9:16 / 1:1 / 4:5 crop' },
-    { group: 'Video', id: 'speed', name: 'Speed Changer', slug: '/speed', href: routeFor('/speed', './speed.html'), icon: 'fast_forward', desc: 'Slow-mo & ramps' },
-    { group: 'Video', id: 'collage', name: 'Video Collage', slug: '/collage', href: routeFor('/collage', './collage.html'), icon: 'view_quilt', desc: 'Split-screen grids' },
+    { group: 'Video', id: 'trim-merge', name: 'Trim & Merge', slug: '/trim-merge', href: routeFor('/trim-merge', './trim-merge.html'), icon: 'movie_edit', desc: 'Cut & join clips' },
+    { group: 'Video', id: 'reframe', name: 'Reframer', slug: '/reframe', href: routeFor('/reframe', './reframe.html'), icon: 'crop', desc: '9:16 / 1:1 / 4:5 crop' },
+    { group: 'Video', id: 'speed', name: 'Speed Changer', slug: '/speed', href: routeFor('/speed', './speed.html'), icon: 'speed', desc: 'Slow-mo & ramps' },
+    { group: 'Video', id: 'collage', name: 'Video Collage', slug: '/collage', href: routeFor('/collage', './collage.html'), icon: 'splitscreen', desc: 'Split-screen grids' },
 
     { group: 'Design', id: 'progress-bar', name: 'Progress Bar', slug: '/progress-bar', href: routeFor('/progress-bar', './progress-bar.html'), icon: 'linear_scale', desc: 'Animated bars' },
-    { group: 'Design', id: 'timer', name: 'Timers & Counters', slug: '/timer', href: routeFor('/timer', './timer.html'), icon: 'timer', desc: 'Count down, up & numbers' },
-    { group: 'Design', id: 'thumbnail', name: 'Image Editor', slug: '/image-editor', href: routeFor('/image-editor', './thumbnail.html'), icon: 'layers', desc: 'Multi-layer editor' },
+    { group: 'Design', id: 'timer', name: 'Timers & Counters', slug: '/timer', href: routeFor('/timer', './timer.html'), icon: 'timer', desc: 'Count down, up & numbers', featured: true },
+    { group: 'Design', id: 'thumbnail', name: 'Image Editor', slug: '/image-editor', href: routeFor('/image-editor', './thumbnail.html'), icon: 'layers', desc: 'Multi-layer editor', featured: true },
 
-    { group: 'Tools', id: 'convert', name: 'Convert & Shrink', slug: '/convert', href: routeFor('/convert', './convert.html'), icon: 'swap_horiz', desc: 'Format & compress' },
-    { group: 'Tools', id: 'gif-maker', name: 'GIF Maker', slug: '/gif-maker', href: routeFor('/gif-maker', './gif-maker.html'), icon: 'gif_box', desc: 'Looping GIFs' },
-    { group: 'Tools', id: 'upscale', name: 'Upscaler', slug: '/upscale', href: routeFor('/upscale', './upscale.html'), icon: 'auto_fix_high', desc: 'Sharpen & enlarge' },
-    { group: 'Tools', id: 'frame-grabber', name: 'Frame Grabber', slug: '/frame-grabber', href: routeFor('/frame-grabber', './frame-grabber.html'), icon: 'photo_camera', desc: 'Save video stills' }
+    { group: 'Export', id: 'convert', name: 'Convert & Shrink', slug: '/convert', href: routeFor('/convert', './convert.html'), icon: 'sync_alt', desc: 'Format & compress' },
+    { group: 'Export', id: 'gif-maker', name: 'GIF Maker', slug: '/gif-maker', href: routeFor('/gif-maker', './gif-maker.html'), icon: 'gif_box', desc: 'Looping GIFs' },
+    { group: 'Export', id: 'upscale', name: 'Upscaler', slug: '/upscale', href: routeFor('/upscale', './upscale.html'), icon: 'auto_awesome', desc: 'Sharpen & enlarge', featured: true },
+    { group: 'Export', id: 'frame-grabber', name: 'Frame Grabber', slug: '/frame-grabber', href: routeFor('/frame-grabber', './frame-grabber.html'), icon: 'screenshot', desc: 'Save video stills' }
   ];
 
   const LOGO_SVG = `<img src="./shared/logo.png" width="24" height="24" alt="" aria-hidden="true" />`;
@@ -40,25 +40,27 @@
     for (const t of TOOLS) {
       if (t.group !== lastGroup) {
         lastGroup = t.group;
-        navHtml += `<div class="ht-rail-group">${t.group}</div>`;
+        navHtml += `<div class="ht-rail-group" data-group="${t.group}">${t.group}</div>`;
       }
       const cls = t.id === activeId ? 'ht-rail-link active' : 'ht-rail-link';
-      navHtml += `<a class="${cls}" href="${t.href}" data-name="${t.name.toLowerCase()} ${t.desc.toLowerCase()} ${t.slug}" title="${t.name}"><span class="ht-ico-pill"><span class="ms sm">${t.icon}</span></span><span class="ht-label">${t.name}</span></a>`;
+      const starDot = t.featured ? '<span class="ht-feat-dot" aria-hidden="true" title="Featured"></span>' : '';
+      navHtml += `<a class="${cls}" data-id="${t.id}" data-group="${t.group}" href="${t.href}" data-name="${t.name.toLowerCase()} ${t.desc.toLowerCase()} ${t.slug}" title="${t.name}"><span class="ht-ico-pill"><span class="ms sm">${t.icon}</span></span><span class="ht-label">${t.name}</span>${starDot}</a>`;
     }
 
     rail.innerHTML = `
       <div class="ht-rail-head">
-        <a class="ht-brand" href="./index.html">${LOGO_SVG}<span>Helium Tools</span></a>
+        <a class="ht-brand" href="${routeFor('/', './index.html')}">${LOGO_SVG}<span>Helium Tools</span></a>
         <button id="htCollapseBtn" type="button" class="btn btn-ghost btn-icon" title="Collapse sidebar" aria-label="Collapse sidebar">
           <span class="ms sm">dock_to_left</span>
         </button>
       </div>
       <div class="ht-rail-search">
-        <input id="htRailSearch" type="search" placeholder="Jump to tool…" aria-label="Filter tools" />
+        <span class="ms sm ht-rail-search-ico" aria-hidden="true">search</span>
+        <input id="htRailSearch" type="search" placeholder="Jump to tool..." aria-label="Filter tools" />
       </div>
       <nav class="ht-rail-nav">${navHtml}</nav>
       <div class="ht-rail-foot">
-        <a href="https://github.com/UCursor/helium-tools" target="_blank" rel="noopener" title="MIT License · GitHub"><span class="ht-foot-text">MIT · GitHub</span><span class="ms sm" style="display:none">code</span></a>
+        <a href="https://github.com/UCursor/helium-tools" target="_blank" rel="noopener" title="MIT License on GitHub"><span class="ms sm">code</span><span class="ht-foot-text">GitHub</span></a>
         <a href="https://github.com/UCursor/helium-tools/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener" class="ht-foot-text">Notices</a>
       </div>
     `;
@@ -398,13 +400,19 @@
     // Bind zero-refresh SPA router + hover prefetch once
     initSpaRouter();
 
-    // Quick tool filter
+    // Quick tool filter (also hides empty group headings)
     const search = document.getElementById('htRailSearch');
     if (search) {
       search.oninput = () => {
         const q = search.value.trim().toLowerCase();
+        const visibleGroups = new Set();
         rail.querySelectorAll('.ht-rail-link').forEach(a => {
-          a.hidden = Boolean(q && !a.dataset.name.includes(q));
+          const hide = Boolean(q && !a.dataset.name.includes(q));
+          a.hidden = hide;
+          if (!hide && a.dataset.group) visibleGroups.add(a.dataset.group);
+        });
+        rail.querySelectorAll('.ht-rail-group').forEach(g => {
+          g.hidden = Boolean(q && !visibleGroups.has(g.dataset.group));
         });
       };
     }
@@ -900,10 +908,39 @@
     });
   }
 
+  function wireWobbleCards(scope = document) {
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    scope.querySelectorAll('.wobble-card').forEach(card => {
+      if (card.dataset.wobbleBound === '1') return;
+      card.dataset.wobbleBound = '1';
+      if (reduced) return;
+      const inner = card.querySelector('.wobble-card-inner');
+      let raf = 0;
+      let lx = 0, ly = 0;
+      const apply = () => {
+        raf = 0;
+        card.style.transform = `translate3d(${lx}px, ${ly}px, 0) scale3d(1, 1, 1)`;
+        if (inner) inner.style.transform = `translate3d(${-lx}px, ${-ly}px, 0) scale3d(1.03, 1.03, 1)`;
+      };
+      card.addEventListener('pointermove', e => {
+        if (e.pointerType === 'touch') return;
+        const rect = card.getBoundingClientRect();
+        lx = (e.clientX - (rect.left + rect.width / 2)) / 20;
+        ly = (e.clientY - (rect.top + rect.height / 2)) / 20;
+        if (!raf) raf = requestAnimationFrame(apply);
+      }, { passive: true });
+      card.addEventListener('pointerleave', () => {
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        card.style.transform = 'translate3d(0px, 0px, 0) scale3d(1, 1, 1)';
+        if (inner) inner.style.transform = 'translate3d(0px, 0px, 0) scale3d(1, 1, 1)';
+      });
+    });
+  }
+
   function buildLink(id) {
     const t = TOOLS.find(x => x.id === id);
     return t ? t.href : './index.html';
   }
 
-  window.HeliumShell = { TOOLS, mountShell, navigateSpa, buildLink, openCommandPalette, toast, saveBlob, makeFilename, fmtTime, fmtBytes, wireDropzone, LOGO_SVG };
+  window.HeliumShell = { TOOLS, mountShell, navigateSpa, buildLink, openCommandPalette, wireWobbleCards, toast, saveBlob, makeFilename, fmtTime, fmtBytes, wireDropzone, LOGO_SVG };
 })();
