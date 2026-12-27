@@ -1,21 +1,21 @@
-/* Helium Tools - Unified Purple Studio Design System */
+/* Helium Tools - Unified Helium Cobalt-Indigo Studio Design System */
 :root {
   color-scheme: dark;
-  --bg: #0c0b12;
-  --surface: rgba(18, 16, 28, 0.76);
-  --surface2: rgba(25, 22, 40, 0.86);
-  --ctrl: rgba(255, 255, 255, 0.06);
-  --ctrl-hover: rgba(139, 92, 246, 0.16);
-  --line: rgba(255, 255, 255, 0.09);
-  --line2: rgba(167, 139, 250, 0.28);
-  --ink: #f5f3ff;
-  --ink2: #b4afd0;
-  --muted: #7c7799;
-  --accent: #8b5cf6;
-  --accent-2: #c084fc;
-  --accent-ink: #0b0814;
-  --accent-soft: rgba(139, 92, 246, 0.16);
-  --accent-line: rgba(167, 139, 250, 0.45);
+  --bg: #0a0c14;
+  --surface: rgba(15, 18, 29, 0.78);
+  --surface2: rgba(21, 25, 42, 0.9);
+  --ctrl: rgba(255, 255, 255, 0.055);
+  --ctrl-hover: rgba(88, 105, 247, 0.16);
+  --line: rgba(255, 255, 255, 0.085);
+  --line2: rgba(120, 136, 255, 0.28);
+  --ink: #f3f5ff;
+  --ink2: #adb4d4;
+  --muted: #767fa6;
+  --accent: #5264f0;
+  --accent-2: #7584ff;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(82, 100, 240, 0.16);
+  --accent-line: rgba(117, 132, 255, 0.42);
   --amber: #f59e0b;
   --danger: #ef4444;
   --r-lg: 14px;
@@ -46,35 +46,35 @@ html, body {
   text-rendering: optimizeLegibility;
 }
 
-/* Crisp Light Mode Theme (unified Helium purple accent) */
+/* Crisp Light Mode Theme (exact Helium logo cobalt-indigo #4050d0) */
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #f6f4fc;
-  --surface: rgba(255, 255, 255, 0.78);
-  --surface2: rgba(255, 255, 255, 0.94);
-  --ctrl: rgba(91, 61, 224, 0.055);
-  --ctrl-hover: rgba(91, 61, 224, 0.12);
-  --line: rgba(34, 24, 78, 0.09);
-  --line2: rgba(91, 61, 224, 0.28);
-  --ink: #120e24;
-  --ink2: #4b4468;
-  --muted: #766e96;
-  --accent: #6d28d9;
-  --accent-2: #8b5cf6;
+  --bg: #f5f6fc;
+  --surface: rgba(255, 255, 255, 0.8);
+  --surface2: rgba(255, 255, 255, 0.96);
+  --ctrl: rgba(64, 80, 208, 0.055);
+  --ctrl-hover: rgba(64, 80, 208, 0.12);
+  --line: rgba(20, 28, 78, 0.09);
+  --line2: rgba(64, 80, 208, 0.28);
+  --ink: #0f1328;
+  --ink2: #464d6e;
+  --muted: #72799c;
+  --accent: #4050d0;
+  --accent-2: #5264f0;
   --accent-ink: #ffffff;
-  --accent-soft: rgba(109, 40, 217, 0.11);
-  --accent-line: rgba(109, 40, 217, 0.36);
+  --accent-soft: rgba(64, 80, 208, 0.11);
+  --accent-line: rgba(64, 80, 208, 0.36);
 }
-:root[data-theme="light"] .ht-topbar { background: rgba(246, 244, 252, 0.68); }
+:root[data-theme="light"] .ht-topbar { background: rgba(245, 246, 252, 0.72); }
 :root[data-theme="light"] .btn-primary {
   background: var(--accent);
   color: #ffffff;
   border-color: var(--accent);
 }
 :root[data-theme="light"] .btn-primary:hover:not(:disabled) {
-  background: #5b21b6;
-  border-color: #5b21b6;
-  box-shadow: 0 6px 20px rgba(109, 40, 217, 0.24);
+  background: #3342b8;
+  border-color: #3342b8;
+  box-shadow: 0 6px 20px rgba(64, 80, 208, 0.24);
 }
 :root[data-theme="light"] .ht-rail-link.active {
   background: var(--accent-soft);
@@ -196,7 +196,7 @@ html, body {
   height: 100vh;
   display: flex;
   flex-direction: column;
-  background: rgba(12, 11, 18, 0.72);
+  background: rgba(10, 12, 20, 0.76);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-right: 1px solid var(--line);
@@ -204,7 +204,7 @@ html, body {
   overflow: hidden;
 }
 :root[data-theme="light"] .ht-rail {
-  background: rgba(246, 244, 252, 0.74);
+  background: rgba(245, 246, 252, 0.78);
 }
 .ht-rail-head {
   height: var(--hdr-h);
@@ -370,7 +370,7 @@ html, body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background: rgba(12, 11, 18, 0.62);
+  background: rgba(10, 12, 20, 0.66);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line);
@@ -513,7 +513,7 @@ html, body {
 .btn-primary:hover:not(:disabled) {
   background: var(--accent-2);
   border-color: var(--accent-2);
-  box-shadow: 0 6px 22px rgba(139, 92, 246, 0.32);
+  box-shadow: 0 6px 22px rgba(64, 80, 208, 0.30);
 }
 .btn-primary:hover:not(:disabled)::after {
   animation: htShimmer 680ms cubic-bezier(0.22, 1, 0.36, 1);

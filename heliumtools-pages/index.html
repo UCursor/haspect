@@ -102,15 +102,15 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" /></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=block" />
-<link rel="stylesheet" href="./shared/studio.css?v=20261227d" />
+<link rel="stylesheet" href="./shared/studio.css?v=20261227e" />
 <style>
   .ht-page {
-    max-width: 1080px;
+    max-width: 1120px;
     padding: 28px 28px 36px;
-    gap: 26px;
+    gap: 22px;
   }
 
-  /* Open header - NO wrapper container box, NO badge, NO random glow */
+  /* Open header - no container box, no extra badges, no random glow */
   .home-head {
     display: flex;
     flex-wrap: wrap;
@@ -124,15 +124,15 @@
     gap: 13px;
   }
   .home-head-left img {
-    width: 38px;
-    height: 38px;
-    border-radius: 11px;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
     flex-shrink: 0;
   }
   .home-title {
     margin: 0;
     font-family: var(--font-display);
-    font-size: clamp(1.65rem, 2.8vw, 2.15rem);
+    font-size: clamp(1.6rem, 2.6vw, 2.1rem);
     font-weight: 800;
     letter-spacing: -0.04em;
     line-height: 1.05;
@@ -195,19 +195,19 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
-    padding-bottom: 12px;
+    gap: 4px;
+    padding-bottom: 10px;
     border-bottom: 1px solid var(--line);
   }
   .f-chip {
     height: 28px;
     padding: 0 11px;
     border-radius: 8px;
-    border: 1px solid transparent;
+    border: 0;
     background: transparent;
     color: var(--ink2);
     font-family: var(--font-display);
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 600;
     cursor: pointer;
     transition: background 120ms ease, color 120ms ease;
@@ -218,86 +218,90 @@
     color: #ffffff;
   }
 
-  /* Open, borderless-feel 5x3 App Launcher grid directly beside the left sidebar */
-  .launch-grid {
+  /* Clean open 3-column directory rows (NO big square app icons, NO card boxes) */
+  .dir-grid {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 20px 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 24px;
+    row-gap: 2px;
   }
-  .app-tile {
+  .dir-row {
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 10px;
-    padding: 16px 8px 14px;
-    border-radius: 14px;
-    corner-shape: squircle;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 10px;
+    border-bottom: 1px solid var(--line);
+    border-radius: 8px;
     color: var(--ink);
     text-decoration: none;
-    text-align: center;
-    transition: background 140ms ease, transform 160ms ease;
+    transition: background 120ms ease, border-color 120ms ease;
   }
-  .app-tile:hover {
+  .dir-row:hover {
     background: var(--ctrl);
-    transform: translateY(-2px);
+    border-bottom-color: var(--accent-line);
   }
-  .app-tile:focus-visible {
+  .dir-row:focus-visible {
     outline: 2px solid var(--accent);
-    outline-offset: 2px;
+    outline-offset: -2px;
   }
-
-  .app-icon {
-    width: 56px;
-    height: 56px;
-    border-radius: 15px;
-    corner-shape: squircle;
-    border: 1px solid var(--line);
-    background: var(--surface);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--ink);
-    transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
-  }
-  .app-icon .ms { font-size: 25px; }
-  .app-tile:hover .app-icon {
-    background: var(--accent);
-    color: #ffffff;
-    border-color: var(--accent);
-  }
-  .app-tile.popular .app-icon {
-    background: var(--accent-soft);
-    border-color: var(--accent-line);
+  .dir-ico {
+    margin-top: 2px;
     color: var(--accent-2);
+    flex-shrink: 0;
   }
-  :root[data-theme="light"] .app-tile.popular .app-icon {
-    color: var(--accent);
+  :root[data-theme="light"] .dir-ico { color: var(--accent); }
+  .dir-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
   }
-  .app-tile.popular:hover .app-icon {
-    background: var(--accent);
-    color: #ffffff;
-    border-color: var(--accent);
+  .dir-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
   }
-
-  .app-name {
+  .dir-name {
     font-family: var(--font-display);
-    font-size: 13px;
-    font-weight: 600;
+    font-size: 14px;
+    font-weight: 700;
     letter-spacing: -0.015em;
-    line-height: 1.2;
     color: var(--ink);
+    white-space: nowrap;
   }
-  .app-hint {
-    margin-top: -6px;
-    font-size: 11px;
+  .dir-slug {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .dir-row:hover .dir-slug { color: var(--accent-2); }
+  :root[data-theme="light"] .dir-row:hover .dir-slug { color: var(--accent); }
+  .dir-desc {
+    font-size: 12px;
+    line-height: 1.42;
     color: var(--ink2);
-    line-height: 1.2;
   }
+  .dir-arrow {
+    margin-top: 2px;
+    color: var(--muted);
+    opacity: 0;
+    transform: translate(-2px, 2px);
+    transition: opacity 140ms ease, transform 140ms ease, color 140ms ease;
+    flex-shrink: 0;
+  }
+  .dir-row:hover .dir-arrow {
+    opacity: 1;
+    color: var(--accent-2);
+    transform: translate(0, 0);
+  }
+  :root[data-theme="light"] .dir-row:hover .dir-arrow { color: var(--accent); }
 
-  .launch-empty {
+  .dir-empty {
     grid-column: 1 / -1;
     padding: 40px 16px;
     text-align: center;
@@ -308,7 +312,6 @@
     gap: 10px;
   }
 
-  /* Quiet unboxed footer */
   .home-foot {
     margin-top: 8px;
     padding-top: 14px;
@@ -332,17 +335,15 @@
   }
   .home-foot-links a:hover { color: var(--ink); }
 
-  @media (max-width: 960px) {
-    .launch-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @media (max-width: 980px) {
+    .dir-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-  @media (max-width: 680px) {
+  @media (max-width: 640px) {
     .ht-page { padding: 18px 14px 32px; }
     .home-search { width: 100%; }
-    .launch-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 6px; }
-    .app-icon { width: 48px; height: 48px; border-radius: 13px; }
-    .app-icon .ms { font-size: 22px; }
-    .app-hint { display: none; }
+    .dir-grid { grid-template-columns: minmax(0, 1fr); }
     .home-kbd { display: none; }
+    .dir-arrow { opacity: 0.55; transform: none; }
   }
 </style>
 </head>
@@ -350,7 +351,7 @@
 <div id="ht-app">
   <header class="home-head">
     <div class="home-head-left">
-      <img src="./shared/logo.png" width="38" height="38" alt="" aria-hidden="true" />
+      <img src="./shared/logo.png" width="36" height="36" alt="" aria-hidden="true" />
       <div>
         <h2 class="home-title">Helium Tools</h2>
         <p class="home-sub">15 video, audio &amp; image tools. Zero uploads, MIT licensed.</p>
@@ -358,14 +359,14 @@
     </div>
     <div class="home-search">
       <span class="ms sm">search</span>
-      <input id="toolSearch" type="search" placeholder="Search tools..." aria-label="Search tools" autocomplete="off" />
+      <input id="toolSearch" type="search" placeholder="Search tools or /path..." aria-label="Search tools" autocomplete="off" />
       <span class="home-kbd" aria-hidden="true">Ctrl K</span>
     </div>
   </header>
 
   <div class="home-filters" id="catFilters" role="tablist" aria-label="Filter by category"></div>
 
-  <nav class="launch-grid" id="toolGrid" aria-label="Creator tools"></nav>
+  <nav class="dir-grid" id="toolGrid" aria-label="Creator tools"></nav>
 
   <footer class="home-foot">
     <span>Helium Tools</span>
@@ -377,7 +378,7 @@
   </footer>
 </div>
 
-<script src="./shared/shell.js?v=20261227d"></script>
+<script src="./shared/shell.js?v=20261227e"></script>
 <script>
 (() => {
   'use strict';
@@ -390,25 +391,31 @@
 
   const CATEGORIES = ['All', 'Audio', 'Video', 'Design', 'Export'];
 
-  const TOOLS = [
-    { name: 'Captions', cat: 'Audio', hint: 'Whisper AI', href: './captions.html', icon: 'subtitles', popular: true, kw: 'auto captions subtitles transcription arabic rtl srt' },
-    { name: 'Audio Cleaner', cat: 'Audio', hint: 'EQ & LUFS', href: './audio-clean.html', icon: 'tune', kw: 'denoise voice gate normalize podcast' },
-    { name: 'Silence Cutter', cat: 'Audio', hint: 'Jump-cut', href: './silence-cut.html', icon: 'content_cut', kw: 'dead air pauses edl srt trim' },
-    { name: 'Waveform', cat: 'Audio', hint: 'Visualize', href: './waveform.html', icon: 'graphic_eq', kw: 'extract audio bars spectrum' },
-    { name: 'Trim & Merge', cat: 'Video', hint: 'Cut & join', href: './trim-merge.html', icon: 'movie_filter', kw: 'stitch clips concat video' },
+  const DESCRIPTIONS = {
+    captions: { cat: 'Audio', desc: 'Transcribe speech with 31 styles, RTL fonts & alpha export.' },
+    'audio-clean': { cat: 'Audio', desc: 'Denoise, live EQ, noise gate & -14 LUFS normalize.' },
+    'silence-cut': { cat: 'Audio', desc: 'Jump-cut dead air with EDL, SRT & media export.' },
+    waveform: { cat: 'Audio', desc: 'Extract audio tracks or render reactive waveforms.' },
+    'trim-merge': { cat: 'Video', desc: 'Trim start/end ranges and stitch clips together.' },
+    reframe: { cat: 'Video', desc: 'Convert 16:9 to 9:16, 1:1 or 4:5 with blur fill.' },
+    speed: { cat: 'Video', desc: 'Smooth slow-motion, timelapse & speed changes.' },
+    collage: { cat: 'Video', desc: 'Side-by-side and split-screen video layouts.' },
+    'progress-bar': { cat: 'Design', desc: 'Standalone or video retention bars with alpha export.' },
+    timer: { cat: 'Design', desc: 'Countdowns, count-ups & numeric counters with layers.' },
+    thumbnail: { cat: 'Design', desc: 'Multi-layer images, text, badges & transparent PNG.' },
+    convert: { cat: 'Export', desc: 'Transcode formats and shrink to a target MB size.' },
+    'gif-maker': { cat: 'Export', desc: 'Palette-optimized looping & boomerang GIFs.' },
+    upscale: { cat: 'Export', desc: 'Swin2SR 2x/4x AI + Blood WASM Lanczos-3 & CAS.' },
+    'frame-grabber': { cat: 'Export', desc: 'Step frame-by-frame to save full-res stills.' }
+  };
 
-    { name: 'Reframer', cat: 'Video', hint: '9:16 crop', href: './reframe.html', icon: 'aspect_ratio', kw: 'shorts reels vertical square blur' },
-    { name: 'Speed', cat: 'Video', hint: 'Slow & ramp', href: './speed.html', icon: 'fast_forward', kw: 'speed changer timelapse slowmo' },
-    { name: 'Collage', cat: 'Video', hint: 'Split-screen', href: './collage.html', icon: 'view_quilt', kw: 'video collage grid side by side' },
-    { name: 'Progress Bar', cat: 'Design', hint: 'Alpha bar', href: './progress-bar.html', icon: 'linear_scale', kw: 'retention overlay webm no bg' },
-    { name: 'Timers', cat: 'Design', hint: 'Counters', href: './timer.html', icon: 'timer', kw: 'countdown count up stopwatch numeric' },
-
-    { name: 'Image Editor', cat: 'Design', hint: 'Layers & PNG', href: './thumbnail.html', icon: 'layers', popular: true, kw: 'thumbnail photo text badges transparent' },
-    { name: 'Convert', cat: 'Export', hint: 'Shrink MB', href: './convert.html', icon: 'swap_horiz', kw: 'compress transcode discord mp4 webm mp3' },
-    { name: 'GIF Maker', cat: 'Export', hint: 'Loop GIF', href: './gif-maker.html', icon: 'gif_box', kw: 'palette boomerang reverse animation' },
-    { name: 'Upscaler', cat: 'Export', hint: 'Blood WASM', href: './upscale.html', icon: 'auto_fix_high', popular: true, kw: 'swin2sr blood wasm lanczos cas sharpen' },
-    { name: 'Frame Grabber', cat: 'Export', hint: 'Full-res PNG', href: './frame-grabber.html', icon: 'photo_camera', kw: 'stills capture snapshot contact sheet' }
-  ];
+  const TOOLS = HeliumShell.TOOLS
+    .filter(t => t.id !== 'home')
+    .map(t => ({
+      ...t,
+      cat: (DESCRIPTIONS[t.id] || {}).cat || 'Export',
+      longDesc: (DESCRIPTIONS[t.id] || {}).desc || t.desc
+    }));
 
   let activeCat = 'All';
   const gridEl = document.getElementById('toolGrid');
@@ -433,13 +440,13 @@
     const q = (searchEl.value || '').trim().toLowerCase();
     const list = TOOLS.filter(t => {
       if (activeCat !== 'All' && t.cat !== activeCat) return false;
-      return !q || (t.name + ' ' + t.hint + ' ' + t.cat + ' ' + t.kw).toLowerCase().includes(q);
+      return !q || (t.name + ' ' + t.longDesc + ' ' + t.slug + ' ' + t.cat).toLowerCase().includes(q);
     });
     gridEl.innerHTML = '';
 
     if (!list.length) {
       const empty = document.createElement('div');
-      empty.className = 'launch-empty';
+      empty.className = 'dir-empty';
       empty.innerHTML = `<span class="ms lg">search_off</span><div>No tools matched "${q.replace(/[<>&"]/g, '')}"</div><button type="button" class="btn btn-xs" id="clearQBtn">Reset</button>`;
       gridEl.appendChild(empty);
       document.getElementById('clearQBtn').onclick = () => { searchEl.value = ''; activeCat = 'All'; renderFilters(); render(); searchEl.focus(); };
@@ -449,11 +456,17 @@
     for (const t of list) {
       const a = document.createElement('a');
       a.href = t.href;
-      a.className = 'app-tile' + (t.popular ? ' popular' : '');
+      a.className = 'dir-row';
       a.innerHTML = `
-        <span class="app-icon"><span class="ms">${t.icon}</span></span>
-        <span class="app-name">${t.name}</span>
-        <span class="app-hint">${t.hint}</span>
+        <span class="ms sm dir-ico" aria-hidden="true">${t.icon}</span>
+        <span class="dir-body">
+          <span class="dir-top">
+            <span class="dir-name">${t.name}</span>
+            <span class="dir-slug">${t.slug}</span>
+          </span>
+          <span class="dir-desc">${t.longDesc}</span>
+        </span>
+        <span class="ms sm dir-arrow" aria-hidden="true">arrow_outward</span>
       `;
       gridEl.appendChild(a);
     }
@@ -462,7 +475,7 @@
   searchEl.addEventListener('input', render);
   searchEl.addEventListener('keydown', e => {
     if (e.key === 'Enter') {
-      const first = gridEl.querySelector('.app-tile');
+      const first = gridEl.querySelector('.dir-row');
       if (first) window.location.href = first.href;
     } else if (e.key === 'Escape') {
       searchEl.value = '';

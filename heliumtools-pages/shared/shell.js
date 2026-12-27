@@ -2,27 +2,30 @@
 (() => {
   'use strict';
 
+  const PRETTY_HOST = typeof location !== 'undefined' && /^https?:$/.test(location.protocol) && !/^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+  const routeFor = (slug, fallback) => PRETTY_HOST ? slug : fallback;
+
   const TOOLS = [
-    { group: 'Suite', id: 'home', name: 'Home', href: './index.html', icon: 'apps', desc: 'All tools', color: '#a78bfa' },
+    { group: 'Suite', id: 'home', name: 'Home', slug: '/', href: routeFor('/', './index.html'), icon: 'apps', desc: 'All tools' },
 
-    { group: 'Audio & Text', id: 'captions', name: 'Auto Captions', href: './captions.html', icon: 'subtitles', desc: 'Subtitles & styles', color: '#f59e0b' },
-    { group: 'Audio & Text', id: 'audio-clean', name: 'Audio Cleaner', href: './audio-clean.html', icon: 'tune', desc: 'EQ, gate & LUFS', color: '#10b981' },
-    { group: 'Audio & Text', id: 'silence-cut', name: 'Silence Cutter', href: './silence-cut.html', icon: 'content_cut', desc: 'Jump-cut pauses', color: '#f43f5e' },
-    { group: 'Audio & Text', id: 'waveform', name: 'Waveform', href: './waveform.html', icon: 'graphic_eq', desc: 'Extract & visualize', color: '#06b6d4' },
+    { group: 'Audio & Text', id: 'captions', name: 'Auto Captions', slug: '/captions', href: routeFor('/captions', './captions.html'), icon: 'subtitles', desc: 'Subtitles & styles' },
+    { group: 'Audio & Text', id: 'audio-clean', name: 'Audio Cleaner', slug: '/audio-clean', href: routeFor('/audio-clean', './audio-clean.html'), icon: 'tune', desc: 'EQ, gate & LUFS' },
+    { group: 'Audio & Text', id: 'silence-cut', name: 'Silence Cutter', slug: '/silence-cut', href: routeFor('/silence-cut', './silence-cut.html'), icon: 'content_cut', desc: 'Jump-cut pauses' },
+    { group: 'Audio & Text', id: 'waveform', name: 'Waveform', slug: '/waveform', href: routeFor('/waveform', './waveform.html'), icon: 'graphic_eq', desc: 'Extract & visualize' },
 
-    { group: 'Video', id: 'trim-merge', name: 'Trim & Merge', href: './trim-merge.html', icon: 'movie_filter', desc: 'Cut & join clips', color: '#6366f1' },
-    { group: 'Video', id: 'reframe', name: 'Reframer', href: './reframe.html', icon: 'aspect_ratio', desc: '9:16 / 1:1 / 4:5 crop', color: '#a855f7' },
-    { group: 'Video', id: 'speed', name: 'Speed Changer', href: './speed.html', icon: 'fast_forward', desc: 'Slow-mo & ramps', color: '#84cc16' },
-    { group: 'Video', id: 'collage', name: 'Video Collage', href: './collage.html', icon: 'view_quilt', desc: 'Split-screen grids', color: '#d946ef' },
+    { group: 'Video', id: 'trim-merge', name: 'Trim & Merge', slug: '/trim-merge', href: routeFor('/trim-merge', './trim-merge.html'), icon: 'movie_filter', desc: 'Cut & join clips' },
+    { group: 'Video', id: 'reframe', name: 'Reframer', slug: '/reframe', href: routeFor('/reframe', './reframe.html'), icon: 'aspect_ratio', desc: '9:16 / 1:1 / 4:5 crop' },
+    { group: 'Video', id: 'speed', name: 'Speed Changer', slug: '/speed', href: routeFor('/speed', './speed.html'), icon: 'fast_forward', desc: 'Slow-mo & ramps' },
+    { group: 'Video', id: 'collage', name: 'Video Collage', slug: '/collage', href: routeFor('/collage', './collage.html'), icon: 'view_quilt', desc: 'Split-screen grids' },
 
-    { group: 'Design', id: 'progress-bar', name: 'Progress Bar', href: './progress-bar.html', icon: 'linear_scale', desc: 'Animated bars', color: '#3b82f6' },
-    { group: 'Design', id: 'timer', name: 'Timers & Counters', href: './timer.html', icon: 'timer', desc: 'Count down, up & numbers', color: '#fb923c' },
-    { group: 'Design', id: 'thumbnail', name: 'Image Editor', href: './thumbnail.html', icon: 'layers', desc: 'Multi-layer editor', color: '#ec4899' },
+    { group: 'Design', id: 'progress-bar', name: 'Progress Bar', slug: '/progress-bar', href: routeFor('/progress-bar', './progress-bar.html'), icon: 'linear_scale', desc: 'Animated bars' },
+    { group: 'Design', id: 'timer', name: 'Timers & Counters', slug: '/timer', href: routeFor('/timer', './timer.html'), icon: 'timer', desc: 'Count down, up & numbers' },
+    { group: 'Design', id: 'thumbnail', name: 'Image Editor', slug: '/image-editor', href: routeFor('/image-editor', './thumbnail.html'), icon: 'layers', desc: 'Multi-layer editor' },
 
-    { group: 'Tools', id: 'convert', name: 'Convert & Shrink', href: './convert.html', icon: 'swap_horiz', desc: 'Format & compress', color: '#14b8a6' },
-    { group: 'Tools', id: 'gif-maker', name: 'GIF Maker', href: './gif-maker.html', icon: 'gif_box', desc: 'Looping GIFs', color: '#eab308' },
-    { group: 'Tools', id: 'upscale', name: 'Upscaler', href: './upscale.html', icon: 'auto_fix_high', desc: 'Sharpen & enlarge', color: '#818cf8' },
-    { group: 'Tools', id: 'frame-grabber', name: 'Frame Grabber', href: './frame-grabber.html', icon: 'photo_camera', desc: 'Save video stills', color: '#38bdf8' }
+    { group: 'Tools', id: 'convert', name: 'Convert & Shrink', slug: '/convert', href: routeFor('/convert', './convert.html'), icon: 'swap_horiz', desc: 'Format & compress' },
+    { group: 'Tools', id: 'gif-maker', name: 'GIF Maker', slug: '/gif-maker', href: routeFor('/gif-maker', './gif-maker.html'), icon: 'gif_box', desc: 'Looping GIFs' },
+    { group: 'Tools', id: 'upscale', name: 'Upscaler', slug: '/upscale', href: routeFor('/upscale', './upscale.html'), icon: 'auto_fix_high', desc: 'Sharpen & enlarge' },
+    { group: 'Tools', id: 'frame-grabber', name: 'Frame Grabber', slug: '/frame-grabber', href: routeFor('/frame-grabber', './frame-grabber.html'), icon: 'photo_camera', desc: 'Save video stills' }
   ];
 
   const LOGO_SVG = `<img src="./shared/logo.png" width="24" height="24" alt="" aria-hidden="true" />`;
@@ -40,7 +43,7 @@
         navHtml += `<div class="ht-rail-group">${t.group}</div>`;
       }
       const cls = t.id === activeId ? 'ht-rail-link active' : 'ht-rail-link';
-      navHtml += `<a class="${cls}" href="${t.href}" style="--tool-accent:${t.color};" data-name="${t.name.toLowerCase()} ${t.desc.toLowerCase()}" title="${t.name}"><span class="ht-ico-pill"><span class="ms sm">${t.icon}</span></span><span class="ht-label">${t.name}</span></a>`;
+      navHtml += `<a class="${cls}" href="${t.href}" data-name="${t.name.toLowerCase()} ${t.desc.toLowerCase()} ${t.slug}" title="${t.name}"><span class="ht-ico-pill"><span class="ms sm">${t.icon}</span></span><span class="ht-label">${t.name}</span></a>`;
     }
 
     rail.innerHTML = `
@@ -126,43 +129,49 @@
       }
 
       void main() {
-        float cell = 3.0;
+        // Refined fine 2px 4x4 ordered Bayer dither - smooth organic Helium cobalt-indigo (#4050d0) glow
+        float cell = 2.0;
         vec2 cellPos = floor(gl_FragCoord.xy / cell);
         vec2 uv = (cellPos * cell) / u_res;
-        float t = u_time * 0.35;
+        float aspect = u_res.x / max(u_res.y, 1.0);
+        vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
 
-        float mx = (u_mouse.x - 0.5) * 0.28;
-        float wave1 = sin((uv.x - 0.5) * 6.5 + t) * 0.07;
-        float wave2 = cos((uv.x - 0.5) * 10.5 - t * 0.75) * 0.04;
-        float rays = pow(max(0.0, sin((uv.x - 0.5 - mx) * 12.0 + t * 0.4) * 0.5 + 0.5), 2.4) * 0.12 * (1.0 - uv.y);
+        float t = u_time * 0.22;
+        float mx = (u_mouse.x - 0.5) * 0.32;
+        float my = (u_mouse.y - 0.5) * 0.14;
 
-        float distX = abs(uv.x - 0.5 - mx * 0.6);
-        float dome = exp(-distX * distX * 2.2);
-        float rise = clamp((1.0 - uv.y + wave1 + wave2) * (0.55 + 0.48 * dome) + rays, 0.0, 1.15);
-        float glow = smoothstep(0.18, 1.08, rise);
+        // Smooth domain-warped mist rising organically from the bottom edge (no sharp zig-zags)
+        vec2 q = p;
+        q.x += sin(p.y * 2.1 + t) * 0.18 + cos(p.x * 1.4 - t * 0.6) * 0.08;
+        q.y += cos(p.x * 2.4 - t * 0.7) * 0.09;
 
-        float d = bayer4(cellPos);
-        float levels = 6.0;
-        float band = floor(glow * levels + d * 0.85) / levels;
-        float core = smoothstep(0.75, 1.05, glow);
+        float bottom = pow(clamp(1.0 - uv.y, 0.0, 1.0), 1.35);
+        float swell = 0.5 + 0.5 * sin(q.x * 2.0 + t * 0.7);
+        float cursor = exp(-length(p - vec2(mx * aspect, -0.32 + my)) * 2.1) * 0.28;
+        float field = clamp(bottom * (0.58 + 0.42 * swell) + cursor, 0.0, 1.0);
+        field = smoothstep(0.06, 0.96, field);
 
-        // Unified PURPLE rising from bottom on Dark Mode (balanced for AAA text legibility)
-        vec3 dBg = vec3(0.047, 0.043, 0.071);
-        vec3 dMid = vec3(0.18, 0.10, 0.36);
-        vec3 dBright = vec3(0.36, 0.22, 0.68);
-        vec3 dCore = vec3(0.48, 0.32, 0.80);
-        vec3 dark = mix(dBg, dMid, smoothstep(0.0, 0.55, band));
-        dark = mix(dark, dBright, smoothstep(0.45, 0.92, band));
-        dark = mix(dark, dCore, core * 0.36);
+        // Soft 4x4 Bayer dithering across 8 subtle tonal steps
+        float d = (bayer4(cellPos) - 0.5) * 0.14;
+        float band = clamp(floor((field + d) * 8.0 + 0.5) / 8.0, 0.0, 1.0);
 
-        // Unified PURPLE rising from bottom on Light Mode (balanced for AAA text legibility)
-        vec3 lBg = vec3(0.968, 0.962, 0.990);
-        vec3 lSoft = vec3(0.89, 0.85, 0.98);
-        vec3 lBright = vec3(0.73, 0.63, 0.96);
-        vec3 lDeep = vec3(0.62, 0.49, 0.92);
-        vec3 light = mix(lBg, lSoft, smoothstep(0.0, 0.58, band));
-        light = mix(light, lBright, smoothstep(0.52, 0.96, band));
-        light = mix(light, lDeep, core * 0.24);
+        // Dark mode: deep midnight navy -> Helium cobalt-indigo (#4050d0) -> soft sky-indigo sheen
+        vec3 d0 = vec3(0.039, 0.047, 0.078);
+        vec3 d1 = vec3(0.110, 0.135, 0.340);
+        vec3 d2 = vec3(0.251, 0.314, 0.816);
+        vec3 d3 = vec3(0.380, 0.455, 0.940);
+        vec3 dark = mix(d0, d1, smoothstep(0.0, 0.5, band));
+        dark = mix(dark, d2, smoothstep(0.42, 0.86, band));
+        dark = mix(dark, d3, smoothstep(0.82, 1.0, band) * 0.55);
+
+        // Light mode: crisp cool alabaster -> delicate Helium periwinkle -> exact #4050d0 horizon
+        vec3 l0 = vec3(0.962, 0.968, 0.992);
+        vec3 l1 = vec3(0.865, 0.882, 0.980);
+        vec3 l2 = vec3(0.640, 0.688, 0.955);
+        vec3 l3 = vec3(0.390, 0.450, 0.865);
+        vec3 light = mix(l0, l1, smoothstep(0.0, 0.48, band));
+        light = mix(light, l2, smoothstep(0.45, 0.88, band));
+        light = mix(light, l3, smoothstep(0.84, 1.0, band) * 0.48);
 
         gl_FragColor = vec4(mix(dark, light, u_light), 1.0);
       }
