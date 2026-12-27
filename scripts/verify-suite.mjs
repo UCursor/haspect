@@ -12,7 +12,7 @@ const expectedPages = [
 
 const expectedAssets = [
   'shared/studio.css', 'shared/shell.js', 'shared/ffmpeg-helper.js', 'shared/helium-wasm.js', 'shared/helium_dsp.wasm', 'shared/logo.png',
-  'shared/ai/chatgpt-black.svg', 'shared/ai/chatgpt-white.svg', 'shared/ai/claude-slate.svg', 'shared/ai/claude-ivory.svg', 'shared/ai/cursor-lockup-light.svg', 'shared/ai/cursor-lockup-dark.svg',
+  'shared/ai/chatgpt-icon-black.svg', 'shared/ai/chatgpt-icon-white.svg', 'shared/ai/claude-spark.svg', 'shared/ai/cursor-cube-light.svg', 'shared/ai/cursor-cube-dark.svg',
   'robots.txt', 'sitemap.xml', 'llms.txt', '_headers',
   '.well-known/ard.json', '.well-known/discord', 'demo.wav'
 ];
