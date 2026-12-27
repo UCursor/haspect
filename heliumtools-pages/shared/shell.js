@@ -25,7 +25,7 @@
 
     { group: 'Export', id: 'convert', name: 'Convert & Shrink', slug: '/convert', href: routeFor('/convert', './convert.html'), icon: 'sync_alt', desc: 'Format & compress' },
     { group: 'Export', id: 'gif-maker', name: 'GIF Maker', slug: '/gif-maker', href: routeFor('/gif-maker', './gif-maker.html'), icon: 'gif_box', desc: 'Looping GIFs' },
-    { group: 'Export', id: 'upscale', name: 'Upscaler', slug: '/upscale', href: routeFor('/upscale', './upscale.html'), icon: 'auto_awesome', desc: 'Sharpen & enlarge', featured: true },
+    { group: 'Export', id: 'upscale', name: 'Upscaler', slug: '/upscale', href: routeFor('/upscale', './upscale.html'), icon: 'high_quality', desc: 'Sharpen & enlarge', featured: true },
     { group: 'Export', id: 'frame-grabber', name: 'Frame Grabber', slug: '/frame-grabber', href: routeFor('/frame-grabber', './frame-grabber.html'), icon: 'screenshot', desc: 'Save video stills' }
   ];
 
