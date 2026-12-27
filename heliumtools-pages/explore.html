@@ -137,17 +137,29 @@
     padding: 24px 26px;
     gap: 18px;
   }
-  .exp-card.tone-audio {
+  .exp-card.tone-cobalt {
     background: linear-gradient(140deg, #5d6dff 0%, #3f44eb 52%, #2522ad 100%);
   }
-  .exp-card.tone-video {
-    background: linear-gradient(140deg, #357bff 0%, #274ee6 54%, #182b9c 100%);
+  .exp-card.tone-emerald {
+    background: linear-gradient(140deg, #10b981 0%, #0d7a74 54%, #0b4a5e 100%);
   }
-  .exp-card.tone-design {
-    background: linear-gradient(140deg, #7f52ff 0%, #5532e6 54%, #311ca3 100%);
+  .exp-card.tone-magenta {
+    background: linear-gradient(140deg, #ec4899 0%, #a21caf 54%, #581c87 100%);
   }
-  .exp-card.tone-export {
-    background: linear-gradient(140deg, #2b88ff 0%, #2454e8 54%, #192da8 100%);
+  .exp-card.tone-violet {
+    background: linear-gradient(140deg, #8b5cf6 0%, #5b21b6 54%, #311078 100%);
+  }
+  .exp-card.tone-azure {
+    background: linear-gradient(140deg, #0ea5e9 0%, #2563eb 54%, #1e3a8a 100%);
+  }
+  .exp-card.tone-amber {
+    background: linear-gradient(140deg, #f97316 0%, #d94645 54%, #881337 100%);
+  }
+  .exp-card.tone-teal {
+    background: linear-gradient(140deg, #14b8a6 0%, #0284c7 54%, #1e3a8a 100%);
+  }
+  .exp-card.tone-rose {
+    background: linear-gradient(140deg, #f43f5e 0%, #be185d 54%, #6b1548 100%);
   }
 
   .exp-top {
@@ -316,21 +328,21 @@
   const CATEGORIES = ['All', 'Audio', 'Video', 'Design', 'Export'];
 
   const META = {
-    captions: { cat: 'Audio', tone: 'tone-audio', desc: 'Transcribe speech locally with Whisper AI, 31 caption styles, 14 animations, Arabic/RTL fonts, and alpha export.', tags: ['Whisper AI', '31 styles', 'Arabic / RTL'] },
-    upscale: { cat: 'Export', tone: 'tone-export', desc: 'Enlarge images and video up to 2x or 4x with Swin2SR AI super-resolution and Blood WebAssembly Lanczos-3 + CAS.', tags: ['Swin2SR AI', 'Blood WASM', '2x / 4x'] },
-    thumbnail: { cat: 'Design', tone: 'tone-design', desc: 'Build multi-layer graphics with draggable media, custom fonts, snap guides, outlines, and transparent PNG export.', tags: ['Multi-layer', 'Custom fonts', 'Alpha PNG'] },
-    timer: { cat: 'Design', tone: 'tone-design', desc: 'Design countdowns, count-ups, and numeric counters with custom text layers, Web Audio ticks, and no-BG WebM export.', tags: ['No-BG WebM', 'Layers', '6 styles'] },
-    'audio-clean': { cat: 'Audio', tone: 'tone-audio', desc: 'Clean voice recordings with live EQ, denoise, noise gate, compressor, and broadcast -14 LUFS normalization.', tags: ['-14 LUFS', 'Live EQ', 'Denoise'] },
-    'silence-cut': { cat: 'Audio', tone: 'tone-audio', desc: 'Automatically jump-cut dead air and awkward pauses from videos or podcasts with EDL, SRT, and media export.', tags: ['Auto jump-cut', 'EDL / SRT', 'Waveform'] },
-    waveform: { cat: 'Audio', tone: 'tone-audio', desc: 'Extract clean audio tracks from video files or render reactive animated waveform visuals for clips and podcasts.', tags: ['Extract audio', 'Reactive bars', 'WebM / WAV'] },
-    'trim-merge': { cat: 'Video', tone: 'tone-video', desc: 'Precisely trim start/end ranges and stitch multiple video or audio clips together in order with FFmpeg.wasm.', tags: ['Multi-clip', 'Reorder', 'MP4 / WAV'] },
-    reframe: { cat: 'Video', tone: 'tone-video', desc: 'Convert landscape 16:9 videos into 9:16 Shorts/Reels, 1:1 square, or 4:5 vertical with crisp blur-fill backgrounds.', tags: ['9:16 Shorts', 'Blur fill', '1:1 / 4:5'] },
-    speed: { cat: 'Video', tone: 'tone-video', desc: 'Create smooth slow-motion, timelapses, and custom speed changes with pitch-controlled audio.', tags: ['Slow-mo', 'Timelapse', 'Pitch sync'] },
-    collage: { cat: 'Video', tone: 'tone-video', desc: 'Combine 2 to 4 videos or images into side-by-side, stacked vertical, 3-up bento, or 2x2 split-screen layouts.', tags: ['2 to 4 slots', 'Audio mix', 'Rounded gaps'] },
-    'progress-bar': { cat: 'Design', tone: 'tone-design', desc: 'Render animated retention progress bars standalone with transparent background or burned directly onto video.', tags: ['Alpha WebM', 'Standalone', 'Gradients'] },
-    convert: { cat: 'Export', tone: 'tone-export', desc: 'Transcode video, audio, and images across formats or shrink files down to an exact target MB size.', tags: ['Target MB', 'MP4 / WebM', 'WebP / MP3'] },
-    'gif-maker': { cat: 'Export', tone: 'tone-export', desc: 'Convert video segments into crisp palette-optimized forward, reverse, or boomerang looping GIFs.', tags: ['Palette GIF', 'Boomerang', 'Custom FPS'] },
-    'frame-grabber': { cat: 'Export', tone: 'tone-export', desc: 'Step frame-by-frame through any video to capture crisp full-resolution stills and contact sheets.', tags: ['Full-res PNG', 'Frame step', 'Contact sheet'] }
+    captions: { cat: 'Audio', tone: 'tone-cobalt', desc: 'Transcribe speech locally with Whisper AI, 31 caption styles, 14 animations, Arabic/RTL fonts, and alpha export.', tags: ['Whisper AI', '31 styles', 'Arabic / RTL'] },
+    upscale: { cat: 'Export', tone: 'tone-emerald', desc: 'Enlarge images and video up to 2x or 4x with Swin2SR AI super-resolution and Blood WebAssembly Lanczos-3 + CAS.', tags: ['Swin2SR AI', 'Blood WASM', '2x / 4x'] },
+    thumbnail: { cat: 'Design', tone: 'tone-magenta', desc: 'Build multi-layer graphics with draggable media, custom fonts, snap guides, outlines, and transparent PNG export.', tags: ['Multi-layer', 'Custom fonts', 'Alpha PNG'] },
+    timer: { cat: 'Design', tone: 'tone-violet', desc: 'Design countdowns, count-ups, and numeric counters with custom text layers, Web Audio ticks, and no-BG WebM export.', tags: ['No-BG WebM', 'Layers', '6 styles'] },
+    'audio-clean': { cat: 'Audio', tone: 'tone-teal', desc: 'Clean voice recordings with live EQ, denoise, noise gate, compressor, and broadcast -14 LUFS normalization.', tags: ['-14 LUFS', 'Live EQ', 'Denoise'] },
+    'silence-cut': { cat: 'Audio', tone: 'tone-amber', desc: 'Automatically jump-cut dead air and awkward pauses from videos or podcasts with EDL, SRT, and media export.', tags: ['Auto jump-cut', 'EDL / SRT', 'Waveform'] },
+    waveform: { cat: 'Audio', tone: 'tone-azure', desc: 'Extract clean audio tracks from video files or render reactive animated waveform visuals for clips and podcasts.', tags: ['Extract audio', 'Reactive bars', 'WebM / WAV'] },
+    'trim-merge': { cat: 'Video', tone: 'tone-rose', desc: 'Precisely trim start/end ranges and stitch multiple video or audio clips together in order with FFmpeg.wasm.', tags: ['Multi-clip', 'Reorder', 'MP4 / WAV'] },
+    reframe: { cat: 'Video', tone: 'tone-cobalt', desc: 'Convert landscape 16:9 videos into 9:16 Shorts/Reels, 1:1 square, or 4:5 vertical with crisp blur-fill backgrounds.', tags: ['9:16 Shorts', 'Blur fill', '1:1 / 4:5'] },
+    speed: { cat: 'Video', tone: 'tone-amber', desc: 'Create smooth slow-motion, timelapses, and custom speed changes with pitch-controlled audio.', tags: ['Slow-mo', 'Timelapse', 'Pitch sync'] },
+    collage: { cat: 'Video', tone: 'tone-violet', desc: 'Combine 2 to 4 videos or images into side-by-side, stacked vertical, 3-up bento, or 2x2 split-screen layouts.', tags: ['2 to 4 slots', 'Audio mix', 'Rounded gaps'] },
+    'progress-bar': { cat: 'Design', tone: 'tone-emerald', desc: 'Render animated retention progress bars standalone with transparent background or burned directly onto video.', tags: ['Alpha WebM', 'Standalone', 'Gradients'] },
+    convert: { cat: 'Export', tone: 'tone-azure', desc: 'Transcode video, audio, and images across formats or shrink files down to an exact target MB size.', tags: ['Target MB', 'MP4 / WebM', 'WebP / MP3'] },
+    'gif-maker': { cat: 'Export', tone: 'tone-magenta', desc: 'Convert video segments into crisp palette-optimized forward, reverse, or boomerang looping GIFs.', tags: ['Palette GIF', 'Boomerang', 'Custom FPS'] },
+    'frame-grabber': { cat: 'Export', tone: 'tone-teal', desc: 'Step frame-by-frame through any video to capture crisp full-resolution stills and contact sheets.', tags: ['Full-res PNG', 'Frame step', 'Contact sheet'] }
   };
 
   const ORDER = [

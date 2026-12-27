@@ -162,32 +162,32 @@
     color: var(--hero-ink2);
   }
 
-  /* Sleek broad AI Prompt Launcher Bar with official ChatGPT, Claude & Cursor SVGs + Copy */
+  /* Bigger, bolder AI Prompt Launcher Bar with brand-colored pills + Helium Cobalt Copy CTA */
   .hero-ai-dock {
     margin-top: clamp(28px, 4.4vh, 44px);
     width: fit-content;
     max-width: 100%;
-    padding: 8px 10px 8px 18px;
+    padding: 10px 12px 10px 20px;
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
     gap: 10px;
-    border-radius: 18px;
+    border-radius: 20px;
     corner-shape: squircle;
     border: 1px solid var(--line2);
     background: var(--surface);
-    box-shadow: 0 12px 36px rgba(12, 18, 64, 0.08), 0 1px 2px rgba(12, 18, 64, 0.04);
+    box-shadow: 0 16px 44px rgba(12, 18, 64, 0.10), 0 1px 2px rgba(12, 18, 64, 0.05);
   }
   :root:not([data-theme="light"]) .hero-ai-dock {
-    background: rgba(14, 18, 43, 0.92);
-    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.42);
+    background: rgba(14, 18, 43, 0.94);
+    box-shadow: 0 20px 52px rgba(0, 0, 0, 0.48);
   }
   .hero-ai-kicker {
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 11.5px;
     font-weight: 600;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
     color: var(--muted);
     white-space: nowrap;
@@ -197,46 +197,79 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
-    flex: 1;
+    gap: 8px;
     justify-content: center;
   }
   .ai-brand-btn {
-    height: 40px;
-    padding: 0 15px;
-    border-radius: 11px;
+    height: 52px;
+    padding: 0 20px;
+    border-radius: 14px;
     corner-shape: squircle;
     border: 1px solid var(--line);
     background: var(--bg);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 8px;
     text-decoration: none;
     cursor: pointer;
-    transition: transform 140ms ease, border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
-  }
-  :root[data-theme="light"] .ai-brand-btn {
-    background: #f6f7ff;
+    transition: transform 150ms ease, border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
   }
   .ai-brand-btn:hover {
-    transform: translateY(-1px);
-    border-color: var(--accent-line);
-    background: var(--accent-soft);
-    box-shadow: 0 4px 14px rgba(64, 80, 208, 0.14);
+    transform: translateY(-2px);
   }
   .ai-brand-btn:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
+  }
+  /* Distinct brand color tints for variety */
+  .ai-btn-gpt {
+    background: rgba(16, 163, 127, 0.10);
+    border-color: rgba(16, 163, 127, 0.28);
+  }
+  .ai-btn-gpt:hover {
+    background: rgba(16, 163, 127, 0.19);
+    border-color: rgba(16, 163, 127, 0.62);
+    box-shadow: 0 8px 22px rgba(16, 163, 127, 0.22);
+  }
+  .ai-btn-claude {
+    background: rgba(217, 119, 87, 0.11);
+    border-color: rgba(217, 119, 87, 0.30);
+  }
+  .ai-btn-claude:hover {
+    background: rgba(217, 119, 87, 0.20);
+    border-color: rgba(217, 119, 87, 0.66);
+    box-shadow: 0 8px 22px rgba(217, 119, 87, 0.22);
+  }
+  .ai-btn-cursor {
+    background: rgba(99, 102, 241, 0.08);
+    border-color: rgba(99, 102, 241, 0.26);
+  }
+  .ai-btn-cursor:hover {
+    background: rgba(99, 102, 241, 0.17);
+    border-color: rgba(99, 102, 241, 0.60);
+    box-shadow: 0 8px 22px rgba(99, 102, 241, 0.22);
+  }
+  :root:not([data-theme="light"]) .ai-btn-gpt {
+    background: rgba(16, 163, 127, 0.16);
+    border-color: rgba(16, 163, 127, 0.36);
+  }
+  :root:not([data-theme="light"]) .ai-btn-claude {
+    background: rgba(217, 119, 87, 0.17);
+    border-color: rgba(217, 119, 87, 0.38);
+  }
+  :root:not([data-theme="light"]) .ai-btn-cursor {
+    background: rgba(148, 163, 184, 0.13);
+    border-color: rgba(148, 163, 184, 0.34);
   }
   .ai-brand-btn img {
     display: block;
     width: auto;
     pointer-events: none;
   }
-  .ai-brand-btn img.ai-logo-gpt { height: 21px; }
-  .ai-brand-btn img.ai-logo-claude { height: 15px; }
-  .ai-brand-btn img.ai-logo-cursor { height: 16px; }
+  .ai-brand-btn img.ai-logo-gpt { height: 25px; }
+  .ai-brand-btn img.ai-logo-claude { height: 18px; }
+  .ai-brand-btn img.ai-logo-cursor { height: 19px; }
   .ai-brand-btn .for-light { display: none; }
   .ai-brand-btn .for-dark { display: block; }
   :root[data-theme="light"] .ai-brand-btn .for-light { display: block; }
@@ -244,54 +277,58 @@
 
   .hero-ai-sep {
     width: 1px;
-    height: 24px;
+    height: 30px;
     background: var(--line);
     flex-shrink: 0;
   }
   .hero-ai-copy-btn {
-    height: 40px;
-    padding: 0 14px;
-    border-radius: 11px;
+    position: relative;
+    overflow: hidden;
+    height: 52px;
+    padding: 0 22px;
+    border-radius: 14px;
     corner-shape: squircle;
-    border: 1px solid var(--accent);
-    background: var(--accent);
+    border: 1px solid var(--accent-2);
+    background: linear-gradient(135deg, #5e70ff 0%, #4050d0 100%);
     color: #ffffff;
     font-family: 'Bricolage Grotesque', var(--font-display);
-    font-size: 13px;
-    font-weight: 600;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: transform 140ms ease, background 140ms ease, box-shadow 140ms ease;
-  }
-  .hero-ai-copy-btn:hover {
-    transform: translateY(-1px);
-    background: #4658f5;
-    box-shadow: 0 6px 18px rgba(64, 80, 208, 0.32);
-  }
-  .hero-ai-copy-btn.copied {
-    background: #16a34a;
-    border-color: #16a34a;
-  }
-
-  .hero-explore {
-    margin-top: 18px;
-    height: 44px;
-    padding: 0 20px;
+    font-size: 15px;
+    font-weight: 700;
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    border-radius: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 10px 26px rgba(64, 80, 208, 0.30);
+    transition: transform 150ms ease, background 150ms ease, box-shadow 150ms ease;
+  }
+  .hero-ai-copy-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 32px rgba(64, 80, 208, 0.42);
+  }
+  .hero-ai-copy-btn.copied {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    border-color: #34d399;
+    box-shadow: 0 10px 26px rgba(16, 185, 129, 0.32);
+  }
+
+  .hero-explore {
+    margin-top: 20px;
+    height: 50px;
+    padding: 0 24px;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    border-radius: 14px;
     corner-shape: squircle;
     border: 1px solid var(--line2);
     background: var(--surface);
     color: var(--hero-ink);
     font-family: 'Bricolage Grotesque', var(--font-display);
-    font-size: 14.5px;
-    font-weight: 600;
+    font-size: 15.5px;
+    font-weight: 700;
     text-decoration: none;
+    box-shadow: 0 6px 20px rgba(12, 18, 64, 0.06);
     transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
   }
   .hero-explore:hover {
@@ -481,13 +518,13 @@
     background: linear-gradient(135deg, #6272ff 0%, #4447f5 48%, #2924bd 100%);
   }
   .wobble-card.wc-upscale {
-    background: linear-gradient(145deg, #2d84ff 0%, #2452f0 54%, #1a2db8 100%);
+    background: linear-gradient(145deg, #10b981 0%, #0d7a74 54%, #0b4a5e 100%);
   }
   .wobble-card.wc-editor {
-    background: linear-gradient(145deg, #8252ff 0%, #5831eb 52%, #351dae 100%);
+    background: linear-gradient(145deg, #ec4899 0%, #a21caf 52%, #581c87 100%);
   }
   .wobble-card.wc-timer {
-    background: linear-gradient(135deg, #3c6aff 0%, #4e42f5 52%, #2920a8 100%);
+    background: linear-gradient(135deg, #3b82f6 0%, #6366f1 52%, #312e81 100%);
   }
   .wc-content {
     position: relative;
@@ -825,15 +862,15 @@
     <div class="hero-ai-dock" role="group" aria-label="Open Helium Tools prompt in AI">
       <span class="hero-ai-kicker">Open prompt in</span>
       <div class="hero-ai-links">
-        <a id="aiLinkChatgpt" class="ai-brand-btn" href="https://chatgpt.com/" target="_blank" rel="noopener" title="Open Helium Tools prompt in ChatGPT" aria-label="Open prompt in ChatGPT">
+        <a id="aiLinkChatgpt" class="ai-brand-btn ai-btn-gpt" href="https://chatgpt.com/" target="_blank" rel="noopener" title="Open Helium Tools prompt in ChatGPT" aria-label="Open prompt in ChatGPT">
           <img class="ai-logo-gpt for-light" src="./shared/ai/chatgpt-black.svg" alt="ChatGPT" />
           <img class="ai-logo-gpt for-dark" src="./shared/ai/chatgpt-white.svg" alt="ChatGPT" />
         </a>
-        <a id="aiLinkClaude" class="ai-brand-btn" href="https://claude.ai/new" target="_blank" rel="noopener" title="Open Helium Tools prompt in Claude" aria-label="Open prompt in Claude">
+        <a id="aiLinkClaude" class="ai-brand-btn ai-btn-claude" href="https://claude.ai/new" target="_blank" rel="noopener" title="Open Helium Tools prompt in Claude" aria-label="Open prompt in Claude">
           <img class="ai-logo-claude for-light" src="./shared/ai/claude-slate.svg" alt="Claude" />
           <img class="ai-logo-claude for-dark" src="./shared/ai/claude-ivory.svg" alt="Claude" />
         </a>
-        <a id="aiLinkCursor" class="ai-brand-btn" href="https://cursor.com/link/prompt" target="_blank" rel="noopener" title="Open Helium Tools prompt in Cursor" aria-label="Open prompt in Cursor">
+        <a id="aiLinkCursor" class="ai-brand-btn ai-btn-cursor" href="https://cursor.com/link/prompt" target="_blank" rel="noopener" title="Open Helium Tools prompt in Cursor" aria-label="Open prompt in Cursor">
           <img class="ai-logo-cursor for-light" src="./shared/ai/cursor-lockup-light.svg" alt="Cursor" />
           <img class="ai-logo-cursor for-dark" src="./shared/ai/cursor-lockup-dark.svg" alt="Cursor" />
         </a>
