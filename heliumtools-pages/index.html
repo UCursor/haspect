@@ -163,224 +163,218 @@
   }
 
   /*
-    From Uiverse.io by dexter-st - https://uiverse.io/dexter-st/chatty-bear-80
-    MIT License, Copyright (c) dexter-st
+    Staggered letter-flip hover effect adapted from Uiverse.io by dexter-st
+    https://uiverse.io/dexter-st/chatty-bear-80 (MIT License, Copyright (c) dexter-st)
   */
   .hero-uiv-wrap {
     position: relative;
     z-index: 1;
     isolation: isolate;
-    margin: clamp(40px, 5.4vh, 58px) 0 28px;
-    width: min(560px, calc(100% - 48px));
-    display: flex;
-    justify-content: center;
+    margin: clamp(28px, 4.2vh, 42px) 0 18px;
+    width: min(580px, 100%);
+    padding: 5px;
+    border-radius: 18px;
+    corner-shape: squircle;
+    background: linear-gradient(180deg, rgba(64, 80, 208, 0.10), rgba(64, 80, 208, 0.04));
+    border: 1px solid rgba(64, 80, 208, 0.22);
+    box-shadow:
+      0 14px 36px rgba(12, 18, 64, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
   }
+  :root:not([data-theme="light"]) .hero-uiv-wrap {
+    background: linear-gradient(180deg, rgba(110, 128, 255, 0.14), rgba(14, 18, 43, 0.72));
+    border-color: rgba(127, 142, 255, 0.28);
+    box-shadow:
+      0 18px 44px rgba(0, 0, 0, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  .hero-uiv-wrap:hover {
+    border-color: var(--accent-line);
+    transform: translateY(-1px);
+  }
+
   .uiv-ai-btn {
-    --button-col: #161b38;
-    --border-size: 5px;
-    --rad: 10px;
-    --corner-size: 24px;
-    --corner-dist: 24px;
-    --corner-col: rgba(235, 240, 255, 0.88);
-
     position: relative;
+    overflow: hidden;
     width: 100%;
-    min-height: 58px;
-    cursor: pointer;
-    padding: 0.9rem 1.4rem;
-    display: inline-flex;
+    height: 58px;
+    padding: 0 9px 0 18px;
+    display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 12px;
-
-    background-color: var(--button-col);
-    border-radius: var(--rad);
-    border: 1px solid color-mix(in oklab, var(--corner-col) 22%, #0000 78%);
-    transition: 0.15s ease;
+    justify-content: space-between;
+    gap: 14px;
+    border-radius: 13px;
+    corner-shape: squircle;
+    border: 1px solid rgba(64, 80, 208, 0.16);
+    background: linear-gradient(180deg, #ffffff 0%, #f4f6ff 100%);
+    color: #0c1240;
+    cursor: pointer;
+    text-align: left;
+    box-shadow: 0 2px 6px rgba(12, 18, 64, 0.05), inset 0 1px 0 rgba(255, 255, 255, 1);
+    transition: background 180ms ease, border-color 180ms ease;
   }
-  :root[data-theme="light"] .uiv-ai-btn {
-    --button-col: #e8e8e8;
-    --corner-col: rgba(0, 0, 0, 0.8);
+  :root:not([data-theme="light"]) .uiv-ai-btn {
+    background: linear-gradient(180deg, #161d42 0%, #0f1430 100%);
+    border-color: rgba(127, 142, 255, 0.22);
+    color: #f4f6ff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  }
+  .uiv-ai-btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(108deg, transparent 32%, rgba(92, 110, 255, 0.14) 50%, transparent 68%);
+    transform: translateX(-110%);
+    transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .uiv-ai-btn:hover::after {
+    transform: translateX(110%);
   }
   .uiv-ai-btn:focus-visible {
     outline: 2px solid var(--accent);
-    outline-offset: 8px;
+    outline-offset: 4px;
+  }
+  .uiv-ai-btn:active {
+    transform: scale(0.994);
+  }
+  .uiv-ai-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .uiv-ai-spark {
+    color: var(--accent);
+    font-size: 20px;
+    font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 20;
+    flex-shrink: 0;
+  }
+  :root:not([data-theme="light"]) .uiv-ai-spark {
+    color: var(--accent-2);
   }
   .uiv-ai-txt {
     display: inline-flex;
     align-items: baseline;
-    font-size: 1.16rem;
-    letter-spacing: 0.01em;
-    font-family: "Inter", "Segoe UI", sans-serif;
-    color: var(--corner-col);
+    font-size: 16px;
+    letter-spacing: -0.01em;
+    font-family: 'Bricolage Grotesque', var(--font-display);
+    color: inherit;
+    white-space: nowrap;
   }
   .uiv-ai-letter {
     display: inline-block;
-    opacity: 0.52;
+    opacity: 0.82;
     transition: opacity 0.1s ease;
     transition-delay: calc(0.02s * var(--i));
     transform: rotateX(0);
   }
   .uiv-ai-letter.bold { font-weight: 700; }
-  .uiv-ai-letter.lighter { font-weight: 300; }
-  .uiv-ai-copy-ico {
-    position: absolute;
-    right: 18px;
-    color: var(--corner-col);
-    opacity: 0.55;
-    transition: opacity 0.15s ease, transform 0.15s ease, color 0.15s ease;
-  }
-  .uiv-ai-btn::before {
-    pointer-events: none;
-    content: "";
-    position: absolute;
-    inset: calc(-1 * var(--border-size));
-    z-index: -1;
-    border-radius: calc(var(--border-size) + var(--rad));
-    background-color: color-mix(in oklab, var(--corner-col) 10%, #0000 90%);
-    box-shadow:
-      0 0 0 1px color-mix(in oklab, var(--corner-col) 30%, #0000 70%),
-      inset 0 1px 2px -1px var(--corner-col);
-  }
-  .uiv-ai-corner {
-    pointer-events: none;
-    position: absolute;
-    height: var(--corner-size);
-    width: var(--corner-size);
-    fill: var(--corner-col);
-    transition: 0.15s ease;
-  }
-  .uiv-ai-corner.uiv-top { top: calc(-1 * var(--corner-dist)); }
-  .uiv-ai-corner.uiv-bottom { bottom: calc(-1 * var(--corner-dist)); }
-  .uiv-ai-corner.uiv-left { left: calc(-1 * var(--corner-dist)); }
-  .uiv-ai-corner.uiv-right { right: calc(-1 * var(--corner-dist)); }
-  .uiv-rot-90 { rotate: 90deg; }
-  .uiv-rot-180 { rotate: 180deg; }
-  .uiv-rot-270 { rotate: 270deg; }
-
-  .uiv-ai-btn:hover {
-    --corner-dist: 20px;
-  }
+  .uiv-ai-letter.lighter { font-weight: 400; opacity: 0.45; }
   .uiv-ai-btn:hover .uiv-ai-letter {
     opacity: 1;
-    animation: uivLetterFlip ease 0.1s forwards;
-    animation-delay: calc(0.03s * var(--i));
-  }
-  .uiv-ai-btn:hover .uiv-ai-copy-ico {
-    opacity: 1;
-    transform: scale(1.06);
+    animation: uivLetterFlip ease 0.14s forwards;
+    animation-delay: calc(0.025s * var(--i));
   }
   @keyframes uivLetterFlip {
     50% { transform: rotateX(60deg); }
   }
-  .uiv-ai-btn:active {
-    --corner-dist: 16px;
+  .uiv-ai-meta {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .uiv-ai-btn.copied .uiv-ai-letter {
-    opacity: 1;
+  .uiv-ai-pill {
+    height: 40px;
+    padding: 0 15px;
+    border-radius: 10px;
+    corner-shape: squircle;
+    background: linear-gradient(135deg, #5c6eff 0%, #4050d0 100%);
+    color: #ffffff;
+    font-family: 'Bricolage Grotesque', var(--font-display);
+    font-size: 13.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    box-shadow: 0 6px 16px rgba(64, 80, 208, 0.28);
+    transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
   }
-  .uiv-ai-btn.copied .uiv-ai-copy-ico {
-    opacity: 1;
-    color: #10b981;
+  .uiv-ai-btn:hover .uiv-ai-pill {
+    box-shadow: 0 8px 20px rgba(64, 80, 208, 0.40);
+  }
+  .uiv-ai-btn.copied .uiv-ai-pill {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    box-shadow: 0 6px 16px rgba(16, 185, 129, 0.30);
   }
   @media (prefers-reduced-motion: reduce) {
     .uiv-ai-letter { opacity: 1; transition: none; animation: none !important; }
-    .uiv-ai-corner, .uiv-ai-btn { transition: none; }
+    .uiv-ai-btn::after { display: none; }
   }
 
-  /* "Try it" + official symbol-only AI links row directly under the Copy for AI button */
+  /* "Try it" + pure bare AI logos (no boxes, no borders, cleanly aligned) */
   .hero-try-row {
-    margin-top: 8px;
+    margin-top: 2px;
     display: inline-flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 12px;
+    gap: 16px;
   }
   .hero-try-label {
     font-family: 'Bricolage Grotesque', var(--font-display);
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 600;
-    color: var(--hero-ink2);
-    letter-spacing: -0.01em;
+    color: var(--muted);
+    letter-spacing: -0.005em;
   }
   .hero-ai-links {
     display: inline-flex;
     align-items: center;
-    gap: 9px;
+    gap: 18px;
   }
   .ai-brand-btn {
-    width: 48px;
-    height: 48px;
-    padding: 0;
-    border-radius: 13px;
-    corner-shape: squircle;
-    border: 1px solid var(--line);
-    background: var(--bg);
+    padding: 4px;
+    border: 0;
+    background: transparent;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     text-decoration: none;
     cursor: pointer;
-    flex-shrink: 0;
-    transition: transform 150ms ease, border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
+    opacity: 0.76;
+    transition: transform 150ms ease, opacity 150ms ease;
   }
-  .ai-brand-btn:hover { transform: translateY(-2px); }
-  .ai-brand-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .ai-btn-gpt {
-    background: rgba(16, 163, 127, 0.10);
-    border-color: rgba(16, 163, 127, 0.28);
+  .ai-brand-btn:hover {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.12);
   }
-  .ai-btn-gpt:hover {
-    background: rgba(16, 163, 127, 0.19);
-    border-color: rgba(16, 163, 127, 0.62);
-    box-shadow: 0 8px 22px rgba(16, 163, 127, 0.22);
-  }
-  .ai-btn-claude {
-    background: rgba(217, 119, 87, 0.11);
-    border-color: rgba(217, 119, 87, 0.30);
-  }
-  .ai-btn-claude:hover {
-    background: rgba(217, 119, 87, 0.20);
-    border-color: rgba(217, 119, 87, 0.66);
-    box-shadow: 0 8px 22px rgba(217, 119, 87, 0.22);
-  }
-  .ai-btn-cursor {
-    background: rgba(99, 102, 241, 0.08);
-    border-color: rgba(99, 102, 241, 0.26);
-  }
-  .ai-btn-cursor:hover {
-    background: rgba(99, 102, 241, 0.17);
-    border-color: rgba(99, 102, 241, 0.60);
-    box-shadow: 0 8px 22px rgba(99, 102, 241, 0.22);
-  }
-  :root:not([data-theme="light"]) .ai-btn-gpt {
-    background: rgba(16, 163, 127, 0.16);
-    border-color: rgba(16, 163, 127, 0.36);
-  }
-  :root:not([data-theme="light"]) .ai-btn-claude {
-    background: rgba(217, 119, 87, 0.17);
-    border-color: rgba(217, 119, 87, 0.38);
-  }
-  :root:not([data-theme="light"]) .ai-btn-cursor {
-    background: rgba(148, 163, 184, 0.13);
-    border-color: rgba(148, 163, 184, 0.34);
+  .ai-brand-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: 8px;
   }
   .ai-brand-btn img {
     display: block;
     width: auto;
     pointer-events: none;
   }
-  .ai-brand-btn img.ai-logo-gpt { width: 24px; height: 24px; }
-  .ai-brand-btn img.ai-logo-claude { width: 24px; height: 24px; }
-  .ai-brand-btn img.ai-logo-cursor { width: 22px; height: 25px; }
+  .ai-brand-btn img.ai-logo-gpt { width: 22px; height: 22px; }
+  .ai-brand-btn img.ai-logo-claude { width: 22px; height: 22px; }
+  .ai-brand-btn img.ai-logo-cursor { width: 20px; height: 23px; }
   .ai-brand-btn .for-light { display: none; }
   .ai-brand-btn .for-dark { display: block; }
   :root[data-theme="light"] .ai-brand-btn .for-light { display: block; }
   :root[data-theme="light"] .ai-brand-btn .for-dark { display: none; }
 
   .hero-explore {
-    margin-top: 22px;
+    margin-top: 24px;
     height: 46px;
     padding: 0 22px;
     display: inline-flex;
@@ -904,12 +898,11 @@
     .hero-title { font-size: clamp(2.1rem, 10vw, 2.8rem); }
     .hero-sub { font-size: 1.02rem; }
     .hero-sub br { display: none; }
-    .hero-uiv-wrap { width: calc(100% - 36px); margin: 34px 0 24px; }
-    .uiv-ai-btn { --corner-size: 18px; --corner-dist: 18px; min-height: 54px; }
-    .uiv-ai-btn:hover { --corner-dist: 15px; }
-    .uiv-ai-btn:active { --corner-dist: 12px; }
-    .uiv-ai-txt { font-size: 1.05rem; }
-    .ai-brand-btn { width: 46px; height: 46px; }
+    .hero-uiv-wrap { width: 100%; margin: 26px 0 16px; }
+    .uiv-ai-btn { height: 54px; padding: 0 7px 0 14px; gap: 10px; }
+    .uiv-ai-meta { display: none; }
+    .uiv-ai-txt { font-size: 15px; }
+    .uiv-ai-pill { height: 38px; padding: 0 13px; font-size: 13px; }
     .home-body { padding: 28px 14px 40px; gap: 18px; }
     .wobble-grid { grid-template-columns: minmax(0, 1fr); }
     .wobble-card.wc-wide,
@@ -927,51 +920,45 @@
     <h2 class="hero-title">Edit Anything in Your Browser</h2>
     <p class="hero-sub">Every creator tool you need, open source <br />and running locally in your browser.</p>
 
-    <!-- From Uiverse.io by dexter-st - https://uiverse.io/dexter-st/chatty-bear-80 (MIT License) -->
     <div class="hero-uiv-wrap">
       <button type="button" id="copyAiPromptBtn" class="uiv-ai-btn" aria-label="Copy prompt for AI">
-        <div class="uiv-ai-txt" id="copyAiPromptTxt">
-          <span class="uiv-ai-letter" style="--i: 0;">c</span>
-          <span class="uiv-ai-letter" style="--i: 1;">o</span>
-          <span class="uiv-ai-letter" style="--i: 2;">p</span>
-          <span class="uiv-ai-letter" style="--i: 3;">y</span>
-          <span class="uiv-ai-letter" style="--i: 0;">&nbsp;</span>
-          <span class="uiv-ai-letter lighter" style="--i: 4;">\</span>
-          <span class="uiv-ai-letter" style="--i: 0;">&nbsp;</span>
-          <span class="uiv-ai-letter bold" style="--i: 5;">f</span>
-          <span class="uiv-ai-letter bold" style="--i: 6;">o</span>
-          <span class="uiv-ai-letter bold" style="--i: 7;">r</span>
-          <span class="uiv-ai-letter bold" style="--i: 0;">&nbsp;</span>
-          <span class="uiv-ai-letter bold" style="--i: 8;">a</span>
-          <span class="uiv-ai-letter bold" style="--i: 9;">i</span>
-        </div>
-        <span class="ms sm uiv-ai-copy-ico" id="copyAiPromptIco" aria-hidden="true">content_copy</span>
-        <svg class="uiv-ai-corner uiv-top uiv-left uiv-rot-270" viewBox="0 0 29 29" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path fill-rule="evenodd" d="M11.4381 1L0 1V0L11.4381 1.78814e-07C12.6316 -2.98023e-07 13.7762 0.474106 14.6201 1.31802L27.1577 13.8555C28.0016 14.6995 28.4757 15.8441 28.4757 17.0375V28.4757H27.4757V17.0375C27.4757 16.1093 27.1069 15.219 26.4505 14.5627L13.913 2.02513C13.2566 1.36875 12.3664 1 11.4381 1Z"></path>
-        </svg>
-        <svg class="uiv-ai-corner uiv-top uiv-right" viewBox="0 0 29 29" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path fill-rule="evenodd" d="M11.4381 1L0 1V0L11.4381 1.78814e-07C12.6316 -2.98023e-07 13.7762 0.474106 14.6201 1.31802L27.1577 13.8555C28.0016 14.6995 28.4757 15.8441 28.4757 17.0375V28.4757H27.4757V17.0375C27.4757 16.1093 27.1069 15.219 26.4505 14.5627L13.913 2.02513C13.2566 1.36875 12.3664 1 11.4381 1Z"></path>
-        </svg>
-        <svg class="uiv-ai-corner uiv-bottom uiv-left uiv-rot-180" viewBox="0 0 29 29" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path fill-rule="evenodd" d="M11.4381 1L0 1V0L11.4381 1.78814e-07C12.6316 -2.98023e-07 13.7762 0.474106 14.6201 1.31802L27.1577 13.8555C28.0016 14.6995 28.4757 15.8441 28.4757 17.0375V28.4757H27.4757V17.0375C27.4757 16.1093 27.1069 15.219 26.4505 14.5627L13.913 2.02513C13.2566 1.36875 12.3664 1 11.4381 1Z"></path>
-        </svg>
-        <svg class="uiv-ai-corner uiv-bottom uiv-right uiv-rot-90" viewBox="0 0 29 29" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path fill-rule="evenodd" d="M11.4381 1L0 1V0L11.4381 1.78814e-07C12.6316 -2.98023e-07 13.7762 0.474106 14.6201 1.31802L27.1577 13.8555C28.0016 14.6995 28.4757 15.8441 28.4757 17.0375V28.4757H27.4757V17.0375C27.4757 16.1093 27.1069 15.219 26.4505 14.5627L13.913 2.02513C13.2566 1.36875 12.3664 1 11.4381 1Z"></path>
-        </svg>
+        <span class="uiv-ai-left">
+          <span class="ms uiv-ai-spark" aria-hidden="true">auto_awesome</span>
+          <span class="uiv-ai-txt" id="copyAiPromptTxt">
+            <span class="uiv-ai-letter" style="--i: 0;">C</span>
+            <span class="uiv-ai-letter" style="--i: 1;">o</span>
+            <span class="uiv-ai-letter" style="--i: 2;">p</span>
+            <span class="uiv-ai-letter" style="--i: 3;">y</span>
+            <span class="uiv-ai-letter" style="--i: 0;">&nbsp;</span>
+            <span class="uiv-ai-letter lighter" style="--i: 4;">/</span>
+            <span class="uiv-ai-letter" style="--i: 0;">&nbsp;</span>
+            <span class="uiv-ai-letter bold" style="--i: 5;">f</span>
+            <span class="uiv-ai-letter bold" style="--i: 6;">o</span>
+            <span class="uiv-ai-letter bold" style="--i: 7;">r</span>
+            <span class="uiv-ai-letter bold" style="--i: 0;">&nbsp;</span>
+            <span class="uiv-ai-letter bold" style="--i: 8;">A</span>
+            <span class="uiv-ai-letter bold" style="--i: 9;">I</span>
+          </span>
+        </span>
+        <span class="uiv-ai-meta">helium-tools.pages.dev · 15 local tools</span>
+        <span class="uiv-ai-pill">
+          <span class="ms sm" id="copyAiPromptIco" aria-hidden="true">content_copy</span>
+          <span id="copyAiPillTxt">Copy</span>
+        </span>
       </button>
     </div>
 
     <div class="hero-try-row" role="group" aria-label="Try prompt in AI">
       <span class="hero-try-label">Try it</span>
       <div class="hero-ai-links">
-        <a id="aiLinkChatgpt" class="ai-brand-btn ai-btn-gpt" href="https://chatgpt.com/" target="_blank" rel="noopener" title="Try Helium Tools prompt in ChatGPT" aria-label="Try prompt in ChatGPT">
+        <a id="aiLinkChatgpt" class="ai-brand-btn" href="https://chatgpt.com/" target="_blank" rel="noopener" title="Try Helium Tools prompt in ChatGPT" aria-label="Try prompt in ChatGPT">
           <img class="ai-logo-gpt for-light" src="./shared/ai/chatgpt-icon-black.svg" alt="ChatGPT" />
           <img class="ai-logo-gpt for-dark" src="./shared/ai/chatgpt-icon-white.svg" alt="ChatGPT" />
         </a>
-        <a id="aiLinkClaude" class="ai-brand-btn ai-btn-claude" href="https://claude.ai/new" target="_blank" rel="noopener" title="Try Helium Tools prompt in Claude" aria-label="Try prompt in Claude">
+        <a id="aiLinkClaude" class="ai-brand-btn" href="https://claude.ai/new" target="_blank" rel="noopener" title="Try Helium Tools prompt in Claude" aria-label="Try prompt in Claude">
           <img class="ai-logo-claude" src="./shared/ai/claude-spark.svg" alt="Claude" />
         </a>
-        <a id="aiLinkCursor" class="ai-brand-btn ai-btn-cursor" href="https://cursor.com/link/prompt" target="_blank" rel="noopener" title="Try Helium Tools prompt in Cursor" aria-label="Try prompt in Cursor">
+        <a id="aiLinkCursor" class="ai-brand-btn" href="https://cursor.com/link/prompt" target="_blank" rel="noopener" title="Try Helium Tools prompt in Cursor" aria-label="Try prompt in Cursor">
           <img class="ai-logo-cursor for-light" src="./shared/ai/cursor-cube-light.svg" alt="Cursor" />
           <img class="ai-logo-cursor for-dark" src="./shared/ai/cursor-cube-dark.svg" alt="Cursor" />
         </a>
@@ -1039,16 +1026,9 @@
   });
 
   const copyAiBtn = document.getElementById('copyAiPromptBtn');
-  const copyAiTxt = document.getElementById('copyAiPromptTxt');
   const copyAiIco = document.getElementById('copyAiPromptIco');
+  const copyAiPillTxt = document.getElementById('copyAiPillTxt');
   if (copyAiBtn) {
-    const defaultLettersHtml = copyAiTxt ? copyAiTxt.innerHTML : '';
-    const copiedLettersHtml = 'copied \\ for ai'.split('').map((ch, idx) => {
-      if (ch === ' ') return '<span class="uiv-ai-letter" style="--i: 0;">&nbsp;</span>';
-      if (ch === '\\') return `<span class="uiv-ai-letter lighter" style="--i: ${idx};">\\</span>`;
-      const cls = idx > 7 ? 'uiv-ai-letter bold' : 'uiv-ai-letter';
-      return `<span class="${cls}" style="--i: ${idx};">${ch}</span>`;
-    }).join('');
     let resetTimer = 0;
     copyAiBtn.onclick = async () => {
       try {
@@ -1065,13 +1045,13 @@
       }
       copyAiBtn.classList.add('copied');
       if (copyAiIco) copyAiIco.textContent = 'check';
-      if (copyAiTxt) copyAiTxt.innerHTML = copiedLettersHtml;
+      if (copyAiPillTxt) copyAiPillTxt.textContent = 'Copied';
       HeliumShell.toast('AI prompt copied to clipboard');
       clearTimeout(resetTimer);
       resetTimer = setTimeout(() => {
         copyAiBtn.classList.remove('copied');
         if (copyAiIco) copyAiIco.textContent = 'content_copy';
-        if (copyAiTxt) copyAiTxt.innerHTML = defaultLettersHtml;
+        if (copyAiPillTxt) copyAiPillTxt.textContent = 'Copy';
       }, 2200);
     };
   }
