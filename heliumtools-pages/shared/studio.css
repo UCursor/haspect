@@ -278,18 +278,19 @@ html, body {
   color: var(--ink);
 }
 .ht-rail-link:hover .ht-ico-pill {
-  background: var(--ctrl-hover);
-  color: var(--ink);
+  background: color-mix(in srgb, var(--tool-accent, var(--ink)) 20%, transparent);
+  color: var(--tool-accent, var(--ink));
 }
 .ht-rail-link.active {
-  background: var(--ctrl-hover);
+  background: color-mix(in srgb, var(--tool-accent, var(--ink)) 14%, transparent);
   color: var(--ink);
   font-weight: 700;
-  border-color: var(--line2);
+  border-color: color-mix(in srgb, var(--tool-accent, var(--line2)) 38%, transparent);
 }
 .ht-rail-link.active .ht-ico-pill {
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--tool-accent, var(--ink));
+  color: #090a0d;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--tool-accent, transparent) 45%, transparent);
 }
 .ht-rail-link.active .ms {
   font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 20;

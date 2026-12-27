@@ -102,15 +102,34 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" /></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=block" />
-<link rel="stylesheet" href="./shared/studio.css?v=20261226d" />
+<link rel="stylesheet" href="./shared/studio.css?v=20261227b" />
 <style>
+  /* Subtle live WebGL fragment shader backdrop behind the workspace */
+  #htShaderBg {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.72;
+    transition: opacity 260ms ease;
+  }
+  :root[data-theme="light"] #htShaderBg { opacity: 0.5; }
+  .ht-layout { position: relative; z-index: 1; background: transparent; }
+  .ht-rail { background: rgba(13, 14, 17, 0.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  :root[data-theme="light"] .ht-rail { background: rgba(245, 245, 247, 0.8); }
+  .ht-topbar { background: rgba(13, 14, 17, 0.68); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  :root[data-theme="light"] .ht-topbar { background: rgba(245, 245, 247, 0.74); }
+
   .ht-page {
-    max-width: 1240px;
+    position: relative;
+    max-width: 1260px;
     padding: 28px 24px 56px;
     gap: 20px;
   }
 
-  /* Compact, calm header: zero hero bloat, zero fake previews */
+  /* Compact header (no fake previews, no bloat) */
   .home-head {
     display: flex;
     flex-wrap: wrap;
@@ -129,11 +148,20 @@
   .home-title {
     margin: 0;
     font-family: var(--font-display);
-    font-size: clamp(1.75rem, 3vw, 2.3rem);
+    font-size: clamp(1.85rem, 3.2vw, 2.45rem);
     font-weight: 800;
-    letter-spacing: -0.035em;
-    line-height: 1.05;
-    color: var(--ink);
+    letter-spacing: -0.04em;
+    line-height: 1.04;
+    background: linear-gradient(100deg, #f4f4f6 15%, #c4b5fd 48%, #67e8f9 78%, #fcd34d 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  :root[data-theme="light"] .home-title {
+    background: linear-gradient(100deg, #0a0a0a 10%, #4f46e5 48%, #0284c7 80%, #d97706 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
   .home-sub {
     margin: 0;
@@ -155,7 +183,7 @@
     color: var(--muted);
   }
 
-  /* Search & category filters */
+  /* Search & colorful category filter chips */
   .home-toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -183,13 +211,15 @@
     border-radius: 12px;
     corner-shape: squircle;
     border: 1px solid var(--line);
-    background: var(--surface);
+    background: rgba(20, 22, 27, 0.72);
+    backdrop-filter: blur(10px);
     color: var(--ink);
     font-family: var(--font-ui);
     font-size: 12.5px;
     outline: none;
     transition: border-color 140ms ease, box-shadow 140ms ease;
   }
+  :root[data-theme="light"] .home-search-wrap input { background: rgba(255, 255, 255, 0.78); }
   .home-search-wrap input:focus {
     border-color: var(--ink);
     box-shadow: 0 0 0 3px var(--ctrl);
@@ -218,7 +248,8 @@
     padding: 0 12px;
     border-radius: 999px;
     border: 1px solid var(--line);
-    background: var(--surface);
+    background: rgba(20, 22, 27, 0.65);
+    backdrop-filter: blur(10px);
     color: var(--ink2);
     font-family: var(--font-display);
     font-size: 12px;
@@ -227,49 +258,118 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+    transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
   }
-  .home-chip:hover { color: var(--ink); border-color: var(--line2); }
+  :root[data-theme="light"] .home-chip { background: rgba(255, 255, 255, 0.75); }
+  .home-chip:hover { color: var(--ink); border-color: color-mix(in srgb, var(--chip-c, var(--line2)) 55%, transparent); }
   .home-chip.active {
-    background: var(--ink);
-    color: var(--bg);
-    border-color: var(--ink);
+    background: var(--chip-c, var(--ink));
+    color: #090a0d;
+    border-color: var(--chip-c, var(--ink));
+    box-shadow: 0 0 16px color-mix(in srgb, var(--chip-c, transparent) 38%, transparent);
   }
   .home-chip .chip-n {
     font-family: var(--font-mono);
     font-size: 10px;
-    opacity: 0.65;
+    opacity: 0.72;
   }
 
-  /* Clean, balanced 3-column grid (15 tools = 5 exact rows) */
+  /* Clean 3x5 grid where EVERY card has its own unique color palette & shader */
+  @keyframes shaderDrift {
+    0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+    50% { transform: translate(3%, -4%) scale(1.06) rotate(4deg); }
+    100% { transform: translate(0, 0) scale(1) rotate(0deg); }
+  }
+  @keyframes shaderSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
   .home-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
+    gap: 14px;
   }
   .tool-card {
+    --c1: #f59e0b;
+    --c2: #ef4444;
+    --mx: 75%;
+    --my: 20%;
+    position: relative;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     gap: 14px;
-    padding: 18px;
-    min-height: 132px;
-    border-radius: 16px;
+    padding: 19px;
+    min-height: 140px;
+    border-radius: 18px;
     corner-shape: squircle;
-    border: 1px solid var(--line);
-    background: var(--surface);
+    border: 1px solid color-mix(in srgb, var(--c1) 24%, var(--line));
+    background: rgba(18, 20, 26, 0.78);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     color: var(--ink);
     text-decoration: none;
-    transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
+    transition: border-color 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
   }
+  :root[data-theme="light"] .tool-card {
+    background: rgba(255, 255, 255, 0.8);
+    border-color: color-mix(in srgb, var(--c1) 28%, var(--line));
+  }
+  .tool-card > *:not(.card-shader):not(.card-spot) { position: relative; z-index: 2; }
+
+  /* Always-on subtle per-card shader wash */
+  .card-shader {
+    position: absolute;
+    inset: -20%;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.42;
+    transition: opacity 240ms ease, transform 300ms ease;
+  }
+  :root[data-theme="light"] .card-shader { opacity: 0.24; }
+  .tool-card:hover .card-shader { opacity: 0.76; }
+  :root[data-theme="light"] .tool-card:hover .card-shader { opacity: 0.42; }
+
+  /* Cursor-following chromatic spotlight */
+  .card-spot {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: radial-gradient(240px circle at var(--mx) var(--my), color-mix(in srgb, var(--c1) 24%, transparent), transparent 65%);
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+  .tool-card:hover .card-spot { opacity: 1; }
+
   .tool-card:hover {
-    background: var(--surface2);
-    border-color: var(--line2);
-    transform: translateY(-1px);
+    border-color: color-mix(in srgb, var(--c1) 70%, transparent);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px -10px color-mix(in srgb, var(--c1) 36%, transparent);
   }
   .tool-card:focus-visible {
-    outline: 2px solid var(--ink);
+    outline: 2px solid var(--c1);
     outline-offset: 2px;
   }
+
+  /* 15 Distinct Signature Shader Motifs */
+  .sh-aurora { background: radial-gradient(55% 65% at 88% 12%, var(--c1), transparent 68%), radial-gradient(45% 55% at 15% 95%, var(--c2), transparent 68%); animation: shaderDrift 9s ease-in-out infinite; }
+  .sh-ripples { background: repeating-radial-gradient(circle at 86% 18%, transparent 0 14px, color-mix(in srgb, var(--c1) 38%, transparent) 15px 16px), radial-gradient(55% 65% at 86% 18%, color-mix(in srgb, var(--c2) 55%, transparent), transparent 70%); }
+  .sh-pulse { background: linear-gradient(125deg, transparent 35%, color-mix(in srgb, var(--c1) 48%, transparent) 60%, color-mix(in srgb, var(--c2) 52%, transparent) 92%); animation: shaderDrift 7s ease-in-out infinite; }
+  .sh-spectrum { background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--c1) 24%, transparent) 0 4px, transparent 4px 14px), radial-gradient(60% 70% at 80% 100%, var(--c2), transparent 70%); }
+  .sh-prism { background: conic-gradient(from 140deg at 88% 14%, transparent 0deg, var(--c1) 58deg, var(--c2) 110deg, transparent 190deg); animation: shaderSpin 24s linear infinite; }
+  .sh-grid { background: radial-gradient(circle, color-mix(in srgb, var(--c1) 45%, transparent) 1.5px, transparent 1.5px) 0 0 / 16px 16px, radial-gradient(58% 68% at 90% 12%, var(--c2), transparent 72%); }
+  .sh-kinetic { background: repeating-linear-gradient(-45deg, transparent 0 12px, color-mix(in srgb, var(--c1) 26%, transparent) 13px 15px), radial-gradient(55% 65% at 85% 20%, var(--c2), transparent 72%); }
+  .sh-mosaic { background: linear-gradient(135deg, color-mix(in srgb, var(--c1) 32%, transparent) 0 45%, transparent 45% 55%, color-mix(in srgb, var(--c2) 34%, transparent) 55% 100%), radial-gradient(circle at 20% 20%, color-mix(in srgb, var(--c1) 45%, transparent), transparent 60%); }
+  .sh-beam { background: linear-gradient(90deg, var(--c1), var(--c2), transparent 70%); height: 4px; inset: auto 0 0 0; opacity: 0.85 !important; }
+  .sh-dial { background: conic-gradient(from 220deg at 86% 24%, color-mix(in srgb, var(--c1) 55%, transparent), color-mix(in srgb, var(--c2) 38%, transparent), transparent 55%); }
+  .sh-mesh { background: radial-gradient(45% 55% at 20% 15%, var(--c1), transparent 65%), radial-gradient(50% 60% at 85% 80%, var(--c2), transparent 65%), radial-gradient(40% 40% at 75% 10%, var(--c1), transparent 70%); animation: shaderDrift 10s ease-in-out infinite reverse; }
+  .sh-duotone { background: linear-gradient(160deg, color-mix(in srgb, var(--c1) 48%, transparent) 0%, transparent 48%, color-mix(in srgb, var(--c2) 45%, transparent) 100%); }
+  .sh-pixel { background: radial-gradient(color-mix(in srgb, var(--c1) 50%, transparent) 2px, transparent 2px) 0 0 / 10px 10px, radial-gradient(60% 60% at 15% 85%, var(--c2), transparent 68%); }
+  .sh-orb { background: radial-gradient(circle at 84% 18%, var(--c1) 0%, color-mix(in srgb, var(--c2) 55%, transparent) 26%, transparent 62%); animation: shaderDrift 8s ease-in-out infinite; }
+  .sh-lens { background: radial-gradient(circle at 82% 22%, transparent 18%, color-mix(in srgb, var(--c1) 42%, transparent) 28%, transparent 38%), radial-gradient(circle at 70% 80%, color-mix(in srgb, var(--c2) 50%, transparent), transparent 52%); }
+
   .tool-top {
     display: flex;
     align-items: center;
@@ -277,17 +377,23 @@
     gap: 10px;
   }
   .tool-ico {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
     corner-shape: squircle;
-    border: 1px solid var(--line);
-    background: var(--ctrl);
+    border: 1px solid color-mix(in srgb, var(--c1) 45%, transparent);
+    background: color-mix(in srgb, var(--c1) 18%, transparent);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    color: var(--ink);
+    color: var(--c1);
     flex-shrink: 0;
+    transition: background 160ms ease, color 160ms ease, transform 160ms ease;
+  }
+  .tool-card:hover .tool-ico {
+    background: var(--c1);
+    color: #090a0d;
+    transform: scale(1.06);
   }
   .tool-badges {
     display: flex;
@@ -295,22 +401,25 @@
     gap: 6px;
   }
   .tool-engine {
-    padding: 2px 7px;
-    border-radius: 6px;
-    border: 1px solid var(--line);
-    background: var(--ctrl);
-    color: var(--muted);
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--c1) 35%, transparent);
+    background: color-mix(in srgb, var(--c1) 12%, transparent);
+    color: color-mix(in srgb, var(--c1) 82%, var(--ink));
     font-family: var(--font-mono);
     font-size: 10px;
-    font-weight: 500;
+    font-weight: 600;
     white-space: nowrap;
+  }
+  :root[data-theme="light"] .tool-engine {
+    color: color-mix(in srgb, var(--c1) 70%, #0a0a0a);
   }
   .tool-arrow {
     color: var(--muted);
-    transition: transform 140ms ease, color 140ms ease;
+    transition: transform 160ms ease, color 160ms ease;
   }
   .tool-card:hover .tool-arrow {
-    color: var(--ink);
+    color: var(--c1);
     transform: translate(2px, -2px);
   }
   .tool-body {
@@ -322,9 +431,9 @@
   .tool-name {
     margin: 0;
     font-family: var(--font-display);
-    font-size: 15.5px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
     color: var(--ink);
   }
   .tool-desc {
@@ -347,7 +456,6 @@
     gap: 10px;
   }
 
-  /* Minimal 1-line footer */
   .home-footer {
     margin-top: 8px;
     padding-top: 16px;
@@ -373,7 +481,10 @@
   }
   .home-footer-links a:hover { color: var(--ink); }
 
-  @media (max-width: 900px) {
+  @media (prefers-reduced-motion: reduce) {
+    .sh-aurora, .sh-pulse, .sh-prism, .sh-mesh, .sh-orb { animation: none !important; }
+  }
+  @media (max-width: 920px) {
     .home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 560px) {
@@ -385,6 +496,7 @@
 </style>
 </head>
 <body>
+<canvas id="htShaderBg" aria-hidden="true"></canvas>
 <div id="ht-app">
   <header class="home-head">
     <div class="home-head-text">
@@ -426,7 +538,7 @@
   </footer>
 </div>
 
-<script src="./shared/shell.js?v=20261226d"></script>
+<script src="./shared/shell.js?v=20261227b"></script>
 <script>
 (() => {
   'use strict';
@@ -437,27 +549,34 @@
     subtitle: 'Creator tools'
   });
 
-  const CATEGORIES = ['All', 'Audio & Text', 'Video', 'Design', 'Export'];
+  const CATEGORIES = [
+    { name: 'All', color: '#a78bfa' },
+    { name: 'Audio & Text', color: '#10b981' },
+    { name: 'Video', color: '#6366f1' },
+    { name: 'Design', color: '#ec4899' },
+    { name: 'Export', color: '#38bdf8' }
+  ];
 
+  // 15 tools: each with its own unique dual-color palette + signature shader motif
   const SUITE = [
-    { id: 'captions', cat: 'Audio & Text', name: 'Auto Captions', href: './captions.html', icon: 'subtitles', engine: 'Whisper', desc: 'Transcribe speech with 31 styles, RTL fonts, and video or No-BG export.' },
-    { id: 'audio-clean', cat: 'Audio & Text', name: 'Audio Cleaner', href: './audio-clean.html', icon: 'tune', engine: 'Web Audio', desc: 'Denoise, EQ, gate, and normalize voice to -14 LUFS.' },
-    { id: 'silence-cut', cat: 'Audio & Text', name: 'Silence Cutter', href: './silence-cut.html', icon: 'content_cut', engine: 'FFmpeg', desc: 'Auto jump-cut dead air with EDL, SRT, and media export.' },
-    { id: 'waveform', cat: 'Audio & Text', name: 'Waveform', href: './waveform.html', icon: 'graphic_eq', engine: 'Web Audio', desc: 'Extract audio tracks or render reactive waveform videos.' },
+    { id: 'captions', cat: 'Audio & Text', name: 'Auto Captions', href: './captions.html', icon: 'subtitles', engine: 'Whisper', c1: '#f59e0b', c2: '#ef4444', sh: 'sh-aurora', desc: 'Transcribe speech with 31 styles, RTL fonts, and video or No-BG export.' },
+    { id: 'audio-clean', cat: 'Audio & Text', name: 'Audio Cleaner', href: './audio-clean.html', icon: 'tune', engine: 'Web Audio', c1: '#10b981', c2: '#06b6d4', sh: 'sh-ripples', desc: 'Denoise, EQ, gate, and normalize voice to -14 LUFS.' },
+    { id: 'silence-cut', cat: 'Audio & Text', name: 'Silence Cutter', href: './silence-cut.html', icon: 'content_cut', engine: 'FFmpeg', c1: '#f43f5e', c2: '#fb923c', sh: 'sh-pulse', desc: 'Auto jump-cut dead air with EDL, SRT, and media export.' },
+    { id: 'waveform', cat: 'Audio & Text', name: 'Waveform', href: './waveform.html', icon: 'graphic_eq', engine: 'Web Audio', c1: '#06b6d4', c2: '#3b82f6', sh: 'sh-spectrum', desc: 'Extract audio tracks or render reactive waveform videos.' },
 
-    { id: 'trim-merge', cat: 'Video', name: 'Trim & Merge', href: './trim-merge.html', icon: 'movie_filter', engine: 'FFmpeg', desc: 'Trim start/end ranges and join multiple clips together.' },
-    { id: 'reframe', cat: 'Video', name: 'Reframer', href: './reframe.html', icon: 'aspect_ratio', engine: 'FFmpeg', desc: 'Convert 16:9 video to 9:16 Shorts, 1:1, or 4:5 with blur fill.' },
-    { id: 'speed', cat: 'Video', name: 'Speed Changer', href: './speed.html', icon: 'fast_forward', engine: 'FFmpeg', desc: 'Smooth slow-motion, timelapse, and playback speed changes.' },
-    { id: 'collage', cat: 'Video', name: 'Video Collage', href: './collage.html', icon: 'view_quilt', engine: 'FFmpeg', desc: 'Arrange clips into side-by-side and split-screen layouts.' },
+    { id: 'trim-merge', cat: 'Video', name: 'Trim & Merge', href: './trim-merge.html', icon: 'movie_filter', engine: 'FFmpeg', c1: '#6366f1', c2: '#a855f7', sh: 'sh-prism', desc: 'Trim start/end ranges and join multiple clips together.' },
+    { id: 'reframe', cat: 'Video', name: 'Reframer', href: './reframe.html', icon: 'aspect_ratio', engine: 'FFmpeg', c1: '#a855f7', c2: '#ec4899', sh: 'sh-grid', desc: 'Convert 16:9 video to 9:16 Shorts, 1:1, or 4:5 with blur fill.' },
+    { id: 'speed', cat: 'Video', name: 'Speed Changer', href: './speed.html', icon: 'fast_forward', engine: 'FFmpeg', c1: '#84cc16', c2: '#10b981', sh: 'sh-kinetic', desc: 'Smooth slow-motion, timelapse, and playback speed changes.' },
+    { id: 'collage', cat: 'Video', name: 'Video Collage', href: './collage.html', icon: 'view_quilt', engine: 'FFmpeg', c1: '#d946ef', c2: '#6366f1', sh: 'sh-mosaic', desc: 'Arrange clips into side-by-side and split-screen layouts.' },
 
-    { id: 'progress-bar', cat: 'Design', name: 'Progress Bar', href: './progress-bar.html', icon: 'linear_scale', engine: 'Canvas', desc: 'Standalone or video progress bars with transparent No-BG export.' },
-    { id: 'timer', cat: 'Design', name: 'Timers & Counters', href: './timer.html', icon: 'timer', engine: 'Canvas', desc: 'Countdown, count-up, and numeric counters with custom layers.' },
-    { id: 'thumbnail', cat: 'Design', name: 'Image Editor', href: './thumbnail.html', icon: 'layers', engine: 'Canvas', desc: 'Multi-layer images, text, badges, custom fonts, and alpha PNG.' },
+    { id: 'progress-bar', cat: 'Design', name: 'Progress Bar', href: './progress-bar.html', icon: 'linear_scale', engine: 'Canvas', c1: '#3b82f6', c2: '#22d3ee', sh: 'sh-beam', desc: 'Standalone or video progress bars with transparent No-BG export.' },
+    { id: 'timer', cat: 'Design', name: 'Timers & Counters', href: './timer.html', icon: 'timer', engine: 'Canvas', c1: '#fb923c', c2: '#eab308', sh: 'sh-dial', desc: 'Countdown, count-up, and numeric counters with custom layers.' },
+    { id: 'thumbnail', cat: 'Design', name: 'Image Editor', href: './thumbnail.html', icon: 'layers', engine: 'Canvas', c1: '#ec4899', c2: '#a855f7', sh: 'sh-mesh', desc: 'Multi-layer images, text, badges, custom fonts, and alpha PNG.' },
 
-    { id: 'convert', cat: 'Export', name: 'Convert & Shrink', href: './convert.html', icon: 'swap_horiz', engine: 'FFmpeg', desc: 'Convert formats and compress videos to a target file size.' },
-    { id: 'gif-maker', cat: 'Export', name: 'GIF Maker', href: './gif-maker.html', icon: 'gif_box', engine: 'FFmpeg', desc: 'Turn short clips into palette-optimized looping GIFs.' },
-    { id: 'upscale', cat: 'Export', name: 'Upscaler', href: './upscale.html', icon: 'auto_fix_high', engine: 'Blood WASM', desc: 'Swin2SR 2x/4x super-resolution plus Lanczos-3 and CAS.' },
-    { id: 'frame-grabber', cat: 'Export', name: 'Frame Grabber', href: './frame-grabber.html', icon: 'photo_camera', engine: 'Canvas', desc: 'Step frame-by-frame to save full-res stills and contact sheets.' }
+    { id: 'convert', cat: 'Export', name: 'Convert & Shrink', href: './convert.html', icon: 'swap_horiz', engine: 'FFmpeg', c1: '#14b8a6', c2: '#84cc16', sh: 'sh-duotone', desc: 'Convert formats and compress videos to a target file size.' },
+    { id: 'gif-maker', cat: 'Export', name: 'GIF Maker', href: './gif-maker.html', icon: 'gif_box', engine: 'FFmpeg', c1: '#eab308', c2: '#f97316', sh: 'sh-pixel', desc: 'Turn short clips into palette-optimized looping GIFs.' },
+    { id: 'upscale', cat: 'Export', name: 'Upscaler', href: './upscale.html', icon: 'auto_fix_high', engine: 'Blood WASM', c1: '#818cf8', c2: '#22d3ee', sh: 'sh-orb', desc: 'Swin2SR 2x/4x super-resolution plus Lanczos-3 and CAS.' },
+    { id: 'frame-grabber', cat: 'Export', name: 'Frame Grabber', href: './frame-grabber.html', icon: 'photo_camera', engine: 'Canvas', c1: '#38bdf8', c2: '#6366f1', sh: 'sh-lens', desc: 'Step frame-by-frame to save full-res stills and contact sheets.' }
   ];
 
   let activeCat = 'All';
@@ -467,16 +586,17 @@
 
   function renderFilters() {
     filtersEl.innerHTML = '';
-    for (const cat of CATEGORIES) {
-      const n = cat === 'All' ? SUITE.length : SUITE.filter(t => t.cat === cat).length;
+    for (const c of CATEGORIES) {
+      const n = c.name === 'All' ? SUITE.length : SUITE.filter(t => t.cat === c.name).length;
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'home-chip' + (cat === activeCat ? ' active' : '');
+      btn.className = 'home-chip' + (c.name === activeCat ? ' active' : '');
+      btn.style.setProperty('--chip-c', c.color);
       btn.setAttribute('role', 'tab');
-      btn.setAttribute('aria-selected', cat === activeCat ? 'true' : 'false');
-      btn.innerHTML = `${cat}<span class="chip-n">${n}</span>`;
+      btn.setAttribute('aria-selected', c.name === activeCat ? 'true' : 'false');
+      btn.innerHTML = `${c.name}<span class="chip-n">${n}</span>`;
       btn.onclick = () => {
-        activeCat = cat;
+        activeCat = c.name;
         renderFilters();
         renderGrid();
       };
@@ -515,7 +635,11 @@
       const a = document.createElement('a');
       a.href = t.href;
       a.className = 'tool-card';
+      a.style.setProperty('--c1', t.c1);
+      a.style.setProperty('--c2', t.c2);
       a.innerHTML = `
+        <span class="card-shader ${t.sh}" aria-hidden="true"></span>
+        <span class="card-spot" aria-hidden="true"></span>
         <div class="tool-top">
           <div class="tool-ico"><span class="ms sm">${t.icon}</span></div>
           <div class="tool-badges">
@@ -528,6 +652,11 @@
           <p class="tool-desc">${t.desc}</p>
         </div>
       `;
+      a.addEventListener('pointermove', e => {
+        const r = a.getBoundingClientRect();
+        a.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        a.style.setProperty('--my', `${e.clientY - r.top}px`);
+      });
       gridEl.appendChild(a);
     }
   }
@@ -543,6 +672,116 @@
 
   renderFilters();
   renderGrid();
+
+  // Single lightweight GPU WebGL Fragment Shader backdrop (theme + mouse reactive)
+  (function initShaderBg() {
+    const canvas = document.getElementById('htShaderBg');
+    if (!canvas) return;
+    const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
+    if (!gl) return;
+
+    const vs = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
+    const fs = `
+      precision mediump float;
+      uniform vec2 u_res;
+      uniform vec2 u_mouse;
+      uniform float u_time;
+      uniform float u_light;
+      void main() {
+        vec2 uv = gl_FragCoord.xy / u_res;
+        vec2 p = (gl_FragCoord.xy - 0.5 * u_res) / min(u_res.x, u_res.y);
+        vec2 m = (u_mouse - 0.5) * 0.45;
+        float t = u_time * 0.22;
+
+        float w1 = sin(p.x * 2.2 + t + cos(p.y * 1.9 - t * 0.8));
+        float w2 = cos(p.y * 2.6 - t * 1.1 + sin(p.x * 2.1 + t * 0.6));
+        float f = smoothstep(-1.2, 1.2, w1 * 0.55 + w2 * 0.45);
+        float glow = exp(-length(p - m) * 1.85);
+
+        vec3 dBase = vec3(0.051, 0.055, 0.067);
+        vec3 dC1 = vec3(0.23, 0.14, 0.44);
+        vec3 dC2 = vec3(0.04, 0.30, 0.38);
+        vec3 dC3 = vec3(0.38, 0.20, 0.08);
+        vec3 dark = dBase + mix(dC1, dC2, f) * (0.28 + 0.18 * sin(uv.x * 3.1415 + t)) + dC3 * glow * 0.22;
+
+        vec3 lBase = vec3(0.96, 0.965, 0.975);
+        vec3 lC1 = vec3(0.84, 0.82, 0.99);
+        vec3 lC2 = vec3(0.76, 0.94, 0.98);
+        vec3 lC3 = vec3(0.99, 0.90, 0.78);
+        vec3 light = mix(lBase, mix(lC1, lC2, f), 0.42) + (lC3 - lBase) * glow * 0.45;
+
+        vec3 col = mix(dark, light, u_light);
+        float grain = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+        col += grain * 0.018;
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `;
+
+    const compile = (type, src) => {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      return gl.getShaderParameter(sh, gl.COMPILE_STATUS) ? sh : null;
+    };
+    const vSh = compile(gl.VERTEX_SHADER, vs);
+    const fSh = compile(gl.FRAGMENT_SHADER, fs);
+    if (!vSh || !fSh) return;
+
+    const prog = gl.createProgram();
+    gl.attachShader(prog, vSh);
+    gl.attachShader(prog, fSh);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+    gl.useProgram(prog);
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+    const locP = gl.getAttribLocation(prog, 'p');
+    gl.enableVertexAttribArray(locP);
+    gl.vertexAttribPointer(locP, 2, gl.FLOAT, false, 0, 0);
+
+    const uRes = gl.getUniformLocation(prog, 'u_res');
+    const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+    const uTime = gl.getUniformLocation(prog, 'u_time');
+    const uLight = gl.getUniformLocation(prog, 'u_light');
+
+    let mx = 0.5, my = 0.5, tx = 0.5, ty = 0.5;
+    window.addEventListener('pointermove', e => {
+      tx = e.clientX / Math.max(1, window.innerWidth);
+      ty = 1.0 - e.clientY / Math.max(1, window.innerHeight);
+    }, { passive: true });
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+      canvas.width = Math.max(1, Math.floor(window.innerWidth * dpr * 0.5));
+      canvas.height = Math.max(1, Math.floor(window.innerHeight * dpr * 0.5));
+      gl.viewport(0, 0, canvas.width, canvas.height);
+    };
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const t0 = performance.now();
+    let raf = 0;
+    const draw = now => {
+      mx += (tx - mx) * 0.05;
+      my += (ty - my) * 0.05;
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light' ? 1.0 : 0.0;
+      gl.uniform2f(uRes, canvas.width, canvas.height);
+      gl.uniform2f(uMouse, mx, my);
+      gl.uniform1f(uTime, (now - t0) * 0.001);
+      gl.uniform1f(uLight, isLight);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      if (!reduced && !document.hidden) raf = requestAnimationFrame(draw);
+    };
+    raf = requestAnimationFrame(draw);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && !reduced) { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); }
+    });
+    new MutationObserver(() => { if (reduced || document.hidden) draw(performance.now()); })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  })();
 })();
 </script>
 </body>
