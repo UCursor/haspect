@@ -141,15 +141,15 @@
         </div>
         <div class="ht-topbar-right">
           ${actionsHtml}
-          <a class="btn btn-xs" href="https://github.com/UCursor/helium-tools" target="_blank" rel="noopener" title="Star Helium Tools on GitHub" aria-label="Star Helium Tools on GitHub" style="height:32px;padding:0 12px;border-radius:12px;">
+          <a class="btn btn-xs" href="https://github.com/UCursor/helium-tools" target="_blank" rel="noopener" title="Star Helium Tools on GitHub" aria-label="Star Helium Tools on GitHub" style="height:30px;padding:0 10px;border-radius:9px;">
             <span class="ms sm" style="color:var(--amber);">star</span>
             <span class="ht-star-label">Star on GitHub</span>
           </a>
-          <div class="ht-seg" id="htThemeSeg" role="group" aria-label="Color theme" style="padding:2px;border-radius:12px;">
-            <button type="button" data-theme-val="light" class="${savedTheme === 'light' ? 'active' : ''}" style="height:26px;padding:0 9px;border-radius:9px;display:inline-flex;align-items:center;gap:4px;" title="Light Mode">
+          <div class="ht-seg" id="htThemeSeg" role="group" aria-label="Color theme" style="padding:2px;border-radius:9px;">
+            <button type="button" data-theme-val="light" class="${savedTheme === 'light' ? 'active' : ''}" style="height:24px;padding:0 8px;border-radius:6px;display:inline-flex;align-items:center;gap:4px;" title="Light Mode">
               <span class="ms sm">light_mode</span><span class="ht-star-label">Light</span>
             </button>
-            <button type="button" data-theme-val="dark" class="${savedTheme !== 'light' ? 'active' : ''}" style="height:26px;padding:0 9px;border-radius:9px;display:inline-flex;align-items:center;gap:4px;" title="Dark Mode">
+            <button type="button" data-theme-val="dark" class="${savedTheme !== 'light' ? 'active' : ''}" style="height:24px;padding:0 8px;border-radius:6px;display:inline-flex;align-items:center;gap:4px;" title="Dark Mode">
               <span class="ms sm">dark_mode</span><span class="ht-star-label">Dark</span>
             </button>
           </div>
