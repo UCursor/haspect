@@ -743,7 +743,7 @@
   async function fetchPageHtml(url) {
     const key = url.split('#')[0];
     if (pageCache.has(key)) return pageCache.get(key);
-    const resp = await fetch(key, { credentials: 'same-origin' });
+    const resp = await fetch(key, { credentials: 'same-origin', cache: 'no-cache' });
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const html = await resp.text();
     pageCache.set(key, html);
@@ -836,8 +836,6 @@
       mainEl.scrollTop = 0;
       window.scrollTo(0, 0);
 
-      if (push) history.pushState({ htSpa: true }, '', targetUrl);
-
       // Load any missing shared helper script once (ffmpeg-helper.js, helium-wasm.js)
       const extSrcs = Array.from(doc.querySelectorAll('script[src]')).map(s => s.getAttribute('src'));
       for (const src of extSrcs) {
@@ -864,6 +862,9 @@
       } finally {
         window.__htSpaSwapping = false;
       }
+
+      // Push URL only after swap and page script succeed
+      if (push) history.pushState({ htSpa: true }, '', targetUrl);
     } catch (err) {
       console.warn('[HeliumSPA] Fallback navigation:', err);
       window.location.href = targetUrl;
