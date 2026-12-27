@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="theme-color" content="#000000" />
+<title>Explore All 15 Tools | Helium Tools</title>
+<meta name="description" content="Explore all 15 free, open-source local in-browser creator tools in Helium Tools: Auto Captions, AI Upscaler, Image Editor, Timers & Counters, Audio Cleaner, Silence Cutter, Reframer, Video Collage, GIF Maker, and more." />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="https://helium-tools.pages.dev/explore" />
+<link rel="icon" type="image/png" href="./shared/logo.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" /></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block" />
+<link rel="stylesheet" href="./shared/studio.css?v=20261227n" />
+<style>
+  .ht-page {
+    max-width: 1260px;
+    padding: 28px 28px 56px;
+    gap: 24px;
+  }
+
+  .exp-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 24px;
+  }
+  .exp-title {
+    margin: 0;
+    font-family: 'Bricolage Grotesque', var(--font-display);
+    font-size: clamp(1.9rem, 3.6vw, 2.8rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+    color: var(--ink);
+  }
+  .exp-sub {
+    margin: 6px 0 0;
+    font-size: 14px;
+    color: var(--ink2);
+  }
+
+  .exp-search {
+    position: relative;
+    width: 280px;
+  }
+  .exp-search .ms {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+    z-index: 2;
+  }
+  .exp-search input {
+    width: 100%;
+    height: 38px;
+    padding: 0 50px 0 36px;
+    border-radius: 11px;
+    corner-shape: squircle;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 140ms ease, background 140ms ease;
+  }
+  .exp-search input::placeholder { color: var(--muted); }
+  .exp-search input:focus {
+    border-color: var(--accent);
+    background: var(--surface2);
+  }
+  .exp-kbd {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  .exp-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .exp-chip {
+    height: 32px;
+    padding: 0 13px;
+    border-radius: 9px;
+    corner-shape: squircle;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink2);
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: background 130ms ease, color 130ms ease, border-color 130ms ease;
+  }
+  .exp-chip:hover { color: var(--ink); background: var(--ctrl); }
+  .exp-chip.active {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent-2);
+  }
+  .exp-chip span {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    opacity: 0.72;
+  }
+
+  /* BIG showcase cards grid for all 15 tools */
+  .exp-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .exp-card {
+    min-height: 238px;
+  }
+  .exp-card .wobble-card-inner {
+    padding: 24px 26px;
+    gap: 18px;
+  }
+  .exp-card.tone-audio {
+    background: linear-gradient(140deg, #5d6dff 0%, #3f44eb 52%, #2522ad 100%);
+  }
+  .exp-card.tone-video {
+    background: linear-gradient(140deg, #357bff 0%, #274ee6 54%, #182b9c 100%);
+  }
+  .exp-card.tone-design {
+    background: linear-gradient(140deg, #7f52ff 0%, #5532e6 54%, #311ca3 100%);
+  }
+  .exp-card.tone-export {
+    background: linear-gradient(140deg, #2b88ff 0%, #2454e8 54%, #192da8 100%);
+  }
+
+  .exp-top {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .exp-top-l {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+  .exp-ico {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    corner-shape: squircle;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    flex-shrink: 0;
+  }
+  .exp-ico .ms {
+    font-size: 20px;
+    font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+  }
+  .exp-slug {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: rgba(235, 240, 255, 0.88);
+    padding: 3px 8px;
+    border-radius: 7px;
+    background: rgba(0, 0, 0, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .exp-cat {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+    flex-shrink: 0;
+  }
+
+  .exp-mid {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+  .exp-name {
+    margin: 0;
+    font-family: 'Bricolage Grotesque', var(--font-display);
+    font-size: clamp(1.25rem, 1.65vw, 1.48rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.12;
+    color: #ffffff;
+  }
+  .exp-desc {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: rgba(238, 241, 255, 0.88);
+  }
+  .exp-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .exp-tag {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(10, 14, 42, 0.32);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: rgba(242, 245, 255, 0.92);
+  }
+
+  .exp-cta {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  .exp-cta .ms { transition: transform 160ms ease; }
+  .wobble-card:hover .exp-cta .ms { transform: translate(2px, -2px); }
+
+  .exp-empty {
+    grid-column: 1 / -1;
+    padding: 56px 16px;
+    text-align: center;
+    color: var(--ink2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  @media (max-width: 1080px) {
+    .exp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 680px) {
+    .ht-page { padding: 18px 14px 40px; gap: 18px; }
+    .exp-search { width: 100%; }
+    .exp-kbd { display: none; }
+    .exp-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .exp-card { min-height: 210px; }
+    .exp-card .wobble-card-inner { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+<div id="ht-app">
+  <header class="exp-head">
+    <div>
+      <h2 class="exp-title">Explore All 15 Tools</h2>
+      <p class="exp-sub">Every creator tool runs locally in your browser. Zero uploads, zero watermarks, MIT licensed.</p>
+    </div>
+    <div class="exp-search">
+      <span class="ms sm">search</span>
+      <input id="expSearch" type="search" placeholder="Search tools or /path..." aria-label="Search tools" autocomplete="off" />
+      <span class="exp-kbd" aria-hidden="true">Ctrl K</span>
+    </div>
+  </header>
+
+  <div class="exp-filters" id="expFilters" role="tablist" aria-label="Filter tools by category"></div>
+  <section class="exp-grid" id="expGrid" aria-label="All 15 Helium Tools"></section>
+</div>
+
+<script src="./shared/shell.js?v=20261227n"></script>
+<script>
+(() => {
+  'use strict';
+
+  HeliumShell.mountShell({
+    activeId: 'explore',
+    title: 'Explore Tools',
+    subtitle: 'All 15 local creator tools'
+  });
+
+  const CATEGORIES = ['All', 'Audio', 'Video', 'Design', 'Export'];
+
+  const META = {
+    captions: { cat: 'Audio', tone: 'tone-audio', desc: 'Transcribe speech locally with Whisper AI, 31 caption styles, 14 animations, Arabic/RTL fonts, and alpha export.', tags: ['Whisper AI', '31 styles', 'Arabic / RTL'] },
+    upscale: { cat: 'Export', tone: 'tone-export', desc: 'Enlarge images and video up to 2x or 4x with Swin2SR AI super-resolution and Blood WebAssembly Lanczos-3 + CAS.', tags: ['Swin2SR AI', 'Blood WASM', '2x / 4x'] },
+    thumbnail: { cat: 'Design', tone: 'tone-design', desc: 'Build multi-layer graphics with draggable media, custom fonts, snap guides, outlines, and transparent PNG export.', tags: ['Multi-layer', 'Custom fonts', 'Alpha PNG'] },
+    timer: { cat: 'Design', tone: 'tone-design', desc: 'Design countdowns, count-ups, and numeric counters with custom text layers, Web Audio ticks, and no-BG WebM export.', tags: ['No-BG WebM', 'Layers', '6 styles'] },
+    'audio-clean': { cat: 'Audio', tone: 'tone-audio', desc: 'Clean voice recordings with live EQ, denoise, noise gate, compressor, and broadcast -14 LUFS normalization.', tags: ['-14 LUFS', 'Live EQ', 'Denoise'] },
+    'silence-cut': { cat: 'Audio', tone: 'tone-audio', desc: 'Automatically jump-cut dead air and awkward pauses from videos or podcasts with EDL, SRT, and media export.', tags: ['Auto jump-cut', 'EDL / SRT', 'Waveform'] },
+    waveform: { cat: 'Audio', tone: 'tone-audio', desc: 'Extract clean audio tracks from video files or render reactive animated waveform visuals for clips and podcasts.', tags: ['Extract audio', 'Reactive bars', 'WebM / WAV'] },
+    'trim-merge': { cat: 'Video', tone: 'tone-video', desc: 'Precisely trim start/end ranges and stitch multiple video or audio clips together in order with FFmpeg.wasm.', tags: ['Multi-clip', 'Reorder', 'MP4 / WAV'] },
+    reframe: { cat: 'Video', tone: 'tone-video', desc: 'Convert landscape 16:9 videos into 9:16 Shorts/Reels, 1:1 square, or 4:5 vertical with crisp blur-fill backgrounds.', tags: ['9:16 Shorts', 'Blur fill', '1:1 / 4:5'] },
+    speed: { cat: 'Video', tone: 'tone-video', desc: 'Create smooth slow-motion, timelapses, and custom speed changes with pitch-controlled audio.', tags: ['Slow-mo', 'Timelapse', 'Pitch sync'] },
+    collage: { cat: 'Video', tone: 'tone-video', desc: 'Combine 2 to 4 videos or images into side-by-side, stacked vertical, 3-up bento, or 2x2 split-screen layouts.', tags: ['2 to 4 slots', 'Audio mix', 'Rounded gaps'] },
+    'progress-bar': { cat: 'Design', tone: 'tone-design', desc: 'Render animated retention progress bars standalone with transparent background or burned directly onto video.', tags: ['Alpha WebM', 'Standalone', 'Gradients'] },
+    convert: { cat: 'Export', tone: 'tone-export', desc: 'Transcode video, audio, and images across formats or shrink files down to an exact target MB size.', tags: ['Target MB', 'MP4 / WebM', 'WebP / MP3'] },
+    'gif-maker': { cat: 'Export', tone: 'tone-export', desc: 'Convert video segments into crisp palette-optimized forward, reverse, or boomerang looping GIFs.', tags: ['Palette GIF', 'Boomerang', 'Custom FPS'] },
+    'frame-grabber': { cat: 'Export', tone: 'tone-export', desc: 'Step frame-by-frame through any video to capture crisp full-resolution stills and contact sheets.', tags: ['Full-res PNG', 'Frame step', 'Contact sheet'] }
+  };
+
+  const ORDER = [
+    'captions', 'upscale', 'thumbnail', 'timer',
+    'audio-clean', 'silence-cut', 'waveform',
+    'trim-merge', 'reframe', 'speed', 'collage',
+    'progress-bar', 'convert', 'gif-maker', 'frame-grabber'
+  ];
+
+  const ALL_TOOLS = ORDER
+    .map(id => HeliumShell.TOOLS.find(t => t.id === id))
+    .filter(Boolean)
+    .map(t => ({ ...t, ...(META[t.id] || { cat: 'Export', tone: 'tone-export', desc: t.desc, tags: [] }) }));
+
+  let activeCat = 'All';
+  const filtersEl = document.getElementById('expFilters');
+  const gridEl = document.getElementById('expGrid');
+  const searchEl = document.getElementById('expSearch');
+
+  function renderFilters() {
+    filtersEl.innerHTML = '';
+    for (const cat of CATEGORIES) {
+      const count = cat === 'All' ? ALL_TOOLS.length : ALL_TOOLS.filter(t => t.cat === cat).length;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'exp-chip' + (cat === activeCat ? ' active' : '');
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', cat === activeCat ? 'true' : 'false');
+      btn.innerHTML = `${cat} <span>${count}</span>`;
+      btn.onclick = () => { activeCat = cat; renderFilters(); render(); };
+      filtersEl.appendChild(btn);
+    }
+  }
+
+  function render() {
+    const q = (searchEl.value || '').trim().toLowerCase();
+    const list = ALL_TOOLS.filter(t => {
+      if (activeCat !== 'All' && t.cat !== activeCat) return false;
+      const hay = (t.name + ' ' + t.desc + ' ' + t.slug + ' ' + t.cat + ' ' + t.tags.join(' ')).toLowerCase();
+      return !q || hay.includes(q);
+    });
+
+    gridEl.innerHTML = '';
+    if (!list.length) {
+      const empty = document.createElement('div');
+      empty.className = 'exp-empty';
+      empty.innerHTML = `<span class="ms lg">search_off</span><div>No tools matched "${q.replace(/[<>&"]/g, '')}"</div><button type="button" class="btn btn-xs" id="expResetBtn">Reset filter</button>`;
+      gridEl.appendChild(empty);
+      document.getElementById('expResetBtn').onclick = () => { searchEl.value = ''; activeCat = 'All'; renderFilters(); render(); searchEl.focus(); };
+      return;
+    }
+
+    for (const t of list) {
+      const a = document.createElement('a');
+      a.href = t.href;
+      a.className = 'wobble-card exp-card ' + t.tone;
+      const tagsHtml = t.tags.map(tag => `<span class="exp-tag">${tag}</span>`).join('');
+      a.innerHTML = `
+        <div class="wobble-card-sheen">
+          <div class="wobble-card-inner">
+            <div class="wobble-noise" aria-hidden="true"></div>
+            <div class="exp-top">
+              <div class="exp-top-l">
+                <span class="exp-ico" aria-hidden="true"><span class="ms">${t.icon}</span></span>
+                <span class="exp-slug">${t.slug}</span>
+              </div>
+              <span class="exp-cat">${t.cat}</span>
+            </div>
+            <div class="exp-mid">
+              <h3 class="exp-name">${t.name}</h3>
+              <p class="exp-desc">${t.desc}</p>
+              <div class="exp-tags">${tagsHtml}</div>
+            </div>
+            <span class="exp-cta">Open tool <span class="ms sm" aria-hidden="true">arrow_outward</span></span>
+          </div>
+        </div>
+      `;
+      gridEl.appendChild(a);
+    }
+
+    if (HeliumShell.wireWobbleCards) HeliumShell.wireWobbleCards(gridEl);
+  }
+
+  searchEl.addEventListener('input', render);
+  searchEl.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      const first = gridEl.querySelector('.wobble-card');
+      if (first) HeliumShell.navigateSpa(first.href);
+    } else if (e.key === 'Escape') {
+      searchEl.value = '';
+      render();
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) {
+      e.preventDefault();
+      searchEl.focus();
+    }
+  });
+
+  renderFilters();
+  render();
+})();
+</script>
+</body>
+</html>

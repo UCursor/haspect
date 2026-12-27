@@ -4,7 +4,7 @@ import path from 'node:path';
 const root = path.resolve(process.cwd(), 'heliumtools-pages');
 
 const expectedPages = [
-  'index.html', 'captions.html', 'convert.html', 'audio-clean.html',
+  'index.html', 'explore.html', 'captions.html', 'convert.html', 'audio-clean.html',
   'silence-cut.html', 'waveform.html', 'trim-merge.html', 'reframe.html',
   'speed.html', 'collage.html', 'progress-bar.html', 'timer.html',
   'thumbnail.html', 'gif-maker.html', 'upscale.html', 'frame-grabber.html'
@@ -12,6 +12,7 @@ const expectedPages = [
 
 const expectedAssets = [
   'shared/studio.css', 'shared/shell.js', 'shared/ffmpeg-helper.js', 'shared/helium-wasm.js', 'shared/helium_dsp.wasm', 'shared/logo.png',
+  'shared/ai/chatgpt-black.svg', 'shared/ai/chatgpt-white.svg', 'shared/ai/claude-slate.svg', 'shared/ai/claude-ivory.svg', 'shared/ai/cursor-lockup-light.svg', 'shared/ai/cursor-lockup-dark.svg',
   'robots.txt', 'sitemap.xml', 'llms.txt', '_headers',
   '.well-known/ard.json', '.well-known/discord', 'demo.wav'
 ];
@@ -75,7 +76,7 @@ for (const page of expectedPages) {
   if (page !== 'captions.html' && !/\bmountShell\s*\(/.test(html)) {
     pFail('Missing mountShell() call');
   }
-  if (page !== 'captions.html' && page !== 'index.html' && !/class="[^"]*ht-workspace/.test(html)) {
+  if (page !== 'captions.html' && page !== 'index.html' && page !== 'explore.html' && !/class="[^"]*ht-workspace/.test(html)) {
     pFail('Missing .ht-workspace class (needed for collapsible right sidebar)');
   }
 

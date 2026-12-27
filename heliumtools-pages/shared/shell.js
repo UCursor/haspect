@@ -6,7 +6,8 @@
   const routeFor = (slug, fallback) => PRETTY_HOST ? slug : fallback;
 
   const TOOLS = [
-    { group: 'Suite', id: 'home', name: 'Home', slug: '/', href: routeFor('/', './index.html'), icon: 'grid_view', desc: 'All tools' },
+    { group: 'Suite', id: 'home', name: 'Home', slug: '/', href: routeFor('/', './index.html'), icon: 'grid_view', desc: 'Landing page' },
+    { group: 'Suite', id: 'explore', name: 'Explore', slug: '/explore', href: routeFor('/explore', './explore.html'), icon: 'explore', desc: 'All 15 tools' },
 
     { group: 'Audio & Text', id: 'captions', name: 'Auto Captions', slug: '/captions', href: routeFor('/captions', './captions.html'), icon: 'closed_caption', desc: 'Subtitles & styles', featured: true },
     { group: 'Audio & Text', id: 'audio-clean', name: 'Audio Cleaner', slug: '/audio-clean', href: routeFor('/audio-clean', './audio-clean.html'), icon: 'equalizer', desc: 'EQ, gate & LUFS' },
@@ -292,8 +293,8 @@
     if (title) {
       const topbar = document.createElement('header');
       topbar.className = 'ht-topbar';
-      const isHome = activeId === 'home';
-      const exploreHref = isHome ? '#tools' : routeFor('/', './index.html');
+      const exploreHref = routeFor('/explore', './explore.html');
+      const exploreActive = activeId === 'explore' ? ' active' : '';
       topbar.innerHTML = `
         <div class="ht-topbar-left">
           <button id="htMobMenuBtn" type="button" class="btn btn-ghost btn-icon ht-mob-menu" aria-label="Open tools menu">
@@ -305,7 +306,7 @@
         </div>
         <div class="ht-topbar-right">
           ${actionsHtml}
-          <a id="htExploreBtn" class="btn btn-xs ht-explore-btn" href="${exploreHref}" title="Explore all 15 tools" style="height:30px;padding:0 10px;border-radius:9px;">
+          <a id="htExploreBtn" class="btn btn-xs ht-explore-btn${exploreActive}" href="${exploreHref}" title="Explore all 15 tools" style="height:30px;padding:0 10px;border-radius:9px;">
             <span class="ms sm">explore</span>
             <span class="ht-star-label">Explore</span>
           </a>
@@ -683,7 +684,7 @@
   let spaBusy = false;
 
   function recordRecent(activeId) {
-    if (!activeId || activeId === 'home') return;
+    if (!activeId || activeId === 'home' || activeId === 'explore') return;
     try {
       const prev = JSON.parse(localStorage.getItem('ht-recent') || '[]').filter(x => x !== activeId);
       prev.unshift(activeId);
@@ -706,7 +707,8 @@
     if (subEl) subEl.textContent = subtitle || '';
     const exploreBtn = document.getElementById('htExploreBtn');
     if (exploreBtn) {
-      exploreBtn.setAttribute('href', activeId === 'home' ? '#tools' : routeFor('/', './index.html'));
+      exploreBtn.setAttribute('href', routeFor('/explore', './explore.html'));
+      exploreBtn.classList.toggle('active', activeId === 'explore');
     }
     const rightGroup = layout.querySelector('.ht-topbar-right');
     const content = layout.querySelector('.ht-page');
