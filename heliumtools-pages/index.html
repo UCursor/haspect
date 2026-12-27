@@ -167,76 +167,79 @@
     position: relative;
     z-index: 1;
     isolation: isolate;
-    margin: clamp(28px, 4.2vh, 42px) 0 18px;
-    width: min(580px, 100%);
+    margin: clamp(24px, 3.8vh, 38px) 0 18px;
+    width: min(520px, 100%);
     padding: 5px;
     border-radius: 18px;
     corner-shape: squircle;
-    background: linear-gradient(180deg, rgba(64, 80, 208, 0.10), rgba(64, 80, 208, 0.04));
-    border: 1px solid rgba(64, 80, 208, 0.22);
+    background: linear-gradient(180deg, rgba(15, 20, 45, 0.08), rgba(15, 20, 45, 0.03));
+    border: 1px solid rgba(15, 20, 45, 0.16);
     box-shadow:
       0 14px 36px rgba(12, 18, 64, 0.08),
-      inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
     transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
   }
   :root:not([data-theme="light"]) .hero-uiv-wrap {
-    background: linear-gradient(180deg, rgba(110, 128, 255, 0.14), rgba(14, 18, 43, 0.72));
+    background: linear-gradient(180deg, rgba(120, 138, 255, 0.14), rgba(14, 18, 43, 0.72));
     border-color: rgba(127, 142, 255, 0.28);
     box-shadow:
       0 18px 44px rgba(0, 0, 0, 0.45),
       inset 0 1px 0 rgba(255, 255, 255, 0.08);
   }
   .hero-uiv-wrap:hover {
-    border-color: var(--accent-line);
+    border-color: rgba(15, 20, 45, 0.34);
     transform: translateY(-1px);
+  }
+  :root:not([data-theme="light"]) .hero-uiv-wrap:hover {
+    border-color: var(--accent-line);
   }
 
   .uiv-ai-btn {
     position: relative;
     overflow: hidden;
     width: 100%;
-    height: 58px;
-    padding: 0 9px 0 18px;
+    height: 60px;
+    padding: 0 24px 0 22px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 14px;
     border-radius: 13px;
     corner-shape: squircle;
-    border: 1px solid rgba(64, 80, 208, 0.16);
-    background: linear-gradient(180deg, #ffffff 0%, #f4f6ff 100%);
-    color: #0c1240;
+    border: 1px solid rgba(15, 20, 45, 0.12);
+    background: linear-gradient(180deg, #ffffff 0%, #f1f3fb 100%);
+    color: #0b0d17;
     cursor: pointer;
     text-align: left;
-    box-shadow: 0 2px 6px rgba(12, 18, 64, 0.05), inset 0 1px 0 rgba(255, 255, 255, 1);
-    transition: background 180ms ease, border-color 180ms ease;
+    box-shadow: 0 2px 6px rgba(12, 18, 64, 0.05), inset 0 1px 0 #ffffff;
+    transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms ease;
   }
   :root:not([data-theme="light"]) .uiv-ai-btn {
-    background: linear-gradient(180deg, #161d42 0%, #0f1430 100%);
-    border-color: rgba(127, 142, 255, 0.22);
+    background: linear-gradient(180deg, #1d2552 0%, #141a3d 100%);
+    border-color: rgba(138, 154, 255, 0.24);
     color: #f4f6ff;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
-  }
-  .uiv-ai-btn::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(108deg, transparent 32%, rgba(92, 110, 255, 0.14) 50%, transparent 68%);
-    transform: translateX(-110%);
-    transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .uiv-ai-btn:hover::after {
-    transform: translateX(110%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   }
   .uiv-ai-btn:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 4px;
   }
   .uiv-ai-btn:active {
-    transform: scale(0.994);
+    transform: scale(0.986);
+  }
+  .uiv-spot-dither {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
   }
   .uiv-ai-left {
+    position: relative;
+    z-index: 2;
     display: inline-flex;
     align-items: center;
     gap: 12px;
@@ -245,75 +248,58 @@
   .uiv-ai-spark {
     color: var(--accent);
     font-size: 20px;
-    font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 20;
     flex-shrink: 0;
+    transition: transform 180ms ease;
   }
   :root:not([data-theme="light"]) .uiv-ai-spark {
     color: var(--accent-2);
   }
+  .uiv-ai-btn:hover .uiv-ai-spark {
+    transform: translateX(1px);
+  }
   .uiv-ai-txt {
     display: inline-flex;
     align-items: baseline;
-    font-size: 16px;
-    letter-spacing: -0.01em;
+    font-size: 16.5px;
+    letter-spacing: -0.015em;
     font-family: 'Bricolage Grotesque', var(--font-display);
     color: inherit;
     white-space: nowrap;
   }
   .uiv-ai-letter {
     display: inline-block;
-    opacity: 0.82;
+    opacity: 0.86;
     transition: opacity 0.1s ease;
     transition-delay: calc(0.02s * var(--i));
     transform: rotateX(0);
   }
   .uiv-ai-letter.bold { font-weight: 700; }
-  .uiv-ai-letter.lighter { font-weight: 400; opacity: 0.45; }
+  .uiv-ai-letter.lighter { font-weight: 400; opacity: 0.4; }
   .uiv-ai-btn:hover .uiv-ai-letter {
     opacity: 1;
     animation: uivLetterFlip ease 0.14s forwards;
-    animation-delay: calc(0.025s * var(--i));
+    animation-delay: calc(0.022s * var(--i));
   }
   @keyframes uivLetterFlip {
     50% { transform: rotateX(60deg); }
   }
-  .uiv-ai-meta {
-    flex: 1;
-    min-width: 0;
-    font-family: var(--font-mono);
-    font-size: 11.5px;
-    color: var(--muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .uiv-ai-pill {
-    height: 40px;
-    padding: 0 15px;
-    border-radius: 10px;
-    corner-shape: squircle;
-    background: linear-gradient(135deg, #5c6eff 0%, #4050d0 100%);
+  .uiv-ai-spot-ico {
+    position: relative;
+    z-index: 2;
     color: #ffffff;
-    font-family: 'Bricolage Grotesque', var(--font-display);
-    font-size: 13.5px;
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    flex-shrink: 0;
-    box-shadow: 0 6px 16px rgba(64, 80, 208, 0.28);
-    transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+    font-size: 20px;
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms ease;
   }
-  .uiv-ai-btn:hover .uiv-ai-pill {
-    box-shadow: 0 8px 20px rgba(64, 80, 208, 0.40);
+  .uiv-ai-btn:hover .uiv-ai-spot-ico {
+    transform: scale(1.1);
   }
-  .uiv-ai-btn.copied .uiv-ai-pill {
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-    box-shadow: 0 6px 16px rgba(16, 185, 129, 0.30);
+  .uiv-ai-btn.copied .uiv-ai-spot-ico {
+    color: #34d399;
+    transform: scale(1.2);
   }
   @media (prefers-reduced-motion: reduce) {
     .uiv-ai-letter { opacity: 1; transition: none; animation: none !important; }
-    .uiv-ai-btn::after { display: none; }
+    .uiv-ai-btn, .uiv-ai-spot-ico { transition: none; }
   }
 
   /* "Try it" + pure bare AI logos (no boxes, no borders, cleanly aligned) */
@@ -980,10 +966,8 @@
     .hero-sub { font-size: 1.02rem; }
     .hero-sub br { display: none; }
     .hero-uiv-wrap { width: 100%; margin: 22px 0 14px; }
-    .uiv-ai-btn { height: 54px; padding: 0 7px 0 14px; gap: 10px; }
-    .uiv-ai-meta { display: none; }
-    .uiv-ai-txt { font-size: 15px; }
-    .uiv-ai-pill { height: 38px; padding: 0 13px; font-size: 13px; }
+    .uiv-ai-btn { height: 56px; padding: 0 20px 0 16px; gap: 10px; }
+    .uiv-ai-txt { font-size: 15.5px; }
     .hero-quick-strip { margin-top: 20px; gap: 6px; }
     .hero-qpill .q-slug { display: none; }
     .home-stats-bar { grid-template-columns: minmax(0, 1fr); gap: 8px; }
@@ -1006,6 +990,7 @@
 
     <div class="hero-uiv-wrap">
       <button type="button" id="copyAiPromptBtn" class="uiv-ai-btn" aria-label="Copy prompt for AI">
+        <canvas id="btnSpotDither" class="uiv-spot-dither" aria-hidden="true"></canvas>
         <span class="uiv-ai-left">
           <span class="ms uiv-ai-spark" aria-hidden="true">terminal</span>
           <span class="uiv-ai-txt" id="copyAiPromptTxt">
@@ -1014,21 +999,22 @@
             <span class="uiv-ai-letter" style="--i: 2;">p</span>
             <span class="uiv-ai-letter" style="--i: 3;">y</span>
             <span class="uiv-ai-letter" style="--i: 0;">&nbsp;</span>
-            <span class="uiv-ai-letter lighter" style="--i: 4;">/</span>
+            <span class="uiv-ai-letter" style="--i: 4;">p</span>
+            <span class="uiv-ai-letter" style="--i: 5;">r</span>
+            <span class="uiv-ai-letter" style="--i: 6;">o</span>
+            <span class="uiv-ai-letter" style="--i: 7;">m</span>
+            <span class="uiv-ai-letter" style="--i: 8;">p</span>
+            <span class="uiv-ai-letter" style="--i: 9;">t</span>
             <span class="uiv-ai-letter" style="--i: 0;">&nbsp;</span>
-            <span class="uiv-ai-letter bold" style="--i: 5;">f</span>
-            <span class="uiv-ai-letter bold" style="--i: 6;">o</span>
-            <span class="uiv-ai-letter bold" style="--i: 7;">r</span>
+            <span class="uiv-ai-letter bold" style="--i: 10;">f</span>
+            <span class="uiv-ai-letter bold" style="--i: 11;">o</span>
+            <span class="uiv-ai-letter bold" style="--i: 12;">r</span>
             <span class="uiv-ai-letter bold" style="--i: 0;">&nbsp;</span>
-            <span class="uiv-ai-letter bold" style="--i: 8;">A</span>
-            <span class="uiv-ai-letter bold" style="--i: 9;">I</span>
+            <span class="uiv-ai-letter bold" style="--i: 13;">A</span>
+            <span class="uiv-ai-letter bold" style="--i: 14;">I</span>
           </span>
         </span>
-        <span class="uiv-ai-meta">helium-tools.pages.dev · 15 local tools</span>
-        <span class="uiv-ai-pill">
-          <span class="ms sm" id="copyAiPromptIco" aria-hidden="true">content_copy</span>
-          <span id="copyAiPillTxt">Copy</span>
-        </span>
+        <span class="ms uiv-ai-spot-ico" id="copyAiPromptIco" aria-hidden="true">content_copy</span>
       </button>
     </div>
 
@@ -1119,11 +1105,119 @@
   });
 
   const copyAiBtn = document.getElementById('copyAiPromptBtn');
+  const copyAiTxt = document.getElementById('copyAiPromptTxt');
   const copyAiIco = document.getElementById('copyAiPromptIco');
-  const copyAiPillTxt = document.getElementById('copyAiPillTxt');
+  const spotCv = document.getElementById('btnSpotDither');
+  let triggerSpotPulse = () => {};
+
+  if (spotCv && copyAiBtn) {
+    const sCtx = spotCv.getContext('2d');
+    const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+    const SCELL = 2;
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let sw = 1, sh = 1, sImg = null;
+    let hover = 0, tHover = 0, pulse = 0, rafId = 0;
+    let px = 0.91, tpx = 0.91, py = 0.5, tpy = 0.5;
+
+    const resizeSpot = () => {
+      const r = copyAiBtn.getBoundingClientRect();
+      sw = Math.max(1, Math.ceil(r.width / SCELL));
+      sh = Math.max(1, Math.ceil(r.height / SCELL));
+      spotCv.width = sw;
+      spotCv.height = sh;
+      sImg = sCtx.createImageData(sw, sh);
+    };
+
+    const renderSpot = () => {
+      if (!spotCv.isConnected || !sImg) return;
+      const d = sImg.data;
+      const light = document.documentElement.getAttribute('data-theme') === 'light';
+      // Pure black ink dither spot on light mode; deep obsidian ink spot on dark mode
+      const cr = light ? 9 : 4;
+      const cg = light ? 10 : 5;
+      const cb = light ? 18 : 12;
+      const aspect = sw / Math.max(1, sh);
+      const radius = 0.25 + hover * 0.06 + pulse * 0.22;
+      const rippleR = (1 - pulse) * 1.15;
+
+      for (let y = 0; y < sh; y++) {
+        const yn = y / Math.max(1, sh - 1);
+        const row = (y & 3) * 4;
+        for (let x = 0; x < sw; x++) {
+          const xn = x / Math.max(1, sw - 1);
+          const dx = (xn - px) * aspect;
+          const dy = yn - py;
+          const dist = Math.hypot(dx, dy) / aspect;
+          // Core organic black dither spot anchored around the copy icon on the right
+          let field = Math.max(0, 1.38 - dist / Math.max(0.08, radius));
+          // Slight edge anchor so the right side feels solidly inked behind the white copy icon
+          const rightAnchor = Math.max(0, (xn - 0.84) / 0.16) * 0.9;
+          field = Math.max(field, rightAnchor);
+          // Expanding dither shockwave ring when clicked
+          if (pulse > 0.01) {
+            const ring = Math.exp(-Math.pow((dist - rippleR) * 14, 2)) * pulse * 1.15;
+            field += ring;
+          }
+          const i = (y * sw + x) * 4;
+          if (field > (B4[row + (x & 3)] + 0.5) / 16) {
+            d[i] = cr; d[i + 1] = cg; d[i + 2] = cb;
+            d[i + 3] = 242;
+          } else {
+            d[i + 3] = 0;
+          }
+        }
+      }
+      sCtx.putImageData(sImg, 0, 0);
+    };
+
+    const tickSpot = () => {
+      hover += (tHover - hover) * 0.18;
+      px += (tpx - px) * 0.18;
+      py += (tpy - py) * 0.18;
+      pulse *= 0.88;
+      if (pulse < 0.008) pulse = 0;
+      renderSpot();
+      if (pulse > 0 || Math.abs(hover - tHover) > 0.005 || Math.abs(px - tpx) > 0.002 || Math.abs(py - tpy) > 0.002) {
+        rafId = requestAnimationFrame(tickSpot);
+      } else {
+        rafId = 0;
+      }
+    };
+    const wakeSpot = () => { if (!reduced && !rafId) rafId = requestAnimationFrame(tickSpot); };
+
+    triggerSpotPulse = () => {
+      if (reduced) { renderSpot(); return; }
+      pulse = 1;
+      wakeSpot();
+    };
+
+    resizeSpot();
+    renderSpot();
+    window.addEventListener('resize', () => { resizeSpot(); renderSpot(); }, { passive: true });
+    copyAiBtn.addEventListener('pointerenter', () => { tHover = 1; wakeSpot(); });
+    copyAiBtn.addEventListener('pointermove', e => {
+      const r = copyAiBtn.getBoundingClientRect();
+      const nx = (e.clientX - r.left) / Math.max(1, r.width);
+      const ny = (e.clientY - r.top) / Math.max(1, r.height);
+      // Subtle magnetic pull toward cursor while staying anchored on the right spot
+      tpx = 0.88 + (nx - 0.88) * 0.16;
+      tpy = 0.5 + (ny - 0.5) * 0.35;
+      wakeSpot();
+    }, { passive: true });
+    copyAiBtn.addEventListener('pointerleave', () => { tHover = 0; tpx = 0.91; tpy = 0.5; wakeSpot(); });
+    new MutationObserver(() => renderSpot()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+
   if (copyAiBtn) {
+    const defaultLettersHtml = copyAiTxt ? copyAiTxt.innerHTML : '';
+    const copiedHtml = 'Copied to clipboard'.split('').map((ch, idx) =>
+      ch === ' '
+        ? '<span class="uiv-ai-letter" style="--i: 0;">&nbsp;</span>'
+        : `<span class="uiv-ai-letter bold" style="--i: ${idx};">${ch}</span>`
+    ).join('');
     let resetTimer = 0;
     copyAiBtn.onclick = async () => {
+      triggerSpotPulse();
       try {
         await navigator.clipboard.writeText(AI_PROMPT);
       } catch {
@@ -1138,14 +1232,14 @@
       }
       copyAiBtn.classList.add('copied');
       if (copyAiIco) copyAiIco.textContent = 'check';
-      if (copyAiPillTxt) copyAiPillTxt.textContent = 'Copied';
+      if (copyAiTxt) copyAiTxt.innerHTML = copiedHtml;
       HeliumShell.toast('AI prompt copied to clipboard');
       clearTimeout(resetTimer);
       resetTimer = setTimeout(() => {
         copyAiBtn.classList.remove('copied');
         if (copyAiIco) copyAiIco.textContent = 'content_copy';
-        if (copyAiPillTxt) copyAiPillTxt.textContent = 'Copy';
-      }, 2200);
+        if (copyAiTxt) copyAiTxt.innerHTML = defaultLettersHtml;
+      }, 2000);
     };
   }
 
