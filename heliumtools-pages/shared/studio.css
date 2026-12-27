@@ -455,13 +455,13 @@ html, body {
   border-radius: 16px;
   corner-shape: squircle;
   overflow: hidden;
-  background-image: radial-gradient(88% 100% at top, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0));
+  background-image: radial-gradient(88% 100% at top, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0));
   box-shadow:
-    0 10px 32px rgba(34, 42, 53, 0.12),
-    0 1px 1px rgba(0, 0, 0, 0.05),
-    0 0 0 1px rgba(255, 255, 255, 0.12),
-    0 4px 6px rgba(34, 42, 53, 0.08),
-    0 24px 108px rgba(47, 48, 55, 0.10);
+    0 12px 34px rgba(34, 42, 120, 0.28),
+    0 1px 1px rgba(0, 0, 0, 0.08),
+    0 0 0 1px rgba(255, 255, 255, 0.22) inset,
+    0 4px 10px rgba(34, 42, 120, 0.16),
+    0 24px 72px rgba(64, 80, 208, 0.20);
 }
 .wobble-card-inner {
   position: relative;

@@ -1,16 +1,4 @@
-/captions        /captions.html        200
-/audio-clean     /audio-clean.html     200
-/silence-cut     /silence-cut.html     200
-/waveform        /waveform.html        200
-/trim-merge      /trim-merge.html      200
-/reframe         /reframe.html         200
-/speed           /speed.html           200
-/collage         /collage.html         200
-/progress-bar    /progress-bar.html    200
-/timer           /timer.html           200
-/thumbnail       /thumbnail.html       200
-/image-editor    /thumbnail.html       200
-/convert         /convert.html         200
-/gif-maker       /gif-maker.html       200
-/upscale         /upscale.html         200
-/frame-grabber   /frame-grabber.html   200
+# Cloudflare Pages automatically serves clean Pretty URLs (/captions -> captions.html).
+# Do NOT add "/slug /slug.html 200" rules here, or Cloudflare creates an infinite 308 loop!
+# Only keep non-matching alias routes:
+/image-editor    /thumbnail    200
