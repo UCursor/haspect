@@ -99,134 +99,174 @@
 <link rel="apple-touch-icon" href="data:image/png;base64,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" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800;125,900&family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800;125,900&family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" /></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800;125,900&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800;125,900&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" /></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block" />
-<link rel="stylesheet" href="./shared/studio.css?v=20261227l" />
+<link rel="stylesheet" href="./shared/studio.css?v=20261227m" />
 <style>
   .ht-page {
-    max-width: 1120px;
-    padding: 20px 28px 44px;
-    gap: 24px;
+    max-width: none;
+    padding: 0;
+    gap: 0;
   }
 
-  /* Centered editorial hero matching the user's mockup + subtle ordered Bayer dither aura */
+  /* Full-bleed minimal hero (matches the mockup) */
   .home-hero {
+    --hero-ink: #f4f6ff;
+    --hero-ink2: #aab2d8;
     position: relative;
-    min-height: clamp(320px, 50vh, 430px);
-    padding: clamp(44px, 7vh, 76px) 20px clamp(40px, 6vh, 64px);
+    min-height: calc(100svh - var(--hdr-h));
+    padding: clamp(72px, 17vh, 190px) 24px 0;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
     text-align: center;
     isolation: isolate;
     overflow: hidden;
-    border-radius: 22px;
-    corner-shape: squircle;
+    border-bottom: 1px solid var(--line);
   }
-  /* Crisp 4px ordered dither pattern halo behind hero (no muddy blur, pure dither) */
-  .home-hero::before {
-    content: '';
+  :root[data-theme="light"] .home-hero {
+    --hero-ink: #0a0a0c;
+    --hero-ink2: #56575e;
+  }
+  .hero-dither {
     position: absolute;
-    inset: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 48%;
     z-index: -1;
     pointer-events: none;
-    background-image:
-      radial-gradient(circle, rgba(96, 114, 255, 0.34) 1px, transparent 1px),
-      radial-gradient(circle, rgba(96, 114, 255, 0.22) 1px, transparent 1px);
-    background-size: 8px 8px;
-    background-position: 0 0, 4px 4px;
-    -webkit-mask-image: radial-gradient(72% 78% at 50% 56%, #000 0%, rgba(0,0,0,0.45) 48%, transparent 82%);
-    mask-image: radial-gradient(72% 78% at 50% 56%, #000 0%, rgba(0,0,0,0.45) 48%, transparent 82%);
-  }
-  :root[data-theme="light"] .home-hero::before {
-    background-image:
-      radial-gradient(circle, rgba(64, 80, 208, 0.26) 1px, transparent 1px),
-      radial-gradient(circle, rgba(64, 80, 208, 0.16) 1px, transparent 1px);
-    background-size: 8px 8px;
-    background-position: 0 0, 4px 4px;
-  }
-  .home-hero::after {
-    content: '';
-    position: absolute;
-    left: 12%;
-    right: 12%;
-    bottom: 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--accent-line), transparent);
-    pointer-events: none;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
   }
   .hero-title {
     margin: 0;
-    max-width: 960px;
-    font-family: 'Archivo', var(--font-display);
-    font-variation-settings: 'wdth' 125, 'wght' 800;
-    font-stretch: 125%;
-    font-size: clamp(2.15rem, 5.1vw, 3.85rem);
-    font-weight: 800;
-    letter-spacing: -0.024em;
+    font-family: 'Bricolage Grotesque', var(--font-display);
+    font-optical-sizing: auto;
+    font-size: clamp(2.5rem, 5.4vw, 5.1rem);
+    font-weight: 450;
+    letter-spacing: -0.012em;
     line-height: 1.04;
-    color: var(--ink);
+    color: var(--hero-ink);
     text-wrap: balance;
   }
   .hero-sub {
-    margin: 18px 0 0;
-    max-width: 580px;
-    font-family: var(--font-ui);
-    font-size: clamp(1rem, 1.55vw, 1.2rem);
+    margin: clamp(18px, 2.6vh, 30px) 0 0;
+    max-width: 640px;
+    font-family: 'Bricolage Grotesque', var(--font-ui);
+    font-size: clamp(1.08rem, 1.7vw, 1.5rem);
     font-weight: 400;
-    line-height: 1.55;
-    color: var(--ink2);
-    text-wrap: balance;
+    line-height: 1.45;
+    color: var(--hero-ink2);
   }
-  .hero-actions {
-    margin-top: 28px;
+
+  /* Really broad Copy-prompt-for-AI bar with a dither sheen */
+  .hero-ai {
+    position: relative;
+    overflow: hidden;
+    margin-top: clamp(30px, 4.6vh, 48px);
+    width: min(680px, 100%);
+    height: 64px;
+    padding: 0 10px 0 22px;
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
-    gap: 12px;
-  }
-  .hero-btn {
-    height: 44px;
-    padding: 0 20px;
-    border-radius: 12px;
+    gap: 14px;
+    border-radius: 18px;
     corner-shape: squircle;
-    font-family: var(--font-display);
-    font-size: 13.5px;
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    cursor: pointer;
-    transition: transform 140ms ease, background 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
-  }
-  .hero-btn:hover { transform: translateY(-1px); }
-  .hero-btn-primary {
+    border: 1px solid var(--accent-2);
     background: var(--accent);
     color: #ffffff;
-    border: 1px solid var(--accent-2);
-    box-shadow: 0 10px 26px rgba(64, 80, 208, 0.34);
+    font-family: 'Bricolage Grotesque', var(--font-display);
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: 0 14px 40px rgba(64, 80, 208, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    transition: transform 160ms ease, box-shadow 160ms ease;
   }
-  .hero-btn-primary:hover {
-    background: #4658f5;
-    box-shadow: 0 14px 32px rgba(64, 80, 208, 0.44);
+  .hero-ai::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(circle, rgba(255, 255, 255, 0.42) 1px, transparent 1.4px),
+      radial-gradient(circle, rgba(255, 255, 255, 0.24) 1px, transparent 1.4px);
+    background-size: 6px 6px;
+    background-position: 0 0, 3px 3px;
+    -webkit-mask-image: linear-gradient(90deg, transparent 30%, #000 100%);
+    mask-image: linear-gradient(90deg, transparent 30%, #000 100%);
+    opacity: 0.5;
+    transition: opacity 160ms ease;
   }
-  .hero-btn-ai {
-    background: var(--surface);
-    color: var(--ink);
+  .hero-ai:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 20px 52px rgba(64, 80, 208, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  }
+  .hero-ai:hover::before { opacity: 0.95; }
+  .hero-ai:active { transform: translateY(0); }
+  .hero-ai:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 3px; }
+  .hero-ai > * { position: relative; }
+  .hero-ai-ico {
+    font-size: 22px;
+    font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+  }
+  .hero-ai-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hero-ai-hint {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.8);
+    white-space: nowrap;
+  }
+  .hero-ai-copy {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    corner-shape: squircle;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    font-size: 20px;
+    transition: background 160ms ease, color 160ms ease;
+  }
+  .hero-ai.copied .hero-ai-copy {
+    background: #ffffff;
+    color: var(--accent);
+  }
+
+  .hero-explore {
+    margin-top: 16px;
+    height: 42px;
+    padding: 0 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border-radius: 12px;
+    corner-shape: squircle;
     border: 1px solid var(--line2);
+    background: var(--surface);
+    color: var(--hero-ink);
+    font-family: 'Bricolage Grotesque', var(--font-display);
+    font-size: 14.5px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color 140ms ease, background 140ms ease;
   }
-  .hero-btn-ai:hover {
-    background: var(--surface2);
-    border-color: var(--accent-line);
-  }
-  .hero-btn-ai.copied {
-    background: var(--accent-soft);
-    border-color: var(--accent-line);
-    color: var(--ink);
+  .hero-explore:hover { border-color: var(--accent-line); background: var(--surface2); }
+  .hero-explore .ms { transition: transform 160ms ease; }
+  .hero-explore:hover .ms { transform: translateY(2px); }
+
+  .home-body {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 32px 28px 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
   }
 
   /* Tools anchor toolbar (filters left, search right) */
@@ -669,12 +709,13 @@
     .dir-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 680px) {
-    .ht-page { padding: 14px 14px 32px; gap: 18px; }
-    .home-hero { min-height: 290px; padding: 36px 12px 32px; }
-    .hero-title { font-size: clamp(1.85rem, 8.2vw, 2.45rem); }
-    .hero-sub { font-size: 14.5px; margin-top: 14px; }
-    .hero-actions { width: 100%; margin-top: 22px; gap: 10px; }
-    .hero-btn { flex: 1; justify-content: center; min-width: 140px; padding: 0 12px; font-size: 12.5px; white-space: nowrap; }
+    .home-hero { padding: 64px 18px 0; }
+    .hero-title { font-size: clamp(2.1rem, 10vw, 2.8rem); }
+    .hero-sub { font-size: 1.02rem; }
+    .hero-sub br { display: none; }
+    .hero-ai { height: 58px; font-size: 15.5px; padding: 0 8px 0 16px; gap: 10px; }
+    .hero-ai-hint { display: none; }
+    .home-body { padding: 24px 14px 36px; gap: 18px; }
     .home-toolbar { flex-direction: column; align-items: stretch; }
     .home-search { width: 100%; }
     .wobble-grid { grid-template-columns: minmax(0, 1fr); }
@@ -692,53 +733,57 @@
 <body>
 <div id="ht-app">
   <section class="home-hero" aria-label="Helium Tools overview">
+    <canvas id="heroDither" class="hero-dither" aria-hidden="true"></canvas>
     <h2 class="hero-title">Edit Anything in Your Browser</h2>
-    <p class="hero-sub">Every creator tool you need, open source<br />and running locally in your browser.</p>
-    <div class="hero-actions">
-      <a href="#tools" class="hero-btn hero-btn-primary">
-        <span class="ms sm" aria-hidden="true">explore</span>
-        <span>Explore tools</span>
-      </a>
-      <button type="button" id="copyAiPromptBtn" class="hero-btn hero-btn-ai">
-        <span class="ms sm" aria-hidden="true">content_copy</span>
-        <span id="copyAiPromptTxt">Copy AI prompt</span>
-      </button>
-    </div>
+    <p class="hero-sub">Every creator tool you need, open source <br />and running locally in your browser.</p>
+    <button type="button" id="copyAiPromptBtn" class="hero-ai" title="Copy a ready-made prompt that teaches any AI assistant how to use Helium Tools">
+      <span class="ms hero-ai-ico" aria-hidden="true">auto_awesome</span>
+      <span class="hero-ai-label" id="copyAiPromptTxt">Copy prompt for AI</span>
+      <span class="hero-ai-hint">ChatGPT, Claude, Gemini</span>
+      <span class="ms hero-ai-copy" aria-hidden="true">content_copy</span>
+    </button>
+    <a href="#tools" class="hero-explore">
+      <span>Explore all 15 tools</span>
+      <span class="ms sm" aria-hidden="true">arrow_downward</span>
+    </a>
   </section>
 
-  <div class="home-toolbar" id="tools">
-    <div class="home-filters" id="catFilters" role="tablist" aria-label="Filter by category"></div>
-    <div class="home-search">
-      <span class="ms sm">search</span>
-      <input id="toolSearch" type="search" placeholder="Search tools or /path..." aria-label="Search tools" autocomplete="off" />
-      <span class="home-kbd" aria-hidden="true">Ctrl K</span>
+  <div class="home-body">
+  
+    <div class="home-toolbar" id="tools">
+      <div class="home-filters" id="catFilters" role="tablist" aria-label="Filter by category"></div>
+      <div class="home-search">
+        <span class="ms sm">search</span>
+        <input id="toolSearch" type="search" placeholder="Search tools or /path..." aria-label="Search tools" autocomplete="off" />
+        <span class="home-kbd" aria-hidden="true">Ctrl K</span>
+      </div>
     </div>
-  </div>
-
-  <div class="home-sec-head" id="featHead">
-    <h3 class="home-sec-title">Featured tools</h3>
-    <span class="home-sec-count" id="featCount"></span>
-  </div>
-  <section class="wobble-grid" id="featuredGrid" aria-label="Featured creator tools"></section>
-
-  <div class="home-sec-head" id="moreHead">
-    <h3 class="home-sec-title">More tools</h3>
-    <span class="home-sec-count" id="moreCount"></span>
-  </div>
-  <nav class="dir-grid" id="toolGrid" aria-label="Additional creator tools"></nav>
-  <div id="emptyState" hidden></div>
-
-  <footer class="home-foot">
-    <span>Helium Tools</span>
-    <div class="home-foot-links">
-      <a href="https://github.com/UCursor/helium-tools" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://github.com/UCursor/helium-tools/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
-      <a href="https://github.com/UCursor/helium-tools/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Notices</a>
+  
+    <div class="home-sec-head" id="featHead">
+      <h3 class="home-sec-title">Featured tools</h3>
+      <span class="home-sec-count" id="featCount"></span>
     </div>
-  </footer>
+    <section class="wobble-grid" id="featuredGrid" aria-label="Featured creator tools"></section>
+  
+    <div class="home-sec-head" id="moreHead">
+      <h3 class="home-sec-title">More tools</h3>
+      <span class="home-sec-count" id="moreCount"></span>
+    </div>
+    <nav class="dir-grid" id="toolGrid" aria-label="Additional creator tools"></nav>
+    <div id="emptyState" hidden></div>
+  
+    <footer class="home-foot">
+      <span>Helium Tools</span>
+      <div class="home-foot-links">
+        <a href="https://github.com/UCursor/helium-tools" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/UCursor/helium-tools/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+        <a href="https://github.com/UCursor/helium-tools/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Notices</a>
+      </div>
+    </footer>
+  </div>
 </div>
 
-<script src="./shared/shell.js?v=20261227l"></script>
+<script src="./shared/shell.js?v=20261227m"></script>
 <script>
 (() => {
   'use strict';
@@ -746,7 +791,7 @@
   HeliumShell.mountShell({
     activeId: 'home',
     title: 'Helium Tools',
-    subtitle: 'Open-source creator suite'
+    subtitle: ''
   });
 
   const AI_PROMPT = [
@@ -788,18 +833,89 @@
         ta.remove();
       }
       copyAiBtn.classList.add('copied');
-      const ico = copyAiBtn.querySelector('.ms');
+      const ico = copyAiBtn.querySelector('.hero-ai-copy');
       if (ico) ico.textContent = 'check';
-      if (copyAiTxt) copyAiTxt.textContent = 'Copied for AI!';
+      if (copyAiTxt) copyAiTxt.textContent = 'Copied! Paste it into your AI';
       HeliumShell.toast('AI prompt copied to clipboard');
       clearTimeout(resetTimer);
       resetTimer = setTimeout(() => {
         copyAiBtn.classList.remove('copied');
         if (ico) ico.textContent = 'content_copy';
-        if (copyAiTxt) copyAiTxt.textContent = 'Copy AI prompt';
+        if (copyAiTxt) copyAiTxt.textContent = 'Copy prompt for AI';
       }, 2200);
     };
   }
+
+  // Live 1-bit ordered (Bayer 4x4) dither wave rising from the bottom of the hero
+  (() => {
+    const cv = document.getElementById('heroDither');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+    const CELL = 3;
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let w = 1, h = 1, img = null, raf = 0, last = 0;
+    let mx = 0.5, tmx = 0.5, my = 0.8, tmy = 0.8;
+
+    const size = () => {
+      const r = cv.getBoundingClientRect();
+      w = Math.max(1, Math.ceil(r.width / CELL));
+      h = Math.max(1, Math.ceil(r.height / CELL));
+      cv.width = w;
+      cv.height = h;
+      img = ctx.createImageData(w, h);
+    };
+
+    const draw = now => {
+      if (!cv.isConnected) return;
+      const light = document.documentElement.getAttribute('data-theme') === 'light';
+      const cr = light ? 64 : 86, cg = light ? 80 : 104, cb = light ? 208 : 255;
+      const d = img.data;
+      const t = now * 0.00032;
+      mx += (tmx - mx) * 0.08;
+      my += (tmy - my) * 0.08;
+      for (let y = 0; y < h; y++) {
+        const yn = y / Math.max(1, h - 1);
+        const base = Math.pow(yn, 1.7);
+        const row = (y & 3) * 4;
+        for (let x = 0; x < w; x++) {
+          const xn = x / w;
+          const wave = 0.5 + 0.5 * Math.sin(xn * 6.2 + t * 2.1 + Math.sin(xn * 2.3 - t) * 1.6);
+          const ripple = 0.1 * Math.sin(xn * 19 + yn * 7 - t * 3.2);
+          const dx = xn - mx, dy = (yn - my) * 0.5;
+          const glow = 0.32 * Math.exp(-(dx * dx + dy * dy) * 26);
+          const f = base * (0.5 + 0.5 * wave + ripple) + glow * base;
+          const i = (y * w + x) * 4;
+          if (f > (BAYER[row + (x & 3)] + 0.5) / 16) {
+            d[i] = cr; d[i + 1] = cg; d[i + 2] = cb;
+            d[i + 3] = 90 + 165 * yn;
+          } else {
+            d[i + 3] = 0;
+          }
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+    };
+
+    const loop = now => {
+      if (!cv.isConnected) return;
+      if (!document.hidden && now - last > 33) { last = now; draw(now); }
+      raf = requestAnimationFrame(loop);
+    };
+
+    size();
+    draw(performance.now());
+    if (!reduced) raf = requestAnimationFrame(loop);
+
+    window.addEventListener('resize', () => { size(); draw(performance.now()); }, { passive: true });
+    cv.parentElement.addEventListener('pointermove', e => {
+      const r = cv.getBoundingClientRect();
+      tmx = (e.clientX - r.left) / Math.max(1, r.width);
+      tmy = (e.clientY - r.top) / Math.max(1, r.height);
+    }, { passive: true });
+    new MutationObserver(() => { if (cv.isConnected) draw(performance.now()); })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  })();
 
   const CATEGORIES = ['All', 'Audio', 'Video', 'Design', 'Export'];
 

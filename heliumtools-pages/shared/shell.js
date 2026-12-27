@@ -262,13 +262,15 @@
 
     const layout = document.createElement('div');
     layout.className = 'ht-layout';
+    layout.classList.toggle('home-mode', activeId === 'home');
+    document.documentElement.classList.toggle('ht-is-home', activeId === 'home');
     if (localStorage.getItem('ht-rail-collapsed') === '1') {
       layout.classList.add('rail-collapsed');
     }
     if (localStorage.getItem('ht-right-collapsed') === '1') {
       layout.classList.add('right-collapsed');
     }
-    const savedTheme = localStorage.getItem('ht-theme') || 'dark';
+    const savedTheme = localStorage.getItem('ht-theme') || 'light';
     if (savedTheme === 'light') {
       document.documentElement.setAttribute('data-theme', 'light');
     } else {
@@ -692,6 +694,8 @@
   function updateShellInPlace({ activeId, title, subtitle }) {
     const layout = document.querySelector('.ht-layout');
     if (!layout) return;
+    layout.classList.toggle('home-mode', activeId === 'home');
+    document.documentElement.classList.toggle('ht-is-home', activeId === 'home');
     layout.querySelectorAll('.ht-rail-link').forEach(a => {
       const isAct = a.dataset.id === activeId;
       a.classList.toggle('active', isAct);
