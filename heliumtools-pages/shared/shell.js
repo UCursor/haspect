@@ -96,7 +96,145 @@
     return makeFilename(activeServiceId, ext);
   }
 
+  function mountUnifiedDitherShader() {
+    if (document.getElementById('htShaderBg')) return;
+    const canvas = document.createElement('canvas');
+    canvas.id = 'htShaderBg';
+    canvas.setAttribute('aria-hidden', 'true');
+    document.body.insertBefore(canvas, document.body.firstChild);
+
+    const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
+    if (!gl) { canvas.remove(); return; }
+
+    const vs = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
+    const fs = `
+      precision mediump float;
+      uniform vec2 u_res;
+      uniform vec2 u_mouse;
+      uniform float u_time;
+      uniform float u_light;
+
+      float bayer4(vec2 pos) {
+        vec2 p = mod(floor(pos), 4.0);
+        int idx = int(p.y) * 4 + int(p.x);
+        float m = 0.0;
+        if (idx == 0) m = 0.0;  else if (idx == 1) m = 8.0;  else if (idx == 2) m = 2.0;  else if (idx == 3) m = 10.0;
+        else if (idx == 4) m = 12.0; else if (idx == 5) m = 4.0;  else if (idx == 6) m = 14.0; else if (idx == 7) m = 6.0;
+        else if (idx == 8) m = 3.0;  else if (idx == 9) m = 11.0; else if (idx == 10) m = 1.0; else if (idx == 11) m = 9.0;
+        else if (idx == 12) m = 15.0; else if (idx == 13) m = 7.0; else if (idx == 14) m = 13.0; else m = 5.0;
+        return m / 16.0;
+      }
+
+      void main() {
+        float cell = 3.0;
+        vec2 cellPos = floor(gl_FragCoord.xy / cell);
+        vec2 uv = (cellPos * cell) / u_res;
+        float t = u_time * 0.35;
+
+        float mx = (u_mouse.x - 0.5) * 0.28;
+        float wave1 = sin((uv.x - 0.5) * 6.5 + t) * 0.07;
+        float wave2 = cos((uv.x - 0.5) * 10.5 - t * 0.75) * 0.04;
+        float rays = pow(max(0.0, sin((uv.x - 0.5 - mx) * 12.0 + t * 0.4) * 0.5 + 0.5), 2.4) * 0.12 * (1.0 - uv.y);
+
+        float distX = abs(uv.x - 0.5 - mx * 0.6);
+        float dome = exp(-distX * distX * 2.2);
+        float rise = clamp((1.0 - uv.y + wave1 + wave2) * (0.55 + 0.48 * dome) + rays, 0.0, 1.15);
+        float glow = smoothstep(0.18, 1.08, rise);
+
+        float d = bayer4(cellPos);
+        float levels = 6.0;
+        float band = floor(glow * levels + d * 0.85) / levels;
+        float core = smoothstep(0.75, 1.05, glow);
+
+        // Unified PURPLE rising from bottom on Dark Mode (balanced for AAA text legibility)
+        vec3 dBg = vec3(0.047, 0.043, 0.071);
+        vec3 dMid = vec3(0.18, 0.10, 0.36);
+        vec3 dBright = vec3(0.36, 0.22, 0.68);
+        vec3 dCore = vec3(0.48, 0.32, 0.80);
+        vec3 dark = mix(dBg, dMid, smoothstep(0.0, 0.55, band));
+        dark = mix(dark, dBright, smoothstep(0.45, 0.92, band));
+        dark = mix(dark, dCore, core * 0.36);
+
+        // Unified PURPLE rising from bottom on Light Mode (balanced for AAA text legibility)
+        vec3 lBg = vec3(0.968, 0.962, 0.990);
+        vec3 lSoft = vec3(0.89, 0.85, 0.98);
+        vec3 lBright = vec3(0.73, 0.63, 0.96);
+        vec3 lDeep = vec3(0.62, 0.49, 0.92);
+        vec3 light = mix(lBg, lSoft, smoothstep(0.0, 0.58, band));
+        light = mix(light, lBright, smoothstep(0.52, 0.96, band));
+        light = mix(light, lDeep, core * 0.24);
+
+        gl_FragColor = vec4(mix(dark, light, u_light), 1.0);
+      }
+    `;
+
+    const compile = (type, src) => {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      return gl.getShaderParameter(sh, gl.COMPILE_STATUS) ? sh : null;
+    };
+    const vSh = compile(gl.VERTEX_SHADER, vs);
+    const fSh = compile(gl.FRAGMENT_SHADER, fs);
+    if (!vSh || !fSh) { canvas.remove(); return; }
+
+    const prog = gl.createProgram();
+    gl.attachShader(prog, vSh);
+    gl.attachShader(prog, fSh);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { canvas.remove(); return; }
+    gl.useProgram(prog);
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+    const locP = gl.getAttribLocation(prog, 'p');
+    gl.enableVertexAttribArray(locP);
+    gl.vertexAttribPointer(locP, 2, gl.FLOAT, false, 0, 0);
+
+    const uRes = gl.getUniformLocation(prog, 'u_res');
+    const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+    const uTime = gl.getUniformLocation(prog, 'u_time');
+    const uLight = gl.getUniformLocation(prog, 'u_light');
+
+    let mx = 0.5, my = 0.5, tx = 0.5, ty = 0.5;
+    window.addEventListener('pointermove', e => {
+      tx = e.clientX / Math.max(1, window.innerWidth);
+      ty = 1.0 - e.clientY / Math.max(1, window.innerHeight);
+    }, { passive: true });
+
+    const resize = () => {
+      canvas.width = Math.max(1, Math.floor(window.innerWidth));
+      canvas.height = Math.max(1, Math.floor(window.innerHeight));
+      gl.viewport(0, 0, canvas.width, canvas.height);
+    };
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const t0 = performance.now();
+    let raf = 0;
+    const draw = now => {
+      mx += (tx - mx) * 0.06;
+      my += (ty - my) * 0.06;
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light' ? 1.0 : 0.0;
+      gl.uniform2f(uRes, canvas.width, canvas.height);
+      gl.uniform2f(uMouse, mx, my);
+      gl.uniform1f(uTime, (now - t0) * 0.001);
+      gl.uniform1f(uLight, isLight);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      if (!reduced && !document.hidden) raf = requestAnimationFrame(draw);
+    };
+    raf = requestAnimationFrame(draw);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && !reduced) { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); }
+    });
+    new MutationObserver(() => { if (reduced || document.hidden) draw(performance.now()); })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+
   function mountShell({ activeId, title, subtitle, actionsHtml = '' }) {
+    mountUnifiedDitherShader();
     activeServiceId = sanitizeSlug(activeId || 'suite');
     const root = document.getElementById('ht-app') || document.body;
     const existingChildren = Array.from(root.childNodes);
@@ -243,6 +381,18 @@
         localStorage.setItem('ht-recent', JSON.stringify(prev.slice(0, 5)));
       } catch {}
     }
+
+    // Prefetch sibling tool pages on hover for instant unified app-switching feel
+    rail.querySelectorAll('.ht-rail-link').forEach(link => {
+      link.addEventListener('pointerenter', () => {
+        const href = link.getAttribute('href');
+        if (!href || document.querySelector(`link[rel="prefetch"][href="${href}"]`)) return;
+        const pf = document.createElement('link');
+        pf.rel = 'prefetch';
+        pf.href = href;
+        document.head.appendChild(pf);
+      }, { once: true });
+    });
 
     // Quick tool filter
     const search = document.getElementById('htRailSearch');

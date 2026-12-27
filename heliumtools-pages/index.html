@@ -102,476 +102,204 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" /></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=block" />
-<link rel="stylesheet" href="./shared/studio.css?v=20261227c" />
+<link rel="stylesheet" href="./shared/studio.css?v=20261227d" />
 <style>
-  :root {
-    --accent-main: #9dff00;
-    --accent-ink: #071002;
-    --accent-soft: rgba(157, 255, 0, 0.16);
-    --accent-line: rgba(157, 255, 0, 0.42);
-  }
-  :root[data-theme="light"] {
-    --accent-main: #4050d0;
-    --accent-ink: #ffffff;
-    --accent-soft: rgba(64, 80, 208, 0.12);
-    --accent-line: rgba(64, 80, 208, 0.36);
+  .ht-page {
+    max-width: 1080px;
+    padding: 28px 28px 36px;
+    gap: 26px;
   }
 
-  /* Live WebGL Bayer-dithered rising horizon shader (Bright Lime dark / Helium indigo light) */
-  #htShaderBg {
-    position: fixed;
-    inset: 0;
-    width: 100vw;
-    height: 100vh;
-    z-index: 0;
-    pointer-events: none;
-    image-rendering: pixelated;
-  }
-
-  /* Subtle perspective grid anchoring the glowing horizon */
-  .horizon-grid {
-    position: fixed;
-    left: -10%;
-    right: -10%;
-    bottom: -4%;
-    height: 46vh;
-    z-index: 0;
-    pointer-events: none;
-    background-image:
-      linear-gradient(rgba(157, 255, 0, 0.11) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(157, 255, 0, 0.11) 1px, transparent 1px);
-    background-size: 46px 46px;
-    transform: perspective(420px) rotateX(62deg);
-    transform-origin: 50% 100%;
-    -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.2) 55%, transparent 100%);
-    mask-image: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.2) 55%, transparent 100%);
-  }
-  :root[data-theme="light"] .horizon-grid {
-    background-image:
-      linear-gradient(rgba(64, 80, 208, 0.14) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(64, 80, 208, 0.14) 1px, transparent 1px);
-  }
-
-  body {
-    min-height: 100vh;
-    background: var(--bg);
-    color: var(--ink);
-  }
-
-  .launch-shell {
-    position: relative;
-    z-index: 1;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-  }
-
-  /* Crisp top bar */
-  .launch-topbar {
-    height: 54px;
-    padding: 0 24px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    border-bottom: 1px solid var(--line);
-    background: rgba(10, 12, 10, 0.55);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-  }
-  :root[data-theme="light"] .launch-topbar {
-    background: rgba(246, 247, 252, 0.68);
-  }
-  .launch-brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    color: var(--ink);
-    text-decoration: none;
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-size: 14.5px;
-    letter-spacing: -0.02em;
-  }
-  .launch-brand img {
-    width: 24px;
-    height: 24px;
-    border-radius: 7px;
-  }
-  .launch-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 3px 9px;
-    border-radius: 999px;
-    border: 1px solid var(--accent-line);
-    background: var(--accent-soft);
-    font-family: var(--font-mono);
-    font-size: 10px;
-    font-weight: 600;
-    color: var(--ink);
-    letter-spacing: 0.03em;
-  }
-  .launch-status-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 999px;
-    background: var(--accent-main);
-    box-shadow: 0 0 8px var(--accent-main);
-  }
-  .launch-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  /* Full, energetic centered launcher canvas (zero wasted dead margins) */
-  .launch-main {
-    flex: 1;
-    width: 100%;
-    max-width: 1120px;
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: center;
-    padding: 14px 24px 12px;
-    gap: 14px;
-  }
-
-  /* Bold Typographic Lockup + Search + Filters in one crisp top block */
-  .launch-top-block {
+  /* Open header - NO wrapper container box, NO badge, NO random glow */
+  .home-head {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    padding: 18px 22px;
-    border-radius: 20px;
-    corner-shape: squircle;
-    border: 1px solid var(--line2);
-    background: rgba(14, 16, 13, 0.72);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28);
   }
-  :root[data-theme="light"] .launch-top-block {
-    background: rgba(255, 255, 255, 0.8);
-    box-shadow: 0 10px 30px rgba(64, 80, 208, 0.08);
-  }
-  .brand-lockup {
+  .home-head-left {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 13px;
   }
-  .brand-emblem {
-    width: 48px;
-    height: 48px;
-    border-radius: 14px;
-    corner-shape: squircle;
-    border: 1px solid var(--accent-line);
-    background: var(--accent-soft);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 0 24px -4px var(--accent-main);
+  .home-head-left img {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
     flex-shrink: 0;
   }
-  .brand-emblem img {
-    width: 34px;
-    height: 34px;
-    border-radius: 9px;
-  }
-  .brand-copy {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-  .launch-title {
+  .home-title {
     margin: 0;
     font-family: var(--font-display);
-    font-size: clamp(1.6rem, 2.8vw, 2.25rem);
+    font-size: clamp(1.65rem, 2.8vw, 2.15rem);
     font-weight: 800;
-    letter-spacing: -0.045em;
-    line-height: 1;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
     color: var(--ink);
   }
-  .launch-title em {
-    font-style: normal;
-    color: var(--accent-main);
-  }
-  .brand-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    font-family: var(--font-mono);
-    font-size: 10.5px;
+  .home-sub {
+    margin: 2px 0 0;
+    font-size: 13px;
     color: var(--ink2);
   }
-  .brand-meta span.sep { color: var(--muted); }
 
-  .toolbar-right {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    flex: 1 1 360px;
-    justify-content: flex-end;
-  }
-  .launch-search {
+  .home-search {
     position: relative;
-    flex: 1 1 200px;
-    max-width: 270px;
+    width: 260px;
   }
-  .launch-search .ms {
+  .home-search .ms {
     position: absolute;
-    left: 12px;
+    left: 11px;
     top: 50%;
     transform: translateY(-50%);
     color: var(--muted);
     pointer-events: none;
     z-index: 2;
   }
-  .launch-search input {
+  .home-search input {
     position: relative;
     z-index: 1;
     width: 100%;
-    height: 38px;
-    padding: 0 54px 0 36px;
-    border-radius: 12px;
+    height: 36px;
+    padding: 0 46px 0 34px;
+    border-radius: 10px;
     corner-shape: squircle;
-    border: 1px solid var(--line2);
-    background: var(--ctrl);
+    border: 1px solid var(--line);
+    background: var(--surface);
     color: var(--ink);
-    font-family: var(--font-display);
+    font-family: var(--font-ui);
     font-size: 12.5px;
-    font-weight: 500;
     outline: none;
-    transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+    transition: border-color 140ms ease, background 140ms ease;
   }
-  .launch-search input::placeholder { color: var(--muted); }
-  .launch-search input:focus {
-    border-color: var(--accent-main);
-    box-shadow: 0 0 0 3px var(--accent-soft);
+  .home-search input::placeholder { color: var(--muted); }
+  .home-search input:focus {
+    border-color: var(--accent);
+    background: var(--surface2);
   }
-  .launch-kbd {
+  .home-kbd {
     position: absolute;
     right: 9px;
     top: 50%;
     transform: translateY(-50%);
-    padding: 1px 6px;
-    border-radius: 5px;
-    border: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--muted);
     font-family: var(--font-mono);
     font-size: 10px;
+    color: var(--muted);
     pointer-events: none;
     z-index: 2;
   }
 
-  .filter-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-  .filter-chips {
+  /* Clean unboxed filter tabs */
+  .home-filters {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
   }
   .f-chip {
-    height: 30px;
-    padding: 0 12px;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background: rgba(14, 16, 13, 0.65);
-    backdrop-filter: blur(10px);
+    height: 28px;
+    padding: 0 11px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
     color: var(--ink2);
     font-family: var(--font-display);
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+    transition: background 120ms ease, color 120ms ease;
   }
-  :root[data-theme="light"] .f-chip { background: rgba(255, 255, 255, 0.78); }
-  .f-chip:hover { color: var(--ink); border-color: var(--accent-line); }
+  .f-chip:hover { color: var(--ink); background: var(--ctrl); }
   .f-chip.active {
-    background: var(--accent-main);
-    color: var(--accent-ink);
-    border-color: var(--accent-main);
-    box-shadow: 0 0 16px -2px var(--accent-main);
-  }
-  :root[data-theme="light"] .f-chip.active {
-    background: #4050d0;
+    background: var(--accent);
     color: #ffffff;
-    border-color: #4050d0;
-    box-shadow: 0 4px 14px -2px rgba(64, 80, 208, 0.45);
   }
-  .f-chip .n { font-family: var(--font-mono); font-size: 10px; opacity: 0.72; }
-  .filter-count {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--ink2);
-    padding: 3px 10px;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background: rgba(14, 16, 13, 0.6);
-    backdrop-filter: blur(8px);
-  }
-  :root[data-theme="light"] .filter-count { background: rgba(255, 255, 255, 0.76); }
 
-  /* Bolder, denser 5x3 frosted launcher tile grid filling the viewport cleanly */
+  /* Open, borderless-feel 5x3 App Launcher grid directly beside the left sidebar */
   .launch-grid {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 13px;
+    gap: 20px 12px;
   }
   .app-tile {
-    --mx: 50%;
-    --my: 50%;
-    position: relative;
-    overflow: hidden;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     gap: 10px;
-    padding: 14px 12px 12px;
-    min-height: 134px;
-    border-radius: 18px;
+    padding: 16px 8px 14px;
+    border-radius: 14px;
     corner-shape: squircle;
-    border: 1px solid var(--line);
-    background: rgba(14, 17, 13, 0.72);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
     color: var(--ink);
     text-decoration: none;
     text-align: center;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
-    transition: background 160ms ease, border-color 160ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease;
+    transition: background 140ms ease, transform 160ms ease;
   }
-  :root[data-theme="light"] .app-tile {
-    background: rgba(255, 255, 255, 0.8);
-    box-shadow: 0 6px 20px rgba(64, 80, 208, 0.06);
-  }
-  .app-tile::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(180px circle at var(--mx) var(--my), var(--accent-soft), transparent 68%);
-    opacity: 0;
-    transition: opacity 180ms ease;
-    pointer-events: none;
-  }
-  .app-tile:hover::before { opacity: 1; }
   .app-tile:hover {
-    border-color: var(--accent-line);
-    background: rgba(19, 23, 17, 0.86);
-    transform: translateY(-3px);
-    box-shadow: 0 14px 32px -8px rgba(0, 0, 0, 0.45);
+    background: var(--ctrl);
+    transform: translateY(-2px);
   }
-  :root[data-theme="light"] .app-tile:hover {
-    background: rgba(255, 255, 255, 0.94);
-    box-shadow: 0 14px 28px -8px rgba(64, 80, 208, 0.16);
+  .app-tile:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
-  .app-tile:active { transform: translateY(-1px) scale(0.97); }
-  .app-tile > * { position: relative; z-index: 1; }
 
   .app-icon {
-    position: relative;
     width: 56px;
     height: 56px;
-    border-radius: 16px;
+    border-radius: 15px;
     corner-shape: squircle;
-    border: 1px solid var(--line2);
-    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     display: flex;
     align-items: center;
     justify-content: center;
     color: var(--ink);
-    transition: background 160ms ease, color 160ms ease, border-color 160ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
   }
-  :root[data-theme="light"] .app-icon { background: rgba(64, 80, 208, 0.06); }
-  .app-icon .ms { font-size: 26px; }
+  .app-icon .ms { font-size: 25px; }
   .app-tile:hover .app-icon {
-    background: var(--accent-main);
-    color: var(--accent-ink);
-    border-color: var(--accent-main);
-    transform: scale(1.07);
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
   }
-
-  /* Flagship / Popular variation on 3 stars */
-  @keyframes popGlow {
-    0%, 100% { box-shadow: 0 0 0 1px var(--pop-a), 0 10px 28px -8px var(--pop-a); }
-    50% { box-shadow: 0 0 0 1px var(--pop-b), 0 12px 32px -6px var(--pop-b); }
+  .app-tile.popular .app-icon {
+    background: var(--accent-soft);
+    border-color: var(--accent-line);
+    color: var(--accent-2);
   }
-  .app-tile.pop {
-    border-color: color-mix(in srgb, var(--pop-a) 55%, var(--line));
-    background:
-      radial-gradient(90% 90% at 50% 0%, color-mix(in srgb, var(--pop-a) 22%, transparent), transparent 65%),
-      rgba(16, 19, 14, 0.78);
-    animation: popGlow 4.6s ease-in-out infinite;
+  :root[data-theme="light"] .app-tile.popular .app-icon {
+    color: var(--accent);
   }
-  :root[data-theme="light"] .app-tile.pop {
-    background:
-      radial-gradient(90% 90% at 50% 0%, color-mix(in srgb, var(--pop-a) 16%, transparent), transparent 65%),
-      rgba(255, 255, 255, 0.88);
-  }
-  .app-tile.pop .app-icon {
-    background: linear-gradient(135deg, var(--pop-a), var(--pop-b));
-    color: #090a0d;
-    border-color: transparent;
-  }
-  .pop-badge {
-    position: absolute;
-    top: 9px;
-    right: 9px;
-    padding: 2px 6px;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--pop-a) 22%, rgba(0,0,0,0.45));
-    border: 1px solid color-mix(in srgb, var(--pop-a) 55%, transparent);
-    color: var(--pop-a);
-    font-family: var(--font-mono);
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-  :root[data-theme="light"] .pop-badge {
-    background: color-mix(in srgb, var(--pop-a) 14%, #ffffff);
-    color: color-mix(in srgb, var(--pop-a) 75%, #0a0a0a);
+  .app-tile.popular:hover .app-icon {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
   }
 
   .app-name {
     font-family: var(--font-display);
-    font-size: 13.5px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
     color: var(--ink);
   }
   .app-hint {
-    font-family: var(--font-mono);
-    font-size: 10px;
+    margin-top: -6px;
+    font-size: 11px;
     color: var(--ink2);
-    line-height: 1.15;
-    opacity: 0.85;
+    line-height: 1.2;
   }
 
   .launch-empty {
     grid-column: 1 / -1;
-    padding: 48px 16px;
-    border-radius: 18px;
-    border: 1px dashed var(--line2);
-    background: rgba(14, 16, 13, 0.72);
+    padding: 40px 16px;
     text-align: center;
     color: var(--ink2);
     display: flex;
@@ -580,188 +308,90 @@
     gap: 10px;
   }
 
-  /* Anchored bottom utility bar sitting cleanly over the bright lime / Helium glow */
-  .launch-bottom-bar {
+  /* Quiet unboxed footer */
+  .home-foot {
+    margin-top: 8px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 11px 16px;
-    border-radius: 14px;
-    corner-shape: squircle;
-    border: 1px solid var(--line2);
-    background: rgba(12, 14, 11, 0.72);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
     font-size: 11.5px;
     color: var(--ink2);
   }
-  :root[data-theme="light"] .launch-bottom-bar {
-    background: rgba(255, 255, 255, 0.82);
-  }
-  .quick-links {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-  }
-  .quick-links a {
-    color: var(--ink);
-    text-decoration: none;
-    padding: 3px 9px;
-    border-radius: 7px;
-    border: 1px solid var(--line);
-    background: var(--ctrl);
-    font-family: var(--font-display);
-    font-size: 11.5px;
-    font-weight: 600;
-    transition: border-color 140ms ease, background 140ms ease;
-  }
-  .quick-links a:hover { border-color: var(--accent-main); background: var(--accent-soft); }
-  .foot-links {
+  .home-foot-links {
     display: flex;
     align-items: center;
     gap: 14px;
-    font-family: var(--font-mono);
-    font-size: 10.5px;
   }
-  .foot-links a { color: var(--ink2); text-decoration: none; }
-  .foot-links a:hover { color: var(--ink); }
+  .home-foot-links a {
+    color: var(--ink2);
+    text-decoration: none;
+  }
+  .home-foot-links a:hover { color: var(--ink); }
 
-  @media (prefers-reduced-motion: reduce) {
-    .app-tile.pop { animation: none; }
+  @media (max-width: 960px) {
+    .launch-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
-  @media (max-width: 920px) {
-    .launch-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .toolbar-right { justify-content: flex-start; }
-    .launch-search { max-width: none; }
-  }
-  @media (max-width: 560px) {
-    .launch-topbar { padding: 0 14px; }
-    .launch-status { display: none; }
-    .launch-main { padding: 14px 12px 24px; gap: 12px; }
-    .launch-top-block { padding: 14px; }
-    .brand-meta { gap: 6px; font-size: 9.8px; }
-    .launch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .app-tile { min-height: 124px; padding: 14px 10px; }
-    .app-icon { width: 48px; height: 48px; }
-    .launch-kbd { display: none; }
-    .ht-star-label { display: none; }
+  @media (max-width: 680px) {
+    .ht-page { padding: 18px 14px 32px; }
+    .home-search { width: 100%; }
+    .launch-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 6px; }
+    .app-icon { width: 48px; height: 48px; border-radius: 13px; }
+    .app-icon .ms { font-size: 22px; }
+    .app-hint { display: none; }
+    .home-kbd { display: none; }
   }
 </style>
 </head>
 <body>
-<canvas id="htShaderBg" aria-hidden="true"></canvas>
-<div class="horizon-grid" aria-hidden="true"></div>
-
-<div class="launch-shell">
-  <header class="launch-topbar">
-    <a class="launch-brand" href="./index.html">
-      <img src="./shared/logo.png" width="24" height="24" alt="" aria-hidden="true" />
-      <span>Helium Tools</span>
-    </a>
-    <span class="launch-status"><span class="launch-status-dot"></span>BLOOD WASM · WHISPER · FFMPEG</span>
-    <div class="launch-actions">
-      <a class="btn btn-xs" href="https://github.com/UCursor/helium-tools" target="_blank" rel="noopener" title="Star Helium Tools on GitHub" aria-label="Star Helium Tools on GitHub" style="height:30px;padding:0 10px;border-radius:9px;">
-        <span class="ms sm" style="color:var(--amber);">star</span>
-        <span class="ht-star-label">Star on GitHub</span>
-      </a>
-      <div class="ht-seg" id="htThemeSeg" role="group" aria-label="Color theme" style="padding:2px;border-radius:9px;">
-        <button type="button" data-theme-val="light" style="height:24px;padding:0 8px;border-radius:6px;display:inline-flex;align-items:center;gap:4px;" title="Light Mode">
-          <span class="ms sm">light_mode</span><span class="ht-star-label">Light</span>
-        </button>
-        <button type="button" data-theme-val="dark" class="active" style="height:24px;padding:0 8px;border-radius:6px;display:inline-flex;align-items:center;gap:4px;" title="Dark Mode">
-          <span class="ms sm">dark_mode</span><span class="ht-star-label">Dark</span>
-        </button>
+<div id="ht-app">
+  <header class="home-head">
+    <div class="home-head-left">
+      <img src="./shared/logo.png" width="38" height="38" alt="" aria-hidden="true" />
+      <div>
+        <h2 class="home-title">Helium Tools</h2>
+        <p class="home-sub">15 video, audio &amp; image tools. Zero uploads, MIT licensed.</p>
       </div>
+    </div>
+    <div class="home-search">
+      <span class="ms sm">search</span>
+      <input id="toolSearch" type="search" placeholder="Search tools..." aria-label="Search tools" autocomplete="off" />
+      <span class="home-kbd" aria-hidden="true">Ctrl K</span>
     </div>
   </header>
 
-  <main class="launch-main">
-    <section class="launch-top-block" aria-label="Helium Tools launcher header">
-      <div class="brand-lockup">
-        <div class="brand-emblem"><img src="./shared/logo.png" width="34" height="34" alt="" aria-hidden="true" /></div>
-        <div class="brand-copy">
-          <h1 class="launch-title">Helium <em>Tools</em></h1>
-          <div class="brand-meta">
-            <span>15 Creator Tools</span>
-            <span class="sep">/</span>
-            <span>No Uploads</span>
-            <span class="sep">/</span>
-            <span>MIT Open Source</span>
-          </div>
-        </div>
-      </div>
+  <div class="home-filters" id="catFilters" role="tablist" aria-label="Filter by category"></div>
 
-      <div class="toolbar-right">
-        <div class="launch-search">
-          <span class="ms sm">search</span>
-          <input id="toolSearch" type="search" placeholder="Search tools..." aria-label="Search tools" autocomplete="off" />
-          <span class="launch-kbd" aria-hidden="true">Ctrl K</span>
-        </div>
-        <a class="btn btn-primary" href="./captions.html" style="height:38px;border-radius:12px;background:var(--accent-main);color:var(--accent-ink);border-color:var(--accent-main);">
-          <span class="ms sm">subtitles</span>
-          Auto Captions
-        </a>
-      </div>
-    </section>
+  <nav class="launch-grid" id="toolGrid" aria-label="Creator tools"></nav>
 
-    <div class="filter-bar">
-      <div class="filter-chips" id="catFilters" role="tablist" aria-label="Filter by category"></div>
-      <span class="filter-count" id="toolCount">15 / 15 tools</span>
+  <footer class="home-foot">
+    <span>Helium Tools</span>
+    <div class="home-foot-links">
+      <a href="https://github.com/UCursor/helium-tools" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/UCursor/helium-tools/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+      <a href="https://github.com/UCursor/helium-tools/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Notices</a>
     </div>
-
-    <nav class="launch-grid" id="toolGrid" aria-label="Creator tools"></nav>
-
-    <footer class="launch-bottom-bar">
-      <div class="quick-links">
-        <span style="font-family:var(--font-mono);font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);">Jump:</span>
-        <a href="./captions.html">Captions</a>
-        <a href="./upscale.html">Upscaler</a>
-        <a href="./thumbnail.html">Image Editor</a>
-        <a href="./timer.html">Timers</a>
-        <a href="./convert.html">Convert</a>
-      </div>
-      <div class="foot-links">
-        <a href="https://github.com/UCursor/helium-tools" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://github.com/UCursor/helium-tools/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a>
-        <a href="https://github.com/UCursor/helium-tools/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Notices</a>
-      </div>
-    </footer>
-  </main>
+  </footer>
 </div>
 
-<script src="./shared/shell.js?v=20261227c"></script>
+<script src="./shared/shell.js?v=20261227d"></script>
 <script>
 (() => {
   'use strict';
 
-  const savedTheme = localStorage.getItem('ht-theme') || 'dark';
-  if (savedTheme === 'light') document.documentElement.setAttribute('data-theme', 'light');
-  else document.documentElement.removeAttribute('data-theme');
-
-  const themeSeg = document.getElementById('htThemeSeg');
-  const syncSeg = val => themeSeg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.themeVal === val));
-  syncSeg(savedTheme);
-  themeSeg.addEventListener('click', e => {
-    const b = e.target.closest('button[data-theme-val]');
-    if (!b) return;
-    const val = b.dataset.themeVal;
-    syncSeg(val);
-    if (val === 'light') {
-      document.documentElement.setAttribute('data-theme', 'light');
-      try { localStorage.setItem('ht-theme', 'light'); } catch {}
-    } else {
-      document.documentElement.removeAttribute('data-theme');
-      try { localStorage.setItem('ht-theme', 'dark'); } catch {}
-    }
+  HeliumShell.mountShell({
+    activeId: 'home',
+    title: 'Home',
+    subtitle: 'Creator suite'
   });
 
   const CATEGORIES = ['All', 'Audio', 'Video', 'Design', 'Export'];
 
   const TOOLS = [
-    { name: 'Captions', cat: 'Audio', hint: 'Whisper AI', href: './captions.html', icon: 'subtitles', pop: ['#9dff00', '#22d3ee'], badge: 'Hot', kw: 'auto captions subtitles transcription arabic rtl srt' },
+    { name: 'Captions', cat: 'Audio', hint: 'Whisper AI', href: './captions.html', icon: 'subtitles', popular: true, kw: 'auto captions subtitles transcription arabic rtl srt' },
     { name: 'Audio Cleaner', cat: 'Audio', hint: 'EQ & LUFS', href: './audio-clean.html', icon: 'tune', kw: 'denoise voice gate normalize podcast' },
     { name: 'Silence Cutter', cat: 'Audio', hint: 'Jump-cut', href: './silence-cut.html', icon: 'content_cut', kw: 'dead air pauses edl srt trim' },
     { name: 'Waveform', cat: 'Audio', hint: 'Visualize', href: './waveform.html', icon: 'graphic_eq', kw: 'extract audio bars spectrum' },
@@ -773,10 +403,10 @@
     { name: 'Progress Bar', cat: 'Design', hint: 'Alpha bar', href: './progress-bar.html', icon: 'linear_scale', kw: 'retention overlay webm no bg' },
     { name: 'Timers', cat: 'Design', hint: 'Counters', href: './timer.html', icon: 'timer', kw: 'countdown count up stopwatch numeric' },
 
-    { name: 'Image Editor', cat: 'Design', hint: 'Layers & PNG', href: './thumbnail.html', icon: 'layers', pop: ['#f472b6', '#a855f7'], badge: 'Top', kw: 'thumbnail photo text badges transparent' },
+    { name: 'Image Editor', cat: 'Design', hint: 'Layers & PNG', href: './thumbnail.html', icon: 'layers', popular: true, kw: 'thumbnail photo text badges transparent' },
     { name: 'Convert', cat: 'Export', hint: 'Shrink MB', href: './convert.html', icon: 'swap_horiz', kw: 'compress transcode discord mp4 webm mp3' },
     { name: 'GIF Maker', cat: 'Export', hint: 'Loop GIF', href: './gif-maker.html', icon: 'gif_box', kw: 'palette boomerang reverse animation' },
-    { name: 'Upscaler', cat: 'Export', hint: 'Blood WASM', href: './upscale.html', icon: 'auto_fix_high', pop: ['#6366f1', '#22d3ee'], badge: '4x', kw: 'swin2sr blood wasm lanczos cas sharpen' },
+    { name: 'Upscaler', cat: 'Export', hint: 'Blood WASM', href: './upscale.html', icon: 'auto_fix_high', popular: true, kw: 'swin2sr blood wasm lanczos cas sharpen' },
     { name: 'Frame Grabber', cat: 'Export', hint: 'Full-res PNG', href: './frame-grabber.html', icon: 'photo_camera', kw: 'stills capture snapshot contact sheet' }
   ];
 
@@ -784,18 +414,16 @@
   const gridEl = document.getElementById('toolGrid');
   const searchEl = document.getElementById('toolSearch');
   const filtersEl = document.getElementById('catFilters');
-  const countEl = document.getElementById('toolCount');
 
   function renderFilters() {
     filtersEl.innerHTML = '';
     for (const cat of CATEGORIES) {
-      const n = cat === 'All' ? TOOLS.length : TOOLS.filter(t => t.cat === cat).length;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'f-chip' + (cat === activeCat ? ' active' : '');
       btn.setAttribute('role', 'tab');
       btn.setAttribute('aria-selected', cat === activeCat ? 'true' : 'false');
-      btn.innerHTML = `${cat}<span class="n">${n}</span>`;
+      btn.textContent = cat;
       btn.onclick = () => { activeCat = cat; renderFilters(); render(); };
       filtersEl.appendChild(btn);
     }
@@ -807,13 +435,12 @@
       if (activeCat !== 'All' && t.cat !== activeCat) return false;
       return !q || (t.name + ' ' + t.hint + ' ' + t.cat + ' ' + t.kw).toLowerCase().includes(q);
     });
-    countEl.textContent = `${list.length} / ${TOOLS.length} tools`;
     gridEl.innerHTML = '';
 
     if (!list.length) {
       const empty = document.createElement('div');
       empty.className = 'launch-empty';
-      empty.innerHTML = `<span class="ms lg">search_off</span><div>No tools found for "${q.replace(/[<>&"]/g, '')}"</div><button type="button" class="btn btn-xs" id="clearQBtn">Reset</button>`;
+      empty.innerHTML = `<span class="ms lg">search_off</span><div>No tools matched "${q.replace(/[<>&"]/g, '')}"</div><button type="button" class="btn btn-xs" id="clearQBtn">Reset</button>`;
       gridEl.appendChild(empty);
       document.getElementById('clearQBtn').onclick = () => { searchEl.value = ''; activeCat = 'All'; renderFilters(); render(); searchEl.focus(); };
       return;
@@ -822,22 +449,12 @@
     for (const t of list) {
       const a = document.createElement('a');
       a.href = t.href;
-      a.className = 'app-tile' + (t.pop ? ' pop' : '');
-      if (t.pop) {
-        a.style.setProperty('--pop-a', t.pop[0]);
-        a.style.setProperty('--pop-b', t.pop[1]);
-      }
+      a.className = 'app-tile' + (t.popular ? ' popular' : '');
       a.innerHTML = `
-        ${t.badge ? `<span class="pop-badge">${t.badge}</span>` : ''}
         <span class="app-icon"><span class="ms">${t.icon}</span></span>
         <span class="app-name">${t.name}</span>
         <span class="app-hint">${t.hint}</span>
       `;
-      a.addEventListener('pointermove', e => {
-        const r = a.getBoundingClientRect();
-        a.style.setProperty('--mx', `${e.clientX - r.left}px`);
-        a.style.setProperty('--my', `${e.clientY - r.top}px`);
-      });
       gridEl.appendChild(a);
     }
   }
@@ -853,11 +470,7 @@
     }
   });
   document.addEventListener('keydown', e => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-      e.preventDefault();
-      searchEl.focus();
-      searchEl.select();
-    } else if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) {
+    if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) {
       e.preventDefault();
       searchEl.focus();
     }
@@ -865,142 +478,6 @@
 
   renderFilters();
   render();
-
-  // Rising Horizon WebGL Shader: Bright Acid Lime from bottom (Dark) / Real Helium #4050d0 from bottom (Light)
-  (function initHorizonShader() {
-    const canvas = document.getElementById('htShaderBg');
-    if (!canvas) return;
-    const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
-    if (!gl) return;
-
-    const vs = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
-    const fs = `
-      precision mediump float;
-      uniform vec2 u_res;
-      uniform vec2 u_mouse;
-      uniform float u_time;
-      uniform float u_light;
-
-      float bayer4(vec2 pos) {
-        vec2 p = mod(floor(pos), 4.0);
-        int idx = int(p.y) * 4 + int(p.x);
-        float m = 0.0;
-        if (idx == 0) m = 0.0;  else if (idx == 1) m = 8.0;  else if (idx == 2) m = 2.0;  else if (idx == 3) m = 10.0;
-        else if (idx == 4) m = 12.0; else if (idx == 5) m = 4.0;  else if (idx == 6) m = 14.0; else if (idx == 7) m = 6.0;
-        else if (idx == 8) m = 3.0;  else if (idx == 9) m = 11.0; else if (idx == 10) m = 1.0; else if (idx == 11) m = 9.0;
-        else if (idx == 12) m = 15.0; else if (idx == 13) m = 7.0; else if (idx == 14) m = 13.0; else m = 5.0;
-        return m / 16.0;
-      }
-
-      void main() {
-        float cell = 3.0;
-        vec2 cellPos = floor(gl_FragCoord.xy / cell);
-        vec2 uv = (cellPos * cell) / u_res;
-        float t = u_time * 0.45;
-
-        // Rising plasma/energy plume surging UP from the bottom center + gentle mouse drift
-        float mx = (u_mouse.x - 0.5) * 0.35;
-        float wave1 = sin((uv.x - 0.5) * 7.5 + t * 1.1) * 0.09;
-        float wave2 = cos((uv.x - 0.5) * 12.0 - t * 0.85) * 0.05;
-        float rays = pow(max(0.0, sin((uv.x - 0.5 - mx) * 14.0 + t * 0.5) * 0.5 + 0.5), 2.5) * 0.16 * (1.0 - uv.y);
-
-        float distX = abs(uv.x - 0.5 - mx * 0.65);
-        float dome = exp(-distX * distX * 2.6);
-        float rise = clamp((1.0 - uv.y + wave1 + wave2) * (0.62 + 0.58 * dome) + rays, 0.0, 1.25);
-        float glow = smoothstep(0.18, 1.12, rise);
-
-        // Crisp 4x4 ordered Bayer dither quantization
-        float d = bayer4(cellPos);
-        float levels = 6.0;
-        float band = floor(glow * levels + d * 0.85) / levels;
-        float core = smoothstep(0.76, 1.05, glow);
-
-        // Dark mode: deep obsidian-forest -> electric acid LIME surging from bottom!
-        vec3 dBg = vec3(0.035, 0.043, 0.035);
-        vec3 dMid = vec3(0.24, 0.56, 0.02);
-        vec3 dBright = vec3(0.62, 1.0, 0.06);
-        vec3 dCore = vec3(0.86, 1.0, 0.48);
-        vec3 dark = mix(dBg, dMid, smoothstep(0.0, 0.55, band));
-        dark = mix(dark, dBright, smoothstep(0.45, 0.92, band));
-        dark = mix(dark, dCore, core * 0.72);
-
-        // Light mode: crisp white -> REAL Helium logo indigo (#4050d0) rising from bottom!
-        vec3 lBg = vec3(0.965, 0.970, 0.992);
-        vec3 lSoft = vec3(0.72, 0.76, 0.98);
-        vec3 lHelium = vec3(0.251, 0.314, 0.816);
-        vec3 lDeep = vec3(0.188, 0.220, 0.620);
-        vec3 light = mix(lBg, lSoft, smoothstep(0.0, 0.55, band));
-        light = mix(light, lHelium, smoothstep(0.48, 0.95, band));
-        light = mix(light, lDeep, core * 0.45);
-
-        gl_FragColor = vec4(mix(dark, light, u_light), 1.0);
-      }
-    `;
-
-    const compile = (type, src) => {
-      const sh = gl.createShader(type);
-      gl.shaderSource(sh, src);
-      gl.compileShader(sh);
-      return gl.getShaderParameter(sh, gl.COMPILE_STATUS) ? sh : null;
-    };
-    const vSh = compile(gl.VERTEX_SHADER, vs);
-    const fSh = compile(gl.FRAGMENT_SHADER, fs);
-    if (!vSh || !fSh) return;
-
-    const prog = gl.createProgram();
-    gl.attachShader(prog, vSh);
-    gl.attachShader(prog, fSh);
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
-    gl.useProgram(prog);
-
-    const buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
-    const locP = gl.getAttribLocation(prog, 'p');
-    gl.enableVertexAttribArray(locP);
-    gl.vertexAttribPointer(locP, 2, gl.FLOAT, false, 0, 0);
-
-    const uRes = gl.getUniformLocation(prog, 'u_res');
-    const uMouse = gl.getUniformLocation(prog, 'u_mouse');
-    const uTime = gl.getUniformLocation(prog, 'u_time');
-    const uLight = gl.getUniformLocation(prog, 'u_light');
-
-    let mx = 0.5, my = 0.5, tx = 0.5, ty = 0.5;
-    window.addEventListener('pointermove', e => {
-      tx = e.clientX / Math.max(1, window.innerWidth);
-      ty = 1.0 - e.clientY / Math.max(1, window.innerHeight);
-    }, { passive: true });
-
-    const resize = () => {
-      canvas.width = Math.max(1, Math.floor(window.innerWidth));
-      canvas.height = Math.max(1, Math.floor(window.innerHeight));
-      gl.viewport(0, 0, canvas.width, canvas.height);
-    };
-    resize();
-    window.addEventListener('resize', resize, { passive: true });
-
-    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const t0 = performance.now();
-    let raf = 0;
-    const draw = now => {
-      mx += (tx - mx) * 0.06;
-      my += (ty - my) * 0.06;
-      const isLight = document.documentElement.getAttribute('data-theme') === 'light' ? 1.0 : 0.0;
-      gl.uniform2f(uRes, canvas.width, canvas.height);
-      gl.uniform2f(uMouse, mx, my);
-      gl.uniform1f(uTime, (now - t0) * 0.001);
-      gl.uniform1f(uLight, isLight);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      if (!reduced && !document.hidden) raf = requestAnimationFrame(draw);
-    };
-    raf = requestAnimationFrame(draw);
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && !reduced) { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); }
-    });
-    new MutationObserver(() => { if (reduced || document.hidden) draw(performance.now()); })
-      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  })();
 })();
 </script>
 </body>
