@@ -104,7 +104,20 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=block" />
 <link rel="stylesheet" href="./shared/studio.css?v=20261227c" />
 <style>
-  /* Crisp 4x4 ordered Bayer-dithered monochrome ambient WebGL shader */
+  :root {
+    --accent-main: #9dff00;
+    --accent-ink: #071002;
+    --accent-soft: rgba(157, 255, 0, 0.16);
+    --accent-line: rgba(157, 255, 0, 0.42);
+  }
+  :root[data-theme="light"] {
+    --accent-main: #4050d0;
+    --accent-ink: #ffffff;
+    --accent-soft: rgba(64, 80, 208, 0.12);
+    --accent-line: rgba(64, 80, 208, 0.36);
+  }
+
+  /* Live WebGL Bayer-dithered rising horizon shader (Bright Lime dark / Helium indigo light) */
   #htShaderBg {
     position: fixed;
     inset: 0;
@@ -113,6 +126,30 @@
     z-index: 0;
     pointer-events: none;
     image-rendering: pixelated;
+  }
+
+  /* Subtle perspective grid anchoring the glowing horizon */
+  .horizon-grid {
+    position: fixed;
+    left: -10%;
+    right: -10%;
+    bottom: -4%;
+    height: 46vh;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(157, 255, 0, 0.11) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(157, 255, 0, 0.11) 1px, transparent 1px);
+    background-size: 46px 46px;
+    transform: perspective(420px) rotateX(62deg);
+    transform-origin: 50% 100%;
+    -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.2) 55%, transparent 100%);
+    mask-image: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.2) 55%, transparent 100%);
+  }
+  :root[data-theme="light"] .horizon-grid {
+    background-image:
+      linear-gradient(rgba(64, 80, 208, 0.14) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(64, 80, 208, 0.14) 1px, transparent 1px);
   }
 
   body {
@@ -129,14 +166,21 @@
     flex-direction: column;
   }
 
-  /* Minimal top bar: Logo left, Star + Light/Dark right (no sidebar clutter) */
+  /* Crisp top bar */
   .launch-topbar {
-    height: 58px;
+    height: 54px;
     padding: 0 24px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(10, 12, 10, 0.55);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  :root[data-theme="light"] .launch-topbar {
+    background: rgba(246, 247, 252, 0.68);
   }
   .launch-brand {
     display: inline-flex;
@@ -145,7 +189,7 @@
     color: var(--ink);
     text-decoration: none;
     font-family: var(--font-display);
-    font-weight: 700;
+    font-weight: 800;
     font-size: 14.5px;
     letter-spacing: -0.02em;
   }
@@ -154,49 +198,135 @@
     height: 24px;
     border-radius: 7px;
   }
+  .launch-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--accent-line);
+    background: var(--accent-soft);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: 0.03em;
+  }
+  .launch-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--accent-main);
+    box-shadow: 0 0 8px var(--accent-main);
+  }
   .launch-actions {
     display: flex;
     align-items: center;
     gap: 8px;
   }
 
-  /* Centered macOS / Raycast App Launcher canvas */
+  /* Full, energetic centered launcher canvas (zero wasted dead margins) */
   .launch-main {
     flex: 1;
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: stretch;
     justify-content: center;
-    padding: 20px 24px 48px;
-    gap: 34px;
+    padding: 14px 24px 12px;
+    gap: 14px;
   }
 
-  .launch-head {
-    width: 100%;
-    max-width: 520px;
+  /* Bold Typographic Lockup + Search + Filters in one crisp top block */
+  .launch-top-block {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 22px;
+    border-radius: 20px;
+    corner-shape: squircle;
+    border: 1px solid var(--line2);
+    background: rgba(14, 16, 13, 0.72);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28);
+  }
+  :root[data-theme="light"] .launch-top-block {
+    background: rgba(255, 255, 255, 0.8);
+    box-shadow: 0 10px 30px rgba(64, 80, 208, 0.08);
+  }
+  .brand-lockup {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .brand-emblem {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    corner-shape: squircle;
+    border: 1px solid var(--accent-line);
+    background: var(--accent-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 24px -4px var(--accent-main);
+    flex-shrink: 0;
+  }
+  .brand-emblem img {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+  }
+  .brand-copy {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 16px;
+    gap: 3px;
   }
   .launch-title {
     margin: 0;
     font-family: var(--font-display);
-    font-size: clamp(2rem, 4vw, 2.75rem);
+    font-size: clamp(1.6rem, 2.8vw, 2.25rem);
     font-weight: 800;
     letter-spacing: -0.045em;
-    line-height: 1.02;
+    line-height: 1;
     color: var(--ink);
+  }
+  .launch-title em {
+    font-style: normal;
+    color: var(--accent-main);
+  }
+  .brand-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink2);
+  }
+  .brand-meta span.sep { color: var(--muted); }
+
+  .toolbar-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 360px;
+    justify-content: flex-end;
   }
   .launch-search {
     position: relative;
-    width: 100%;
-    max-width: 440px;
+    flex: 1 1 200px;
+    max-width: 270px;
   }
   .launch-search .ms {
     position: absolute;
-    left: 15px;
+    left: 12px;
     top: 50%;
     transform: translateY(-50%);
     color: var(--muted);
@@ -204,312 +334,318 @@
     z-index: 2;
   }
   .launch-search input {
+    position: relative;
+    z-index: 1;
     width: 100%;
-    height: 44px;
-    padding: 0 58px 0 42px;
-    border-radius: 14px;
+    height: 38px;
+    padding: 0 54px 0 36px;
+    border-radius: 12px;
     corner-shape: squircle;
     border: 1px solid var(--line2);
-    background: rgba(19, 21, 26, 0.78);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background: var(--ctrl);
     color: var(--ink);
     font-family: var(--font-display);
-    font-size: 13.5px;
+    font-size: 12.5px;
     font-weight: 500;
     outline: none;
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.22);
     transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
-  }
-  :root[data-theme="light"] .launch-search input {
-    background: rgba(255, 255, 255, 0.85);
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.06);
   }
   .launch-search input::placeholder { color: var(--muted); }
   .launch-search input:focus {
-    border-color: var(--ink);
-    background: var(--surface2);
+    border-color: var(--accent-main);
+    box-shadow: 0 0 0 3px var(--accent-soft);
   }
-  :root[data-theme="light"] .launch-search input:focus { background: #ffffff; }
   .launch-kbd {
     position: absolute;
-    right: 12px;
+    right: 9px;
     top: 50%;
     transform: translateY(-50%);
-    padding: 2px 7px;
-    border-radius: 6px;
+    padding: 1px 6px;
+    border-radius: 5px;
     border: 1px solid var(--line);
-    background: var(--ctrl);
+    background: var(--surface);
     color: var(--muted);
     font-family: var(--font-mono);
     font-size: 10px;
     pointer-events: none;
+    z-index: 2;
   }
 
-  /* Exact 5x3 symmetrical app grid - generous whitespace, clean icon tiles */
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .f-chip {
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: rgba(14, 16, 13, 0.65);
+    backdrop-filter: blur(10px);
+    color: var(--ink2);
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+  }
+  :root[data-theme="light"] .f-chip { background: rgba(255, 255, 255, 0.78); }
+  .f-chip:hover { color: var(--ink); border-color: var(--accent-line); }
+  .f-chip.active {
+    background: var(--accent-main);
+    color: var(--accent-ink);
+    border-color: var(--accent-main);
+    box-shadow: 0 0 16px -2px var(--accent-main);
+  }
+  :root[data-theme="light"] .f-chip.active {
+    background: #4050d0;
+    color: #ffffff;
+    border-color: #4050d0;
+    box-shadow: 0 4px 14px -2px rgba(64, 80, 208, 0.45);
+  }
+  .f-chip .n { font-family: var(--font-mono); font-size: 10px; opacity: 0.72; }
+  .filter-count {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink2);
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: rgba(14, 16, 13, 0.6);
+    backdrop-filter: blur(8px);
+  }
+  :root[data-theme="light"] .filter-count { background: rgba(255, 255, 255, 0.76); }
+
+  /* Bolder, denser 5x3 frosted launcher tile grid filling the viewport cleanly */
   .launch-grid {
-    width: 100%;
-    max-width: 780px;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 18px 14px;
+    gap: 13px;
   }
   .app-tile {
+    --mx: 50%;
+    --my: 50%;
+    position: relative;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: flex-start;
-    gap: 11px;
-    padding: 16px 10px 14px;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 12px 12px;
+    min-height: 134px;
     border-radius: 18px;
     corner-shape: squircle;
-    border: 1px solid transparent;
-    background: transparent;
+    border: 1px solid var(--line);
+    background: rgba(14, 17, 13, 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     color: var(--ink);
     text-decoration: none;
     text-align: center;
-    transition: background 160ms ease, border-color 160ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    transition: background 160ms ease, border-color 160ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease;
   }
+  :root[data-theme="light"] .app-tile {
+    background: rgba(255, 255, 255, 0.8);
+    box-shadow: 0 6px 20px rgba(64, 80, 208, 0.06);
+  }
+  .app-tile::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(180px circle at var(--mx) var(--my), var(--accent-soft), transparent 68%);
+    opacity: 0;
+    transition: opacity 180ms ease;
+    pointer-events: none;
+  }
+  .app-tile:hover::before { opacity: 1; }
   .app-tile:hover {
-    background: rgba(255, 255, 255, 0.055);
-    border-color: var(--line);
+    border-color: var(--accent-line);
+    background: rgba(19, 23, 17, 0.86);
     transform: translateY(-3px);
+    box-shadow: 0 14px 32px -8px rgba(0, 0, 0, 0.45);
   }
   :root[data-theme="light"] .app-tile:hover {
-    background: rgba(255, 255, 255, 0.72);
-    border-color: var(--line);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 14px 28px -8px rgba(64, 80, 208, 0.16);
   }
   .app-tile:active { transform: translateY(-1px) scale(0.97); }
-  .app-tile:focus-visible {
-    outline: 2px solid var(--ink);
-    outline-offset: 2px;
-  }
+  .app-tile > * { position: relative; z-index: 1; }
 
   .app-icon {
-    width: 60px;
-    height: 60px;
-    border-radius: 17px;
+    position: relative;
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
     corner-shape: squircle;
     border: 1px solid var(--line2);
-    background: rgba(20, 22, 28, 0.88);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: rgba(255, 255, 255, 0.06);
     display: flex;
     align-items: center;
     justify-content: center;
     color: var(--ink);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    transition: background 160ms ease, color 160ms ease, border-color 160ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease;
+    transition: background 160ms ease, color 160ms ease, border-color 160ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  :root[data-theme="light"] .app-icon {
-    background: #ffffff;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  }
+  :root[data-theme="light"] .app-icon { background: rgba(64, 80, 208, 0.06); }
   .app-icon .ms { font-size: 26px; }
   .app-tile:hover .app-icon {
-    background: var(--ink);
-    color: var(--bg);
-    border-color: var(--ink);
-    transform: scale(1.06);
-    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.32);
-  }
-  :root[data-theme="light"] .app-tile:hover .app-icon {
-    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.14);
+    background: var(--accent-main);
+    color: var(--accent-ink);
+    border-color: var(--accent-main);
+    transform: scale(1.07);
   }
 
-  /* Tasteful signature effects ONLY on the 3 flagship/popular tools (other 12 stay clean monochrome) */
-  @keyframes haloShift {
-    0%, 100% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
+  /* Flagship / Popular variation on 3 stars */
+  @keyframes popGlow {
+    0%, 100% { box-shadow: 0 0 0 1px var(--pop-a), 0 10px 28px -8px var(--pop-a); }
+    50% { box-shadow: 0 0 0 1px var(--pop-b), 0 12px 32px -6px var(--pop-b); }
   }
-  .app-tile.pop { position: relative; }
+  .app-tile.pop {
+    border-color: color-mix(in srgb, var(--pop-a) 55%, var(--line));
+    background:
+      radial-gradient(90% 90% at 50% 0%, color-mix(in srgb, var(--pop-a) 22%, transparent), transparent 65%),
+      rgba(16, 19, 14, 0.78);
+    animation: popGlow 4.6s ease-in-out infinite;
+  }
+  :root[data-theme="light"] .app-tile.pop {
+    background:
+      radial-gradient(90% 90% at 50% 0%, color-mix(in srgb, var(--pop-a) 16%, transparent), transparent 65%),
+      rgba(255, 255, 255, 0.88);
+  }
   .app-tile.pop .app-icon {
-    position: relative;
-    border-color: color-mix(in srgb, var(--pop-a) 55%, rgba(255,255,255,0.18));
-    background:
-      radial-gradient(80% 80% at 25% 15%, color-mix(in srgb, var(--pop-a) 34%, transparent), transparent 65%),
-      radial-gradient(80% 80% at 85% 90%, color-mix(in srgb, var(--pop-b) 28%, transparent), transparent 65%),
-      rgba(18, 20, 26, 0.9);
-    color: #ffffff;
-    box-shadow:
-      0 8px 26px -6px color-mix(in srgb, var(--pop-a) 42%, transparent),
-      inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  }
-  :root[data-theme="light"] .app-tile.pop .app-icon {
-    border-color: color-mix(in srgb, var(--pop-a) 48%, rgba(0,0,0,0.08));
-    background:
-      radial-gradient(85% 85% at 20% 15%, color-mix(in srgb, var(--pop-a) 24%, transparent), transparent 65%),
-      radial-gradient(85% 85% at 85% 90%, color-mix(in srgb, var(--pop-b) 20%, transparent), transparent 65%),
-      #ffffff;
-    color: color-mix(in srgb, var(--pop-a) 80%, #0a0a0a);
-    box-shadow: 0 8px 22px -6px color-mix(in srgb, var(--pop-a) 28%, transparent);
-  }
-  .app-tile.pop::after {
-    content: '';
-    position: absolute;
-    top: 12px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 60px;
-    height: 60px;
-    border-radius: 17px;
-    corner-shape: squircle;
-    background: linear-gradient(120deg, var(--pop-a), var(--pop-b), var(--pop-a));
-    background-size: 200% 200%;
-    opacity: 0.22;
-    filter: blur(12px);
-    z-index: 0;
-    pointer-events: none;
-    animation: haloShift 6s ease-in-out infinite;
-    transition: opacity 180ms ease;
-  }
-  .app-tile.pop:hover::after { opacity: 0.52; }
-  .app-tile.pop > * { position: relative; z-index: 1; }
-  .app-tile.pop:hover .app-icon {
     background: linear-gradient(135deg, var(--pop-a), var(--pop-b));
     color: #090a0d;
     border-color: transparent;
   }
-  .pop-dot {
+  .pop-badge {
     position: absolute;
-    top: -3px;
-    right: -3px;
-    width: 9px;
-    height: 9px;
+    top: 9px;
+    right: 9px;
+    padding: 2px 6px;
     border-radius: 999px;
-    background: var(--pop-a);
-    border: 2px solid var(--bg);
-    box-shadow: 0 0 8px var(--pop-a);
+    background: color-mix(in srgb, var(--pop-a) 22%, rgba(0,0,0,0.45));
+    border: 1px solid color-mix(in srgb, var(--pop-a) 55%, transparent);
+    color: var(--pop-a);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
   }
-  @media (prefers-reduced-motion: reduce) {
-    .app-tile.pop::after { animation: none; }
+  :root[data-theme="light"] .pop-badge {
+    background: color-mix(in srgb, var(--pop-a) 14%, #ffffff);
+    color: color-mix(in srgb, var(--pop-a) 75%, #0a0a0a);
   }
 
   .app-name {
     font-family: var(--font-display);
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: -0.015em;
-    line-height: 1.2;
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
     color: var(--ink);
   }
   .app-hint {
-    margin-top: -6px;
-    font-size: 11px;
-    color: var(--muted);
-    line-height: 1.2;
-    transition: color 140ms ease;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink2);
+    line-height: 1.15;
+    opacity: 0.85;
   }
-  .app-tile:hover .app-hint { color: var(--ink2); }
 
   .launch-empty {
     grid-column: 1 / -1;
-    padding: 36px 16px;
+    padding: 48px 16px;
+    border-radius: 18px;
+    border: 1px dashed var(--line2);
+    background: rgba(14, 16, 13, 0.72);
     text-align: center;
-    color: var(--muted);
+    color: var(--ink2);
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 10px;
   }
 
-  /* Quiet centered footer */
-  .launch-foot {
-    padding: 16px 24px 22px;
+  /* Anchored bottom utility bar sitting cleanly over the bright lime / Helium glow */
+  .launch-bottom-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 16px;
+    border-radius: 14px;
+    corner-shape: squircle;
+    border: 1px solid var(--line2);
+    background: rgba(12, 14, 11, 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    font-size: 11.5px;
+    color: var(--ink2);
+  }
+  :root[data-theme="light"] .launch-bottom-bar {
+    background: rgba(255, 255, 255, 0.82);
+  }
+  .quick-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .quick-links a {
+    color: var(--ink);
+    text-decoration: none;
+    padding: 3px 9px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: var(--ctrl);
+    font-family: var(--font-display);
+    font-size: 11.5px;
+    font-weight: 600;
+    transition: border-color 140ms ease, background 140ms ease;
+  }
+  .quick-links a:hover { border-color: var(--accent-main); background: var(--accent-soft); }
+  .foot-links {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 18px;
-    font-size: 11.5px;
-    color: var(--muted);
+    gap: 14px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
   }
-  .launch-foot a {
-    color: var(--muted);
-    text-decoration: none;
-    transition: color 120ms ease;
-  }
-  .launch-foot a:hover { color: var(--ink); }
+  .foot-links a { color: var(--ink2); text-decoration: none; }
+  .foot-links a:hover { color: var(--ink); }
 
-  @media (max-width: 820px) {
-    .launch-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 600px; }
+  @media (prefers-reduced-motion: reduce) {
+    .app-tile.pop { animation: none; }
+  }
+  @media (max-width: 920px) {
+    .launch-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .toolbar-right { justify-content: flex-start; }
+    .launch-search { max-width: none; }
   }
   @media (max-width: 560px) {
     .launch-topbar { padding: 0 14px; }
-    .launch-main { padding: 14px 14px 36px; gap: 24px; justify-content: flex-start; }
-    .launch-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 6px; }
-    .app-icon { width: 52px; height: 52px; border-radius: 15px; }
-    .app-icon .ms { font-size: 22px; }
-    /* Tasteful signature effects ONLY on the 3 flagship/popular tools (other 12 stay clean monochrome) */
-  @keyframes haloShift {
-    0%, 100% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-  }
-  .app-tile.pop { position: relative; }
-  .app-tile.pop .app-icon {
-    position: relative;
-    border-color: color-mix(in srgb, var(--pop-a) 55%, rgba(255,255,255,0.18));
-    background:
-      radial-gradient(80% 80% at 25% 15%, color-mix(in srgb, var(--pop-a) 34%, transparent), transparent 65%),
-      radial-gradient(80% 80% at 85% 90%, color-mix(in srgb, var(--pop-b) 28%, transparent), transparent 65%),
-      rgba(18, 20, 26, 0.9);
-    color: #ffffff;
-    box-shadow:
-      0 8px 26px -6px color-mix(in srgb, var(--pop-a) 42%, transparent),
-      inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  }
-  :root[data-theme="light"] .app-tile.pop .app-icon {
-    border-color: color-mix(in srgb, var(--pop-a) 48%, rgba(0,0,0,0.08));
-    background:
-      radial-gradient(85% 85% at 20% 15%, color-mix(in srgb, var(--pop-a) 24%, transparent), transparent 65%),
-      radial-gradient(85% 85% at 85% 90%, color-mix(in srgb, var(--pop-b) 20%, transparent), transparent 65%),
-      #ffffff;
-    color: color-mix(in srgb, var(--pop-a) 80%, #0a0a0a);
-    box-shadow: 0 8px 22px -6px color-mix(in srgb, var(--pop-a) 28%, transparent);
-  }
-  .app-tile.pop::after {
-    content: '';
-    position: absolute;
-    top: 12px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 60px;
-    height: 60px;
-    border-radius: 17px;
-    corner-shape: squircle;
-    background: linear-gradient(120deg, var(--pop-a), var(--pop-b), var(--pop-a));
-    background-size: 200% 200%;
-    opacity: 0.22;
-    filter: blur(12px);
-    z-index: 0;
-    pointer-events: none;
-    animation: haloShift 6s ease-in-out infinite;
-    transition: opacity 180ms ease;
-  }
-  .app-tile.pop:hover::after { opacity: 0.52; }
-  .app-tile.pop > * { position: relative; z-index: 1; }
-  .app-tile.pop:hover .app-icon {
-    background: linear-gradient(135deg, var(--pop-a), var(--pop-b));
-    color: #090a0d;
-    border-color: transparent;
-  }
-  .pop-dot {
-    position: absolute;
-    top: -3px;
-    right: -3px;
-    width: 9px;
-    height: 9px;
-    border-radius: 999px;
-    background: var(--pop-a);
-    border: 2px solid var(--bg);
-    box-shadow: 0 0 8px var(--pop-a);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .app-tile.pop::after { animation: none; }
-  }
-
-  .app-name { font-size: 12px; }
-    .app-hint { display: none; }
+    .launch-status { display: none; }
+    .launch-main { padding: 14px 12px 24px; gap: 12px; }
+    .launch-top-block { padding: 14px; }
+    .brand-meta { gap: 6px; font-size: 9.8px; }
+    .launch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .app-tile { min-height: 124px; padding: 14px 10px; }
+    .app-icon { width: 48px; height: 48px; }
     .launch-kbd { display: none; }
     .ht-star-label { display: none; }
   }
@@ -517,12 +653,15 @@
 </head>
 <body>
 <canvas id="htShaderBg" aria-hidden="true"></canvas>
+<div class="horizon-grid" aria-hidden="true"></div>
+
 <div class="launch-shell">
   <header class="launch-topbar">
     <a class="launch-brand" href="./index.html">
       <img src="./shared/logo.png" width="24" height="24" alt="" aria-hidden="true" />
       <span>Helium Tools</span>
     </a>
+    <span class="launch-status"><span class="launch-status-dot"></span>BLOOD WASM · WHISPER · FFMPEG</span>
     <div class="launch-actions">
       <a class="btn btn-xs" href="https://github.com/UCursor/helium-tools" target="_blank" rel="noopener" title="Star Helium Tools on GitHub" aria-label="Star Helium Tools on GitHub" style="height:30px;padding:0 10px;border-radius:9px;">
         <span class="ms sm" style="color:var(--amber);">star</span>
@@ -540,23 +679,57 @@
   </header>
 
   <main class="launch-main">
-    <div class="launch-head">
-      <h1 class="launch-title">Helium Tools</h1>
-      <div class="launch-search">
-        <span class="ms sm">search</span>
-        <input id="toolSearch" type="search" placeholder="Search 15 tools..." aria-label="Search tools" autocomplete="off" />
-        <span class="launch-kbd" aria-hidden="true">Ctrl K</span>
+    <section class="launch-top-block" aria-label="Helium Tools launcher header">
+      <div class="brand-lockup">
+        <div class="brand-emblem"><img src="./shared/logo.png" width="34" height="34" alt="" aria-hidden="true" /></div>
+        <div class="brand-copy">
+          <h1 class="launch-title">Helium <em>Tools</em></h1>
+          <div class="brand-meta">
+            <span>15 Creator Tools</span>
+            <span class="sep">/</span>
+            <span>No Uploads</span>
+            <span class="sep">/</span>
+            <span>MIT Open Source</span>
+          </div>
+        </div>
       </div>
+
+      <div class="toolbar-right">
+        <div class="launch-search">
+          <span class="ms sm">search</span>
+          <input id="toolSearch" type="search" placeholder="Search tools..." aria-label="Search tools" autocomplete="off" />
+          <span class="launch-kbd" aria-hidden="true">Ctrl K</span>
+        </div>
+        <a class="btn btn-primary" href="./captions.html" style="height:38px;border-radius:12px;background:var(--accent-main);color:var(--accent-ink);border-color:var(--accent-main);">
+          <span class="ms sm">subtitles</span>
+          Auto Captions
+        </a>
+      </div>
+    </section>
+
+    <div class="filter-bar">
+      <div class="filter-chips" id="catFilters" role="tablist" aria-label="Filter by category"></div>
+      <span class="filter-count" id="toolCount">15 / 15 tools</span>
     </div>
 
     <nav class="launch-grid" id="toolGrid" aria-label="Creator tools"></nav>
-  </main>
 
-  <footer class="launch-foot">
-    <span>MIT License</span>
-    <a href="https://github.com/UCursor/helium-tools" target="_blank" rel="noopener">GitHub</a>
-    <a href="https://github.com/UCursor/helium-tools/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Notices</a>
-  </footer>
+    <footer class="launch-bottom-bar">
+      <div class="quick-links">
+        <span style="font-family:var(--font-mono);font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);">Jump:</span>
+        <a href="./captions.html">Captions</a>
+        <a href="./upscale.html">Upscaler</a>
+        <a href="./thumbnail.html">Image Editor</a>
+        <a href="./timer.html">Timers</a>
+        <a href="./convert.html">Convert</a>
+      </div>
+      <div class="foot-links">
+        <a href="https://github.com/UCursor/helium-tools" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/UCursor/helium-tools/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a>
+        <a href="https://github.com/UCursor/helium-tools/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Notices</a>
+      </div>
+    </footer>
+  </main>
 </div>
 
 <script src="./shared/shell.js?v=20261227c"></script>
@@ -564,15 +737,12 @@
 (() => {
   'use strict';
 
-  // Sync saved theme immediately on standalone launcher
   const savedTheme = localStorage.getItem('ht-theme') || 'dark';
   if (savedTheme === 'light') document.documentElement.setAttribute('data-theme', 'light');
   else document.documentElement.removeAttribute('data-theme');
 
   const themeSeg = document.getElementById('htThemeSeg');
-  const syncSeg = (val) => {
-    themeSeg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.themeVal === val));
-  };
+  const syncSeg = val => themeSeg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.themeVal === val));
   syncSeg(savedTheme);
   themeSeg.addEventListener('click', e => {
     const b = e.target.closest('button[data-theme-val]');
@@ -588,41 +758,64 @@
     }
   });
 
-  // 15 tools -> exact 5 x 3 symmetrical launcher grid
+  const CATEGORIES = ['All', 'Audio', 'Video', 'Design', 'Export'];
+
   const TOOLS = [
-    { name: 'Captions', hint: 'Whisper AI', href: './captions.html', icon: 'subtitles', pop: ['#f59e0b', '#fb7185'], kw: 'auto captions subtitles transcription arabic rtl srt popular' },
-    { name: 'Audio Cleaner', hint: 'EQ & LUFS', href: './audio-clean.html', icon: 'tune', kw: 'denoise voice gate normalize podcast' },
-    { name: 'Silence Cutter', hint: 'Jump-cut', href: './silence-cut.html', icon: 'content_cut', kw: 'dead air pauses edl srt trim' },
-    { name: 'Waveform', hint: 'Visualize', href: './waveform.html', icon: 'graphic_eq', kw: 'extract audio bars spectrum' },
-    { name: 'Trim & Merge', hint: 'Cut & join', href: './trim-merge.html', icon: 'movie_filter', kw: 'stitch clips concat video' },
+    { name: 'Captions', cat: 'Audio', hint: 'Whisper AI', href: './captions.html', icon: 'subtitles', pop: ['#9dff00', '#22d3ee'], badge: 'Hot', kw: 'auto captions subtitles transcription arabic rtl srt' },
+    { name: 'Audio Cleaner', cat: 'Audio', hint: 'EQ & LUFS', href: './audio-clean.html', icon: 'tune', kw: 'denoise voice gate normalize podcast' },
+    { name: 'Silence Cutter', cat: 'Audio', hint: 'Jump-cut', href: './silence-cut.html', icon: 'content_cut', kw: 'dead air pauses edl srt trim' },
+    { name: 'Waveform', cat: 'Audio', hint: 'Visualize', href: './waveform.html', icon: 'graphic_eq', kw: 'extract audio bars spectrum' },
+    { name: 'Trim & Merge', cat: 'Video', hint: 'Cut & join', href: './trim-merge.html', icon: 'movie_filter', kw: 'stitch clips concat video' },
 
-    { name: 'Reframer', hint: '9:16 crop', href: './reframe.html', icon: 'aspect_ratio', kw: 'shorts reels vertical square blur' },
-    { name: 'Speed', hint: 'Slow & ramp', href: './speed.html', icon: 'fast_forward', kw: 'speed changer timelapse slowmo' },
-    { name: 'Collage', hint: 'Split-screen', href: './collage.html', icon: 'view_quilt', kw: 'video collage grid side by side' },
-    { name: 'Progress Bar', hint: 'Alpha bar', href: './progress-bar.html', icon: 'linear_scale', kw: 'retention overlay webm no bg' },
-    { name: 'Timers', hint: 'Counters', href: './timer.html', icon: 'timer', kw: 'countdown count up stopwatch numeric' },
+    { name: 'Reframer', cat: 'Video', hint: '9:16 crop', href: './reframe.html', icon: 'aspect_ratio', kw: 'shorts reels vertical square blur' },
+    { name: 'Speed', cat: 'Video', hint: 'Slow & ramp', href: './speed.html', icon: 'fast_forward', kw: 'speed changer timelapse slowmo' },
+    { name: 'Collage', cat: 'Video', hint: 'Split-screen', href: './collage.html', icon: 'view_quilt', kw: 'video collage grid side by side' },
+    { name: 'Progress Bar', cat: 'Design', hint: 'Alpha bar', href: './progress-bar.html', icon: 'linear_scale', kw: 'retention overlay webm no bg' },
+    { name: 'Timers', cat: 'Design', hint: 'Counters', href: './timer.html', icon: 'timer', kw: 'countdown count up stopwatch numeric' },
 
-    { name: 'Image Editor', hint: 'Layers & PNG', href: './thumbnail.html', icon: 'layers', pop: ['#ec4899', '#a855f7'], kw: 'thumbnail photo text badges transparent popular' },
-    { name: 'Convert', hint: 'Shrink MB', href: './convert.html', icon: 'swap_horiz', kw: 'compress transcode discord mp4 webm mp3' },
-    { name: 'GIF Maker', hint: 'Loop GIF', href: './gif-maker.html', icon: 'gif_box', kw: 'palette boomerang reverse animation' },
-    { name: 'Upscaler', hint: '2x / 4x AI', href: './upscale.html', icon: 'auto_fix_high', pop: ['#818cf8', '#22d3ee'], kw: 'swin2sr blood wasm lanczos cas sharpen popular' },
-    { name: 'Frame Grabber', hint: 'Full-res PNG', href: './frame-grabber.html', icon: 'photo_camera', kw: 'stills capture snapshot contact sheet' }
+    { name: 'Image Editor', cat: 'Design', hint: 'Layers & PNG', href: './thumbnail.html', icon: 'layers', pop: ['#f472b6', '#a855f7'], badge: 'Top', kw: 'thumbnail photo text badges transparent' },
+    { name: 'Convert', cat: 'Export', hint: 'Shrink MB', href: './convert.html', icon: 'swap_horiz', kw: 'compress transcode discord mp4 webm mp3' },
+    { name: 'GIF Maker', cat: 'Export', hint: 'Loop GIF', href: './gif-maker.html', icon: 'gif_box', kw: 'palette boomerang reverse animation' },
+    { name: 'Upscaler', cat: 'Export', hint: 'Blood WASM', href: './upscale.html', icon: 'auto_fix_high', pop: ['#6366f1', '#22d3ee'], badge: '4x', kw: 'swin2sr blood wasm lanczos cas sharpen' },
+    { name: 'Frame Grabber', cat: 'Export', hint: 'Full-res PNG', href: './frame-grabber.html', icon: 'photo_camera', kw: 'stills capture snapshot contact sheet' }
   ];
 
+  let activeCat = 'All';
   const gridEl = document.getElementById('toolGrid');
   const searchEl = document.getElementById('toolSearch');
+  const filtersEl = document.getElementById('catFilters');
+  const countEl = document.getElementById('toolCount');
+
+  function renderFilters() {
+    filtersEl.innerHTML = '';
+    for (const cat of CATEGORIES) {
+      const n = cat === 'All' ? TOOLS.length : TOOLS.filter(t => t.cat === cat).length;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'f-chip' + (cat === activeCat ? ' active' : '');
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', cat === activeCat ? 'true' : 'false');
+      btn.innerHTML = `${cat}<span class="n">${n}</span>`;
+      btn.onclick = () => { activeCat = cat; renderFilters(); render(); };
+      filtersEl.appendChild(btn);
+    }
+  }
 
   function render() {
     const q = (searchEl.value || '').trim().toLowerCase();
-    const list = TOOLS.filter(t => !q || (t.name + ' ' + t.hint + ' ' + t.kw).toLowerCase().includes(q));
+    const list = TOOLS.filter(t => {
+      if (activeCat !== 'All' && t.cat !== activeCat) return false;
+      return !q || (t.name + ' ' + t.hint + ' ' + t.cat + ' ' + t.kw).toLowerCase().includes(q);
+    });
+    countEl.textContent = `${list.length} / ${TOOLS.length} tools`;
     gridEl.innerHTML = '';
 
     if (!list.length) {
       const empty = document.createElement('div');
       empty.className = 'launch-empty';
-      empty.innerHTML = `<span class="ms lg">search_off</span><div>No tools found for "${q.replace(/[<>&"]/g, '')}"</div><button type="button" class="btn btn-xs" id="clearQBtn">Clear</button>`;
+      empty.innerHTML = `<span class="ms lg">search_off</span><div>No tools found for "${q.replace(/[<>&"]/g, '')}"</div><button type="button" class="btn btn-xs" id="clearQBtn">Reset</button>`;
       gridEl.appendChild(empty);
-      document.getElementById('clearQBtn').onclick = () => { searchEl.value = ''; render(); searchEl.focus(); };
+      document.getElementById('clearQBtn').onclick = () => { searchEl.value = ''; activeCat = 'All'; renderFilters(); render(); searchEl.focus(); };
       return;
     }
 
@@ -635,10 +828,16 @@
         a.style.setProperty('--pop-b', t.pop[1]);
       }
       a.innerHTML = `
-        <span class="app-icon"><span class="ms">${t.icon}</span>${t.pop ? '<span class="pop-dot" aria-hidden="true"></span>' : ''}</span>
+        ${t.badge ? `<span class="pop-badge">${t.badge}</span>` : ''}
+        <span class="app-icon"><span class="ms">${t.icon}</span></span>
         <span class="app-name">${t.name}</span>
         <span class="app-hint">${t.hint}</span>
       `;
+      a.addEventListener('pointermove', e => {
+        const r = a.getBoundingClientRect();
+        a.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        a.style.setProperty('--my', `${e.clientY - r.top}px`);
+      });
       gridEl.appendChild(a);
     }
   }
@@ -664,10 +863,11 @@
     }
   });
 
+  renderFilters();
   render();
 
-  // Single refined WebGL ambient shader with crisp 4x4 ordered Bayer dithering
-  (function initDitherShader() {
+  // Rising Horizon WebGL Shader: Bright Acid Lime from bottom (Dark) / Real Helium #4050d0 from bottom (Light)
+  (function initHorizonShader() {
     const canvas = document.getElementById('htShaderBg');
     if (!canvas) return;
     const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
@@ -696,29 +896,42 @@
         float cell = 3.0;
         vec2 cellPos = floor(gl_FragCoord.xy / cell);
         vec2 uv = (cellPos * cell) / u_res;
-        vec2 p = (uv - 0.5) * vec2(u_res.x / max(u_res.y, 1.0), 1.0);
-        vec2 m = (u_mouse - 0.5) * vec2(u_res.x / max(u_res.y, 1.0), 1.0);
+        float t = u_time * 0.45;
 
-        float t = u_time * 0.16;
-        float w1 = sin(p.x * 2.2 + t + cos(p.y * 1.9 - t * 0.7));
-        float w2 = cos(p.y * 2.6 - t * 0.9 + sin(p.x * 1.8 + t * 0.5));
-        float ridge = 0.5 + 0.5 * (w1 * 0.55 + w2 * 0.45);
-        float halo = exp(-length(p - m) * 2.2) * 0.28;
-        float field = clamp(ridge * 0.65 + halo - length(p) * 0.22, 0.0, 1.0);
+        // Rising plasma/energy plume surging UP from the bottom center + gentle mouse drift
+        float mx = (u_mouse.x - 0.5) * 0.35;
+        float wave1 = sin((uv.x - 0.5) * 7.5 + t * 1.1) * 0.09;
+        float wave2 = cos((uv.x - 0.5) * 12.0 - t * 0.85) * 0.05;
+        float rays = pow(max(0.0, sin((uv.x - 0.5 - mx) * 14.0 + t * 0.5) * 0.5 + 0.5), 2.5) * 0.16 * (1.0 - uv.y);
 
-        float threshold = bayer4(cellPos);
-        float levels = 5.0;
-        float dithered = floor(field * levels + threshold) / levels;
+        float distX = abs(uv.x - 0.5 - mx * 0.65);
+        float dome = exp(-distX * distX * 2.6);
+        float rise = clamp((1.0 - uv.y + wave1 + wave2) * (0.62 + 0.58 * dome) + rays, 0.0, 1.25);
+        float glow = smoothstep(0.18, 1.12, rise);
 
-        vec3 d0 = vec3(0.045, 0.048, 0.062);
-        vec3 d1 = vec3(0.115, 0.125, 0.195);
-        vec3 d2 = vec3(0.185, 0.125, 0.165);
-        vec3 dark = mix(d0, mix(d1, d2, clamp(uv.x + sin(t) * 0.15, 0.0, 1.0)), dithered);
+        // Crisp 4x4 ordered Bayer dither quantization
+        float d = bayer4(cellPos);
+        float levels = 6.0;
+        float band = floor(glow * levels + d * 0.85) / levels;
+        float core = smoothstep(0.76, 1.05, glow);
 
-        vec3 l0 = vec3(0.955, 0.960, 0.975);
-        vec3 l1 = vec3(0.865, 0.875, 0.945);
-        vec3 l2 = vec3(0.935, 0.875, 0.915);
-        vec3 light = mix(l0, mix(l1, l2, clamp(uv.x + sin(t) * 0.15, 0.0, 1.0)), dithered);
+        // Dark mode: deep obsidian-forest -> electric acid LIME surging from bottom!
+        vec3 dBg = vec3(0.035, 0.043, 0.035);
+        vec3 dMid = vec3(0.24, 0.56, 0.02);
+        vec3 dBright = vec3(0.62, 1.0, 0.06);
+        vec3 dCore = vec3(0.86, 1.0, 0.48);
+        vec3 dark = mix(dBg, dMid, smoothstep(0.0, 0.55, band));
+        dark = mix(dark, dBright, smoothstep(0.45, 0.92, band));
+        dark = mix(dark, dCore, core * 0.72);
+
+        // Light mode: crisp white -> REAL Helium logo indigo (#4050d0) rising from bottom!
+        vec3 lBg = vec3(0.965, 0.970, 0.992);
+        vec3 lSoft = vec3(0.72, 0.76, 0.98);
+        vec3 lHelium = vec3(0.251, 0.314, 0.816);
+        vec3 lDeep = vec3(0.188, 0.220, 0.620);
+        vec3 light = mix(lBg, lSoft, smoothstep(0.0, 0.55, band));
+        light = mix(light, lHelium, smoothstep(0.48, 0.95, band));
+        light = mix(light, lDeep, core * 0.45);
 
         gl_FragColor = vec4(mix(dark, light, u_light), 1.0);
       }
