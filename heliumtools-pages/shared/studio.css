@@ -2,11 +2,11 @@
 :root {
   color-scheme: dark;
   --bg: #0a0c14;
-  --surface: rgba(15, 18, 29, 0.78);
-  --surface2: rgba(21, 25, 42, 0.9);
-  --ctrl: rgba(255, 255, 255, 0.055);
+  --surface: #10131e;
+  --surface2: #161a29;
+  --ctrl: rgba(255, 255, 255, 0.06);
   --ctrl-hover: rgba(88, 105, 247, 0.16);
-  --line: rgba(255, 255, 255, 0.085);
+  --line: rgba(255, 255, 255, 0.09);
   --line2: rgba(120, 136, 255, 0.28);
   --ink: #f3f5ff;
   --ink2: #adb4d4;
@@ -50,11 +50,11 @@ html, body {
 :root[data-theme="light"] {
   color-scheme: light;
   --bg: #f5f6fc;
-  --surface: rgba(255, 255, 255, 0.8);
-  --surface2: rgba(255, 255, 255, 0.96);
-  --ctrl: rgba(64, 80, 208, 0.055);
+  --surface: #ffffff;
+  --surface2: #f1f3fb;
+  --ctrl: rgba(64, 80, 208, 0.06);
   --ctrl-hover: rgba(64, 80, 208, 0.12);
-  --line: rgba(20, 28, 78, 0.09);
+  --line: rgba(20, 28, 78, 0.10);
   --line2: rgba(64, 80, 208, 0.28);
   --ink: #0f1328;
   --ink2: #464d6e;
@@ -65,7 +65,7 @@ html, body {
   --accent-soft: rgba(64, 80, 208, 0.11);
   --accent-line: rgba(64, 80, 208, 0.36);
 }
-:root[data-theme="light"] .ht-topbar { background: rgba(245, 246, 252, 0.72); }
+:root[data-theme="light"] .ht-topbar { background: #f7f8fd; }
 :root[data-theme="light"] .btn-primary {
   background: var(--accent);
   color: #ffffff;
@@ -196,15 +196,13 @@ html, body {
   height: 100vh;
   display: flex;
   flex-direction: column;
-  background: rgba(10, 12, 20, 0.76);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: #0c0f18;
   border-right: 1px solid var(--line);
   z-index: 60;
   overflow: hidden;
 }
 :root[data-theme="light"] .ht-rail {
-  background: rgba(245, 246, 252, 0.78);
+  background: #f7f8fd;
 }
 .ht-rail-head {
   height: var(--hdr-h);
@@ -370,7 +368,7 @@ html, body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background: rgba(10, 12, 20, 0.66);
+  background: #0c0f18;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line);

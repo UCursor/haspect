@@ -145,33 +145,33 @@
         q.x += sin(p.y * 2.1 + t) * 0.18 + cos(p.x * 1.4 - t * 0.6) * 0.08;
         q.y += cos(p.x * 2.4 - t * 0.7) * 0.09;
 
-        float bottom = pow(clamp(1.0 - uv.y, 0.0, 1.0), 1.35);
-        float swell = 0.5 + 0.5 * sin(q.x * 2.0 + t * 0.7);
-        float cursor = exp(-length(p - vec2(mx * aspect, -0.32 + my)) * 2.1) * 0.28;
-        float field = clamp(bottom * (0.58 + 0.42 * swell) + cursor, 0.0, 1.0);
-        field = smoothstep(0.06, 0.96, field);
+        float bottom = pow(clamp(1.0 - uv.y * 2.2, 0.0, 1.0), 1.55);
+        float swell = 0.5 + 0.5 * sin(q.x * 2.0 + t * 0.6);
+        float cursor = exp(-length(p - vec2(mx * aspect, -0.42 + my)) * 2.8) * 0.14;
+        float field = clamp(bottom * (0.55 + 0.45 * swell) + cursor, 0.0, 1.0);
+        field = smoothstep(0.08, 0.96, field);
 
-        // Soft 4x4 Bayer dithering across 8 subtle tonal steps
-        float d = (bayer4(cellPos) - 0.5) * 0.14;
-        float band = clamp(floor((field + d) * 8.0 + 0.5) / 8.0, 0.0, 1.0);
+        // Subtle crisp 4x4 Bayer dither across tonal steps
+        float d = (bayer4(cellPos) - 0.5) * 0.15;
+        float band = clamp(floor((field + d) * 6.0 + 0.5) / 6.0, 0.0, 1.0);
 
-        // Dark mode: deep midnight navy -> Helium cobalt-indigo (#4050d0) -> soft sky-indigo sheen
+        // Dark mode: solid deep navy -> small restrained Helium #4050d0 dither at bottom
         vec3 d0 = vec3(0.039, 0.047, 0.078);
-        vec3 d1 = vec3(0.110, 0.135, 0.340);
-        vec3 d2 = vec3(0.251, 0.314, 0.816);
-        vec3 d3 = vec3(0.380, 0.455, 0.940);
-        vec3 dark = mix(d0, d1, smoothstep(0.0, 0.5, band));
-        dark = mix(dark, d2, smoothstep(0.42, 0.86, band));
-        dark = mix(dark, d3, smoothstep(0.82, 1.0, band) * 0.55);
+        vec3 d1 = vec3(0.090, 0.112, 0.255);
+        vec3 d2 = vec3(0.200, 0.250, 0.640);
+        vec3 d3 = vec3(0.251, 0.314, 0.816);
+        vec3 dark = mix(d0, d1, smoothstep(0.0, 0.45, band));
+        dark = mix(dark, d2, smoothstep(0.45, 0.85, band));
+        dark = mix(dark, d3, smoothstep(0.85, 1.0, band) * 0.55);
 
-        // Light mode: crisp cool alabaster -> delicate Helium periwinkle -> exact #4050d0 horizon
+        // Light mode: solid clean alabaster -> small restrained Helium #4050d0 dither at bottom
         vec3 l0 = vec3(0.962, 0.968, 0.992);
-        vec3 l1 = vec3(0.865, 0.882, 0.980);
-        vec3 l2 = vec3(0.640, 0.688, 0.955);
-        vec3 l3 = vec3(0.390, 0.450, 0.865);
+        vec3 l1 = vec3(0.895, 0.908, 0.980);
+        vec3 l2 = vec3(0.750, 0.780, 0.955);
+        vec3 l3 = vec3(0.480, 0.530, 0.880);
         vec3 light = mix(l0, l1, smoothstep(0.0, 0.48, band));
-        light = mix(light, l2, smoothstep(0.45, 0.88, band));
-        light = mix(light, l3, smoothstep(0.84, 1.0, band) * 0.48);
+        light = mix(light, l2, smoothstep(0.48, 0.86, band));
+        light = mix(light, l3, smoothstep(0.86, 1.0, band) * 0.38);
 
         gl_FragColor = vec4(mix(dark, light, u_light), 1.0);
       }
