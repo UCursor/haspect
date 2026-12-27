@@ -72,7 +72,7 @@ for (const page of expectedPages) {
   if (page !== 'captions.html' && /\u2014/.test(html)) pFail('Em dash (—) detected');
   if (!html.includes('./shared/studio.css')) pFail('Missing ./shared/studio.css');
   if (!html.includes('./shared/shell.js')) pFail('Missing ./shared/shell.js');
-  if (page !== 'captions.html' && !/\bmountShell\s*\(/.test(html)) {
+  if (page !== 'captions.html' && page !== 'index.html' && !/\bmountShell\s*\(/.test(html)) {
     pFail('Missing mountShell() call');
   }
   if (page !== 'captions.html' && page !== 'index.html' && !/class="[^"]*ht-workspace/.test(html)) {

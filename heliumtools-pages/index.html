@@ -114,341 +114,448 @@
     pointer-events: none;
     image-rendering: pixelated;
   }
-  .ht-layout { position: relative; z-index: 1; background: transparent; }
-  .ht-rail { background: rgba(12, 13, 16, 0.84); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
-  :root[data-theme="light"] .ht-rail { background: rgba(245, 245, 247, 0.86); }
-  .ht-topbar { background: rgba(12, 13, 16, 0.78); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
-  :root[data-theme="light"] .ht-topbar { background: rgba(245, 245, 247, 0.82); }
 
-  .ht-page {
-    position: relative;
-    max-width: 1220px;
-    padding: 20px 24px 28px;
-    gap: 16px;
-  }
-
-  /* Compact editorial header */
-  .home-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 14px;
-    padding-bottom: 14px;
-    border-bottom: 1px solid var(--line);
-  }
-  .home-head-text {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-  .home-title {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: clamp(1.7rem, 3vw, 2.25rem);
-    font-weight: 800;
-    letter-spacing: -0.04em;
-    line-height: 1.04;
+  body {
+    min-height: 100vh;
+    background: var(--bg);
     color: var(--ink);
   }
-  .home-sub {
-    margin: 0;
-    font-size: 13px;
-    color: var(--ink2);
+
+  .launch-shell {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
   }
-  .home-controls {
+
+  /* Minimal top bar: Logo left, Star + Light/Dark right (no sidebar clutter) */
+  .launch-topbar {
+    height: 58px;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .launch-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--ink);
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 14.5px;
+    letter-spacing: -0.02em;
+  }
+  .launch-brand img {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+  }
+  .launch-actions {
     display: flex;
     align-items: center;
     gap: 8px;
-    flex-wrap: wrap;
   }
-  .home-search-wrap {
+
+  /* Centered macOS / Raycast App Launcher canvas */
+  .launch-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 24px 48px;
+    gap: 34px;
+  }
+
+  .launch-head {
+    width: 100%;
+    max-width: 520px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 16px;
+  }
+  .launch-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 1.02;
+    color: var(--ink);
+  }
+  .launch-search {
     position: relative;
-    width: 220px;
+    width: 100%;
+    max-width: 440px;
   }
-  .home-search-wrap .ms {
+  .launch-search .ms {
     position: absolute;
-    left: 10px;
+    left: 15px;
     top: 50%;
     transform: translateY(-50%);
     color: var(--muted);
     pointer-events: none;
+    z-index: 2;
   }
-  .home-search-wrap input {
+  .launch-search input {
     width: 100%;
-    height: 34px;
-    padding: 0 32px 0 32px;
-    border-radius: 10px;
+    height: 44px;
+    padding: 0 58px 0 42px;
+    border-radius: 14px;
     corner-shape: squircle;
-    border: 1px solid var(--line);
-    background: var(--surface);
+    border: 1px solid var(--line2);
+    background: rgba(19, 21, 26, 0.78);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     color: var(--ink);
-    font-family: var(--font-ui);
-    font-size: 12.5px;
+    font-family: var(--font-display);
+    font-size: 13.5px;
+    font-weight: 500;
     outline: none;
-    transition: border-color 140ms ease, background 140ms ease;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.22);
+    transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
   }
-  .home-search-wrap input:focus {
+  :root[data-theme="light"] .launch-search input {
+    background: rgba(255, 255, 255, 0.85);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.06);
+  }
+  .launch-search input::placeholder { color: var(--muted); }
+  .launch-search input:focus {
     border-color: var(--ink);
     background: var(--surface2);
   }
-  .home-kbd {
+  :root[data-theme="light"] .launch-search input:focus { background: #ffffff; }
+  .launch-kbd {
     position: absolute;
-    right: 8px;
+    right: 12px;
     top: 50%;
     transform: translateY(-50%);
-    padding: 1px 5px;
-    border-radius: 5px;
+    padding: 2px 7px;
+    border-radius: 6px;
     border: 1px solid var(--line);
+    background: var(--ctrl);
     color: var(--muted);
     font-family: var(--font-mono);
     font-size: 10px;
     pointer-events: none;
   }
 
-  /* Grouped editorial directory: balanced full rows, zero generic 3x5 wall */
-  .home-groups {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-  }
-  .group-sec {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .group-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 0 2px;
-  }
-  .group-head h3 {
-    margin: 0;
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--muted);
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .group-head span {
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    color: var(--muted);
-    opacity: 0.7;
-  }
-  .group-grid {
+  /* Exact 5x3 symmetrical app grid - generous whitespace, clean icon tiles */
+  .launch-grid {
+    width: 100%;
+    max-width: 780px;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 18px 14px;
   }
-  .group-grid.cols-3 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  /* Clean monochrome cards with subtle hover spotlight */
-  .tool-card {
-    --mx: 50%;
-    --my: 50%;
-    position: relative;
-    overflow: hidden;
+  .app-tile {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: 13px 14px;
-    min-height: 100px;
-    border-radius: 14px;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 11px;
+    padding: 16px 10px 14px;
+    border-radius: 18px;
     corner-shape: squircle;
-    border: 1px solid var(--line);
-    background: rgba(19, 21, 26, 0.86);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid transparent;
+    background: transparent;
     color: var(--ink);
     text-decoration: none;
-    transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
+    text-align: center;
+    transition: background 160ms ease, border-color 160ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  :root[data-theme="light"] .tool-card {
-    background: rgba(255, 255, 255, 0.88);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  .app-tile:hover {
+    background: rgba(255, 255, 255, 0.055);
+    border-color: var(--line);
+    transform: translateY(-3px);
   }
-  .tool-card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(200px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.06), transparent 65%);
-    opacity: 0;
-    transition: opacity 180ms ease;
-    pointer-events: none;
+  :root[data-theme="light"] .app-tile:hover {
+    background: rgba(255, 255, 255, 0.72);
+    border-color: var(--line);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
   }
-  :root[data-theme="light"] .tool-card::before {
-    background: radial-gradient(200px circle at var(--mx) var(--my), rgba(0, 0, 0, 0.035), transparent 65%);
-  }
-  .tool-card:hover::before { opacity: 1; }
-  .tool-card:hover {
-    border-color: var(--line2);
-    background: var(--surface2);
-    transform: translateY(-1px);
-  }
-  :root[data-theme="light"] .tool-card:hover {
-    background: #ffffff;
-    border-color: rgba(0, 0, 0, 0.22);
-  }
-  .tool-card:focus-visible {
+  .app-tile:active { transform: translateY(-1px) scale(0.97); }
+  .app-tile:focus-visible {
     outline: 2px solid var(--ink);
     outline-offset: 2px;
   }
-  .tool-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .tool-ico {
-    width: 32px;
-    height: 32px;
-    border-radius: 9px;
+
+  .app-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 17px;
     corner-shape: squircle;
-    border: 1px solid var(--line);
-    background: var(--ctrl);
-    display: inline-flex;
+    border: 1px solid var(--line2);
+    background: rgba(20, 22, 28, 0.88);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: flex;
     align-items: center;
     justify-content: center;
     color: var(--ink);
-    flex-shrink: 0;
-    transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    transition: background 160ms ease, color 160ms ease, border-color 160ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease;
   }
-  .tool-card:hover .tool-ico {
+  :root[data-theme="light"] .app-icon {
+    background: #ffffff;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+  .app-icon .ms { font-size: 26px; }
+  .app-tile:hover .app-icon {
     background: var(--ink);
     color: var(--bg);
     border-color: var(--ink);
+    transform: scale(1.06);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.32);
   }
-  .tool-meta {
-    display: flex;
-    align-items: center;
-    gap: 5px;
+  :root[data-theme="light"] .app-tile:hover .app-icon {
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.14);
   }
-  .tool-engine {
-    font-family: var(--font-mono);
-    font-size: 9.5px;
-    font-weight: 500;
-    color: var(--muted);
-    padding: 2px 6px;
-    border-radius: 6px;
-    border: 1px solid var(--line);
-    background: var(--ctrl);
-    white-space: nowrap;
+
+  /* Tasteful signature effects ONLY on the 3 flagship/popular tools (other 12 stay clean monochrome) */
+  @keyframes haloShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
   }
-  .tool-arrow {
-    color: var(--muted);
-    transition: transform 140ms ease, color 140ms ease;
+  .app-tile.pop { position: relative; }
+  .app-tile.pop .app-icon {
+    position: relative;
+    border-color: color-mix(in srgb, var(--pop-a) 55%, rgba(255,255,255,0.18));
+    background:
+      radial-gradient(80% 80% at 25% 15%, color-mix(in srgb, var(--pop-a) 34%, transparent), transparent 65%),
+      radial-gradient(80% 80% at 85% 90%, color-mix(in srgb, var(--pop-b) 28%, transparent), transparent 65%),
+      rgba(18, 20, 26, 0.9);
+    color: #ffffff;
+    box-shadow:
+      0 8px 26px -6px color-mix(in srgb, var(--pop-a) 42%, transparent),
+      inset 0 1px 0 rgba(255, 255, 255, 0.16);
   }
-  .tool-card:hover .tool-arrow {
-    color: var(--ink);
-    transform: translate(1.5px, -1.5px);
+  :root[data-theme="light"] .app-tile.pop .app-icon {
+    border-color: color-mix(in srgb, var(--pop-a) 48%, rgba(0,0,0,0.08));
+    background:
+      radial-gradient(85% 85% at 20% 15%, color-mix(in srgb, var(--pop-a) 24%, transparent), transparent 65%),
+      radial-gradient(85% 85% at 85% 90%, color-mix(in srgb, var(--pop-b) 20%, transparent), transparent 65%),
+      #ffffff;
+    color: color-mix(in srgb, var(--pop-a) 80%, #0a0a0a);
+    box-shadow: 0 8px 22px -6px color-mix(in srgb, var(--pop-a) 28%, transparent);
   }
-  .tool-body {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    margin-top: auto;
-  }
-  .tool-name {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: 14.5px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    color: var(--ink);
-  }
-  .tool-desc {
-    margin: 0;
-    font-size: 12px;
-    line-height: 1.42;
-    color: var(--ink2);
-  }
-  .home-empty {
-    padding: 40px 20px;
-    border: 1px dashed var(--line2);
-    border-radius: 14px;
+  .app-tile.pop::after {
+    content: '';
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 60px;
+    border-radius: 17px;
     corner-shape: squircle;
+    background: linear-gradient(120deg, var(--pop-a), var(--pop-b), var(--pop-a));
+    background-size: 200% 200%;
+    opacity: 0.22;
+    filter: blur(12px);
+    z-index: 0;
+    pointer-events: none;
+    animation: haloShift 6s ease-in-out infinite;
+    transition: opacity 180ms ease;
+  }
+  .app-tile.pop:hover::after { opacity: 0.52; }
+  .app-tile.pop > * { position: relative; z-index: 1; }
+  .app-tile.pop:hover .app-icon {
+    background: linear-gradient(135deg, var(--pop-a), var(--pop-b));
+    color: #090a0d;
+    border-color: transparent;
+  }
+  .pop-dot {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    background: var(--pop-a);
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 8px var(--pop-a);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .app-tile.pop::after { animation: none; }
+  }
+
+  .app-name {
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+  .app-hint {
+    margin-top: -6px;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.2;
+    transition: color 140ms ease;
+  }
+  .app-tile:hover .app-hint { color: var(--ink2); }
+
+  .launch-empty {
+    grid-column: 1 / -1;
+    padding: 36px 16px;
     text-align: center;
     color: var(--muted);
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 10px;
-    background: var(--surface);
   }
 
-  .home-footer {
-    padding-top: 14px;
-    border-top: 1px solid var(--line);
+  /* Quiet centered footer */
+  .launch-foot {
+    padding: 16px 24px 22px;
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    color: var(--muted);
+    justify-content: center;
+    gap: 18px;
     font-size: 11.5px;
+    color: var(--muted);
   }
-  .home-footer-links {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-  }
-  .home-footer-links a {
-    color: var(--ink2);
+  .launch-foot a {
+    color: var(--muted);
     text-decoration: none;
     transition: color 120ms ease;
   }
-  .home-footer-links a:hover { color: var(--ink); }
+  .launch-foot a:hover { color: var(--ink); }
 
-  @media (max-width: 1020px) {
-    .group-grid, .group-grid.cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 820px) {
+    .launch-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 600px; }
   }
   @media (max-width: 560px) {
-    .ht-page { padding: 18px 14px 40px; }
-    .group-grid, .group-grid.cols-3 { grid-template-columns: minmax(0, 1fr); }
-    .home-search-wrap { width: 100%; }
-    .home-kbd { display: none; }
+    .launch-topbar { padding: 0 14px; }
+    .launch-main { padding: 14px 14px 36px; gap: 24px; justify-content: flex-start; }
+    .launch-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 6px; }
+    .app-icon { width: 52px; height: 52px; border-radius: 15px; }
+    .app-icon .ms { font-size: 22px; }
+    /* Tasteful signature effects ONLY on the 3 flagship/popular tools (other 12 stay clean monochrome) */
+  @keyframes haloShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  .app-tile.pop { position: relative; }
+  .app-tile.pop .app-icon {
+    position: relative;
+    border-color: color-mix(in srgb, var(--pop-a) 55%, rgba(255,255,255,0.18));
+    background:
+      radial-gradient(80% 80% at 25% 15%, color-mix(in srgb, var(--pop-a) 34%, transparent), transparent 65%),
+      radial-gradient(80% 80% at 85% 90%, color-mix(in srgb, var(--pop-b) 28%, transparent), transparent 65%),
+      rgba(18, 20, 26, 0.9);
+    color: #ffffff;
+    box-shadow:
+      0 8px 26px -6px color-mix(in srgb, var(--pop-a) 42%, transparent),
+      inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+  :root[data-theme="light"] .app-tile.pop .app-icon {
+    border-color: color-mix(in srgb, var(--pop-a) 48%, rgba(0,0,0,0.08));
+    background:
+      radial-gradient(85% 85% at 20% 15%, color-mix(in srgb, var(--pop-a) 24%, transparent), transparent 65%),
+      radial-gradient(85% 85% at 85% 90%, color-mix(in srgb, var(--pop-b) 20%, transparent), transparent 65%),
+      #ffffff;
+    color: color-mix(in srgb, var(--pop-a) 80%, #0a0a0a);
+    box-shadow: 0 8px 22px -6px color-mix(in srgb, var(--pop-a) 28%, transparent);
+  }
+  .app-tile.pop::after {
+    content: '';
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 60px;
+    border-radius: 17px;
+    corner-shape: squircle;
+    background: linear-gradient(120deg, var(--pop-a), var(--pop-b), var(--pop-a));
+    background-size: 200% 200%;
+    opacity: 0.22;
+    filter: blur(12px);
+    z-index: 0;
+    pointer-events: none;
+    animation: haloShift 6s ease-in-out infinite;
+    transition: opacity 180ms ease;
+  }
+  .app-tile.pop:hover::after { opacity: 0.52; }
+  .app-tile.pop > * { position: relative; z-index: 1; }
+  .app-tile.pop:hover .app-icon {
+    background: linear-gradient(135deg, var(--pop-a), var(--pop-b));
+    color: #090a0d;
+    border-color: transparent;
+  }
+  .pop-dot {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    background: var(--pop-a);
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 8px var(--pop-a);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .app-tile.pop::after { animation: none; }
+  }
+
+  .app-name { font-size: 12px; }
+    .app-hint { display: none; }
+    .launch-kbd { display: none; }
+    .ht-star-label { display: none; }
   }
 </style>
 </head>
 <body>
 <canvas id="htShaderBg" aria-hidden="true"></canvas>
-<div id="ht-app">
-  <header class="home-head">
-    <div class="home-head-text">
-      <h2 class="home-title">Helium Tools</h2>
-      <p class="home-sub">15 browser-based video, audio &amp; image tools. Open source, MIT licensed.</p>
-    </div>
-    <div class="home-controls">
-      <div class="home-search-wrap">
-        <span class="ms sm">search</span>
-        <input id="toolSearch" type="search" placeholder="Filter tools..." aria-label="Filter tools" autocomplete="off" />
-        <span class="home-kbd" aria-hidden="true">/</span>
-      </div>
-      <a class="btn btn-primary" href="./captions.html">
-        <span class="ms sm">subtitles</span>
-        Open Captions
+<div class="launch-shell">
+  <header class="launch-topbar">
+    <a class="launch-brand" href="./index.html">
+      <img src="./shared/logo.png" width="24" height="24" alt="" aria-hidden="true" />
+      <span>Helium Tools</span>
+    </a>
+    <div class="launch-actions">
+      <a class="btn btn-xs" href="https://github.com/UCursor/helium-tools" target="_blank" rel="noopener" title="Star Helium Tools on GitHub" aria-label="Star Helium Tools on GitHub" style="height:30px;padding:0 10px;border-radius:9px;">
+        <span class="ms sm" style="color:var(--amber);">star</span>
+        <span class="ht-star-label">Star on GitHub</span>
       </a>
+      <div class="ht-seg" id="htThemeSeg" role="group" aria-label="Color theme" style="padding:2px;border-radius:9px;">
+        <button type="button" data-theme-val="light" style="height:24px;padding:0 8px;border-radius:6px;display:inline-flex;align-items:center;gap:4px;" title="Light Mode">
+          <span class="ms sm">light_mode</span><span class="ht-star-label">Light</span>
+        </button>
+        <button type="button" data-theme-val="dark" class="active" style="height:24px;padding:0 8px;border-radius:6px;display:inline-flex;align-items:center;gap:4px;" title="Dark Mode">
+          <span class="ms sm">dark_mode</span><span class="ht-star-label">Dark</span>
+        </button>
+      </div>
     </div>
   </header>
 
-  <section id="tools" class="home-groups" aria-label="Tools directory"></section>
+  <main class="launch-main">
+    <div class="launch-head">
+      <h1 class="launch-title">Helium Tools</h1>
+      <div class="launch-search">
+        <span class="ms sm">search</span>
+        <input id="toolSearch" type="search" placeholder="Search 15 tools..." aria-label="Search tools" autocomplete="off" />
+        <span class="launch-kbd" aria-hidden="true">Ctrl K</span>
+      </div>
+    </div>
 
-  <footer class="home-footer">
-    <span>Helium Tools · MIT License</span>
-    <nav class="home-footer-links" aria-label="Project links">
-      <a href="https://github.com/UCursor/helium-tools" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://github.com/UCursor/helium-tools/blob/main/LICENSE" target="_blank" rel="noopener">License</a>
-      <a href="https://github.com/UCursor/helium-tools/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Notices</a>
-    </nav>
+    <nav class="launch-grid" id="toolGrid" aria-label="Creator tools"></nav>
+  </main>
+
+  <footer class="launch-foot">
+    <span>MIT License</span>
+    <a href="https://github.com/UCursor/helium-tools" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://github.com/UCursor/helium-tools/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Notices</a>
   </footer>
 </div>
 
@@ -457,118 +564,101 @@
 (() => {
   'use strict';
 
-  HeliumShell.mountShell({
-    activeId: 'home',
-    title: 'Home',
-    subtitle: 'Creator tools'
+  // Sync saved theme immediately on standalone launcher
+  const savedTheme = localStorage.getItem('ht-theme') || 'dark';
+  if (savedTheme === 'light') document.documentElement.setAttribute('data-theme', 'light');
+  else document.documentElement.removeAttribute('data-theme');
+
+  const themeSeg = document.getElementById('htThemeSeg');
+  const syncSeg = (val) => {
+    themeSeg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.themeVal === val));
+  };
+  syncSeg(savedTheme);
+  themeSeg.addEventListener('click', e => {
+    const b = e.target.closest('button[data-theme-val]');
+    if (!b) return;
+    const val = b.dataset.themeVal;
+    syncSeg(val);
+    if (val === 'light') {
+      document.documentElement.setAttribute('data-theme', 'light');
+      try { localStorage.setItem('ht-theme', 'light'); } catch {}
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+      try { localStorage.setItem('ht-theme', 'dark'); } catch {}
+    }
   });
 
-  const GROUPS = [
-    {
-      name: 'Audio & Text',
-      cols: 4,
-      tools: [
-        { name: 'Auto Captions', href: './captions.html', icon: 'subtitles', engine: 'Whisper', desc: 'Transcribe speech with 31 styles, RTL fonts, and No-BG export.' },
-        { name: 'Audio Cleaner', href: './audio-clean.html', icon: 'tune', engine: 'Web Audio', desc: 'Denoise, EQ, gate, and normalize voice to -14 LUFS.' },
-        { name: 'Silence Cutter', href: './silence-cut.html', icon: 'content_cut', engine: 'FFmpeg', desc: 'Auto jump-cut dead air with EDL, SRT, and media export.' },
-        { name: 'Waveform', href: './waveform.html', icon: 'graphic_eq', engine: 'Web Audio', desc: 'Extract audio tracks or render reactive waveform videos.' }
-      ]
-    },
-    {
-      name: 'Video',
-      cols: 4,
-      tools: [
-        { name: 'Trim & Merge', href: './trim-merge.html', icon: 'movie_filter', engine: 'FFmpeg', desc: 'Trim ranges and stitch multiple clips together.' },
-        { name: 'Reframer', href: './reframe.html', icon: 'aspect_ratio', engine: 'FFmpeg', desc: 'Reframe 16:9 clips to 9:16, 1:1, or 4:5 with blur fill.' },
-        { name: 'Speed Changer', href: './speed.html', icon: 'fast_forward', engine: 'FFmpeg', desc: 'Smooth slow-motion, timelapse, and speed ramps.' },
-        { name: 'Video Collage', href: './collage.html', icon: 'view_quilt', engine: 'FFmpeg', desc: 'Side-by-side and split-screen comparison grids.' }
-      ]
-    },
-    {
-      name: 'Design',
-      cols: 3,
-      tools: [
-        { name: 'Progress Bar', href: './progress-bar.html', icon: 'linear_scale', engine: 'Canvas', desc: 'Standalone or video progress bars with alpha export.' },
-        { name: 'Timers & Counters', href: './timer.html', icon: 'timer', engine: 'Canvas', desc: 'Countdowns, count-ups, and numeric counters with layers.' },
-        { name: 'Image Editor', href: './thumbnail.html', icon: 'layers', engine: 'Canvas', desc: 'Multi-layer images, text, badges, fonts, and alpha PNG.' }
-      ]
-    },
-    {
-      name: 'Export',
-      cols: 4,
-      tools: [
-        { name: 'Convert & Shrink', href: './convert.html', icon: 'swap_horiz', engine: 'FFmpeg', desc: 'Transcode formats and compress to a target MB size.' },
-        { name: 'GIF Maker', href: './gif-maker.html', icon: 'gif_box', engine: 'FFmpeg', desc: 'Palette-optimized looping GIFs from any short clip.' },
-        { name: 'Upscaler', href: './upscale.html', icon: 'auto_fix_high', engine: 'Blood WASM', desc: 'Swin2SR 2x/4x super-resolution with Lanczos-3 & CAS.' },
-        { name: 'Frame Grabber', href: './frame-grabber.html', icon: 'photo_camera', engine: 'Canvas', desc: 'Frame-accurate full-res stills and contact sheets.' }
-      ]
-    }
+  // 15 tools -> exact 5 x 3 symmetrical launcher grid
+  const TOOLS = [
+    { name: 'Captions', hint: 'Whisper AI', href: './captions.html', icon: 'subtitles', pop: ['#f59e0b', '#fb7185'], kw: 'auto captions subtitles transcription arabic rtl srt popular' },
+    { name: 'Audio Cleaner', hint: 'EQ & LUFS', href: './audio-clean.html', icon: 'tune', kw: 'denoise voice gate normalize podcast' },
+    { name: 'Silence Cutter', hint: 'Jump-cut', href: './silence-cut.html', icon: 'content_cut', kw: 'dead air pauses edl srt trim' },
+    { name: 'Waveform', hint: 'Visualize', href: './waveform.html', icon: 'graphic_eq', kw: 'extract audio bars spectrum' },
+    { name: 'Trim & Merge', hint: 'Cut & join', href: './trim-merge.html', icon: 'movie_filter', kw: 'stitch clips concat video' },
+
+    { name: 'Reframer', hint: '9:16 crop', href: './reframe.html', icon: 'aspect_ratio', kw: 'shorts reels vertical square blur' },
+    { name: 'Speed', hint: 'Slow & ramp', href: './speed.html', icon: 'fast_forward', kw: 'speed changer timelapse slowmo' },
+    { name: 'Collage', hint: 'Split-screen', href: './collage.html', icon: 'view_quilt', kw: 'video collage grid side by side' },
+    { name: 'Progress Bar', hint: 'Alpha bar', href: './progress-bar.html', icon: 'linear_scale', kw: 'retention overlay webm no bg' },
+    { name: 'Timers', hint: 'Counters', href: './timer.html', icon: 'timer', kw: 'countdown count up stopwatch numeric' },
+
+    { name: 'Image Editor', hint: 'Layers & PNG', href: './thumbnail.html', icon: 'layers', pop: ['#ec4899', '#a855f7'], kw: 'thumbnail photo text badges transparent popular' },
+    { name: 'Convert', hint: 'Shrink MB', href: './convert.html', icon: 'swap_horiz', kw: 'compress transcode discord mp4 webm mp3' },
+    { name: 'GIF Maker', hint: 'Loop GIF', href: './gif-maker.html', icon: 'gif_box', kw: 'palette boomerang reverse animation' },
+    { name: 'Upscaler', hint: '2x / 4x AI', href: './upscale.html', icon: 'auto_fix_high', pop: ['#818cf8', '#22d3ee'], kw: 'swin2sr blood wasm lanczos cas sharpen popular' },
+    { name: 'Frame Grabber', hint: 'Full-res PNG', href: './frame-grabber.html', icon: 'photo_camera', kw: 'stills capture snapshot contact sheet' }
   ];
 
-  const container = document.getElementById('tools');
+  const gridEl = document.getElementById('toolGrid');
   const searchEl = document.getElementById('toolSearch');
 
   function render() {
     const q = (searchEl.value || '').trim().toLowerCase();
-    container.innerHTML = '';
-    let totalShown = 0;
+    const list = TOOLS.filter(t => !q || (t.name + ' ' + t.hint + ' ' + t.kw).toLowerCase().includes(q));
+    gridEl.innerHTML = '';
 
-    for (const g of GROUPS) {
-      const items = g.tools.filter(t => !q || (t.name + ' ' + t.desc + ' ' + t.engine + ' ' + g.name).toLowerCase().includes(q));
-      if (!items.length) continue;
-      totalShown += items.length;
-
-      const sec = document.createElement('div');
-      sec.className = 'group-sec';
-      sec.innerHTML = `<div class="group-head"><h3>${g.name}</h3><span>${items.length}</span></div>`;
-
-      const grid = document.createElement('div');
-      grid.className = 'group-grid' + (g.cols === 3 && !q ? ' cols-3' : '');
-
-      for (const t of items) {
-        const a = document.createElement('a');
-        a.href = t.href;
-        a.className = 'tool-card';
-        a.innerHTML = `
-          <div class="tool-top">
-            <div class="tool-ico"><span class="ms sm">${t.icon}</span></div>
-            <div class="tool-meta">
-              <span class="tool-engine">${t.engine}</span>
-              <span class="ms sm tool-arrow" aria-hidden="true">arrow_outward</span>
-            </div>
-          </div>
-          <div class="tool-body">
-            <h4 class="tool-name">${t.name}</h4>
-            <p class="tool-desc">${t.desc}</p>
-          </div>
-        `;
-        a.addEventListener('pointermove', e => {
-          const r = a.getBoundingClientRect();
-          a.style.setProperty('--mx', `${e.clientX - r.left}px`);
-          a.style.setProperty('--my', `${e.clientY - r.top}px`);
-        });
-        grid.appendChild(a);
-      }
-
-      sec.appendChild(grid);
-      container.appendChild(sec);
+    if (!list.length) {
+      const empty = document.createElement('div');
+      empty.className = 'launch-empty';
+      empty.innerHTML = `<span class="ms lg">search_off</span><div>No tools found for "${q.replace(/[<>&"]/g, '')}"</div><button type="button" class="btn btn-xs" id="clearQBtn">Clear</button>`;
+      gridEl.appendChild(empty);
+      document.getElementById('clearQBtn').onclick = () => { searchEl.value = ''; render(); searchEl.focus(); };
+      return;
     }
 
-    if (!totalShown) {
-      const empty = document.createElement('div');
-      empty.className = 'home-empty';
-      empty.innerHTML = `<span class="ms lg">search_off</span><div>No tools matched "${q.replace(/[<>&"]/g, '')}".</div><button type="button" class="btn btn-xs" id="resetSearchBtn">Clear search</button>`;
-      container.appendChild(empty);
-      const resetBtn = document.getElementById('resetSearchBtn');
-      if (resetBtn) {
-        resetBtn.onclick = () => { searchEl.value = ''; render(); searchEl.focus(); };
+    for (const t of list) {
+      const a = document.createElement('a');
+      a.href = t.href;
+      a.className = 'app-tile' + (t.pop ? ' pop' : '');
+      if (t.pop) {
+        a.style.setProperty('--pop-a', t.pop[0]);
+        a.style.setProperty('--pop-b', t.pop[1]);
       }
+      a.innerHTML = `
+        <span class="app-icon"><span class="ms">${t.icon}</span>${t.pop ? '<span class="pop-dot" aria-hidden="true"></span>' : ''}</span>
+        <span class="app-name">${t.name}</span>
+        <span class="app-hint">${t.hint}</span>
+      `;
+      gridEl.appendChild(a);
     }
   }
 
   searchEl.addEventListener('input', render);
+  searchEl.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      const first = gridEl.querySelector('.app-tile');
+      if (first) window.location.href = first.href;
+    } else if (e.key === 'Escape') {
+      searchEl.value = '';
+      render();
+    }
+  });
   document.addEventListener('keydown', e => {
-    if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      searchEl.focus();
+      searchEl.select();
+    } else if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) {
       e.preventDefault();
       searchEl.focus();
     }
@@ -593,9 +683,7 @@
 
       float bayer4(vec2 pos) {
         vec2 p = mod(floor(pos), 4.0);
-        int x = int(p.x);
-        int y = int(p.y);
-        int idx = y * 4 + x;
+        int idx = int(p.y) * 4 + int(p.x);
         float m = 0.0;
         if (idx == 0) m = 0.0;  else if (idx == 1) m = 8.0;  else if (idx == 2) m = 2.0;  else if (idx == 3) m = 10.0;
         else if (idx == 4) m = 12.0; else if (idx == 5) m = 4.0;  else if (idx == 6) m = 14.0; else if (idx == 7) m = 6.0;
@@ -605,7 +693,6 @@
       }
 
       void main() {
-        // Low-res crisp cell coordinates for authentic Bayer dither texture
         float cell = 3.0;
         vec2 cellPos = floor(gl_FragCoord.xy / cell);
         vec2 uv = (cellPos * cell) / u_res;
@@ -613,24 +700,25 @@
         vec2 m = (u_mouse - 0.5) * vec2(u_res.x / max(u_res.y, 1.0), 1.0);
 
         float t = u_time * 0.16;
-        float w1 = sin(p.x * 2.4 + t + cos(p.y * 2.0 - t * 0.7));
-        float w2 = cos(p.y * 2.8 - t * 0.9 + sin(p.x * 1.9 + t * 0.5));
+        float w1 = sin(p.x * 2.2 + t + cos(p.y * 1.9 - t * 0.7));
+        float w2 = cos(p.y * 2.6 - t * 0.9 + sin(p.x * 1.8 + t * 0.5));
         float ridge = 0.5 + 0.5 * (w1 * 0.55 + w2 * 0.45);
-        float cursorHalo = exp(-length(p - m) * 2.4) * 0.24;
-        float field = clamp(ridge * 0.62 + cursorHalo - length(p) * 0.18, 0.0, 1.0);
+        float halo = exp(-length(p - m) * 2.2) * 0.28;
+        float field = clamp(ridge * 0.65 + halo - length(p) * 0.22, 0.0, 1.0);
 
-        // Quantize gently using 4x4 ordered Bayer threshold
         float threshold = bayer4(cellPos);
         float levels = 5.0;
         float dithered = floor(field * levels + threshold) / levels;
 
-        vec3 d0 = vec3(0.047, 0.051, 0.063);
-        vec3 d1 = vec3(0.125, 0.133, 0.160);
-        vec3 dark = mix(d0, d1, dithered);
+        vec3 d0 = vec3(0.045, 0.048, 0.062);
+        vec3 d1 = vec3(0.115, 0.125, 0.195);
+        vec3 d2 = vec3(0.185, 0.125, 0.165);
+        vec3 dark = mix(d0, mix(d1, d2, clamp(uv.x + sin(t) * 0.15, 0.0, 1.0)), dithered);
 
-        vec3 l0 = vec3(0.955, 0.958, 0.968);
-        vec3 l1 = vec3(0.875, 0.882, 0.905);
-        vec3 light = mix(l0, l1, dithered);
+        vec3 l0 = vec3(0.955, 0.960, 0.975);
+        vec3 l1 = vec3(0.865, 0.875, 0.945);
+        vec3 l2 = vec3(0.935, 0.875, 0.915);
+        vec3 light = mix(l0, mix(l1, l2, clamp(uv.x + sin(t) * 0.15, 0.0, 1.0)), dithered);
 
         gl_FragColor = vec4(mix(dark, light, u_light), 1.0);
       }
