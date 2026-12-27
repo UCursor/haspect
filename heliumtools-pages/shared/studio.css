@@ -1,21 +1,21 @@
 /* Helium Tools - Unified Helium Cobalt-Indigo Studio Design System */
 :root {
   color-scheme: dark;
-  --bg: #0a0c14;
-  --surface: #10131e;
-  --surface2: #161a29;
-  --ctrl: rgba(255, 255, 255, 0.06);
-  --ctrl-hover: rgba(88, 105, 247, 0.16);
-  --line: rgba(255, 255, 255, 0.09);
-  --line2: rgba(120, 136, 255, 0.28);
-  --ink: #f3f5ff;
-  --ink2: #adb4d4;
-  --muted: #767fa6;
-  --accent: #5264f0;
-  --accent-2: #7584ff;
+  --bg: #070917;
+  --surface: #0e122b;
+  --surface2: #151b3d;
+  --ctrl: rgba(98, 118, 255, 0.11);
+  --ctrl-hover: rgba(98, 118, 255, 0.22);
+  --line: rgba(112, 130, 255, 0.17);
+  --line2: rgba(132, 150, 255, 0.38);
+  --ink: #f4f6ff;
+  --ink2: #b9c3ff;
+  --muted: #8291e0;
+  --accent: #5668ff;
+  --accent-2: #7f8eff;
   --accent-ink: #ffffff;
-  --accent-soft: rgba(82, 100, 240, 0.16);
-  --accent-line: rgba(117, 132, 255, 0.42);
+  --accent-soft: rgba(86, 104, 255, 0.2);
+  --accent-line: rgba(127, 142, 255, 0.5);
   --amber: #f59e0b;
   --danger: #ef4444;
   --r-lg: 14px;
@@ -49,23 +49,23 @@ html, body {
 /* Crisp Light Mode Theme (exact Helium logo cobalt-indigo #4050d0) */
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #f5f6fc;
+  --bg: #eef0ff;
   --surface: #ffffff;
-  --surface2: #f1f3fb;
-  --ctrl: rgba(64, 80, 208, 0.06);
-  --ctrl-hover: rgba(64, 80, 208, 0.12);
-  --line: rgba(20, 28, 78, 0.10);
-  --line2: rgba(64, 80, 208, 0.28);
-  --ink: #0f1328;
-  --ink2: #464d6e;
-  --muted: #72799c;
+  --surface2: #e8ecff;
+  --ctrl: rgba(64, 80, 208, 0.085);
+  --ctrl-hover: rgba(64, 80, 208, 0.16);
+  --line: rgba(64, 80, 208, 0.17);
+  --line2: rgba(64, 80, 208, 0.36);
+  --ink: #0c1240;
+  --ink2: #323c7a;
+  --muted: #5863a8;
   --accent: #4050d0;
-  --accent-2: #5264f0;
+  --accent-2: #5668ff;
   --accent-ink: #ffffff;
-  --accent-soft: rgba(64, 80, 208, 0.11);
-  --accent-line: rgba(64, 80, 208, 0.36);
+  --accent-soft: rgba(64, 80, 208, 0.14);
+  --accent-line: rgba(64, 80, 208, 0.42);
 }
-:root[data-theme="light"] .ht-topbar { background: #f7f8fd; }
+:root[data-theme="light"] .ht-topbar { background: #e8ebff; }
 :root[data-theme="light"] .btn-primary {
   background: var(--accent);
   color: #ffffff;
@@ -196,13 +196,13 @@ html, body {
   height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #0c0f18;
+  background: #0a0d22;
   border-right: 1px solid var(--line);
   z-index: 60;
   overflow: hidden;
 }
 :root[data-theme="light"] .ht-rail {
-  background: #f7f8fd;
+  background: #e8ebff;
 }
 .ht-rail-head {
   height: var(--hdr-h);
@@ -368,7 +368,7 @@ html, body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background: #0c0f18;
+  background: #0a0d22;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line);

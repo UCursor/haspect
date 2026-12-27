@@ -155,23 +155,23 @@
         float d = (bayer4(cellPos) - 0.5) * 0.15;
         float band = clamp(floor((field + d) * 6.0 + 0.5) / 6.0, 0.0, 1.0);
 
-        // Dark mode: solid deep navy -> small restrained Helium #4050d0 dither at bottom
-        vec3 d0 = vec3(0.039, 0.047, 0.078);
-        vec3 d1 = vec3(0.090, 0.112, 0.255);
-        vec3 d2 = vec3(0.200, 0.250, 0.640);
-        vec3 d3 = vec3(0.251, 0.314, 0.816);
+        // Dark mode: rich midnight sapphire -> crisp Helium cobalt #4050d0 -> vibrant #6375ff dither
+        vec3 d0 = vec3(0.027, 0.035, 0.090);
+        vec3 d1 = vec3(0.095, 0.125, 0.360);
+        vec3 d2 = vec3(0.251, 0.314, 0.816);
+        vec3 d3 = vec3(0.388, 0.459, 1.000);
         vec3 dark = mix(d0, d1, smoothstep(0.0, 0.45, band));
         dark = mix(dark, d2, smoothstep(0.45, 0.85, band));
-        dark = mix(dark, d3, smoothstep(0.85, 1.0, band) * 0.55);
+        dark = mix(dark, d3, smoothstep(0.85, 1.0, band) * 0.65);
 
-        // Light mode: solid clean alabaster -> small restrained Helium #4050d0 dither at bottom
-        vec3 l0 = vec3(0.962, 0.968, 0.992);
-        vec3 l1 = vec3(0.895, 0.908, 0.980);
-        vec3 l2 = vec3(0.750, 0.780, 0.955);
-        vec3 l3 = vec3(0.480, 0.530, 0.880);
+        // Light mode: crisp sky-indigo tint -> vibrant Helium #4050d0 dither at bottom
+        vec3 l0 = vec3(0.933, 0.941, 1.000);
+        vec3 l1 = vec3(0.835, 0.859, 0.995);
+        vec3 l2 = vec3(0.580, 0.635, 0.970);
+        vec3 l3 = vec3(0.251, 0.314, 0.816);
         vec3 light = mix(l0, l1, smoothstep(0.0, 0.48, band));
         light = mix(light, l2, smoothstep(0.48, 0.86, band));
-        light = mix(light, l3, smoothstep(0.86, 1.0, band) * 0.38);
+        light = mix(light, l3, smoothstep(0.86, 1.0, band) * 0.55);
 
         gl_FragColor = vec4(mix(dark, light, u_light), 1.0);
       }
