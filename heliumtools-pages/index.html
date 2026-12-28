@@ -475,6 +475,150 @@
     font-weight: 500;
   }
 
+  .home-below {
+    width: 100%;
+    background: #ffffff;
+    border-top: 1px solid var(--line);
+  }
+  :root:not([data-theme="light"]) .home-below {
+    background: #080b1c;
+  }
+  .home-below-inner {
+    width: 100%;
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 56px 24px 44px;
+    display: flex;
+    flex-direction: column;
+    gap: 44px;
+  }
+  .home-sec-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .home-sec-top h2 {
+    margin: 0;
+    font-family: 'Bricolage Grotesque', var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .home-feat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .home-feat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px 20px;
+    border-radius: 14px;
+    corner-shape: squircle;
+    border: 1px solid var(--line);
+    background: #f9faff;
+    color: var(--ink);
+    text-decoration: none;
+    transition: border-color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+  }
+  :root:not([data-theme="light"]) .home-feat-card {
+    background: #0f142e;
+  }
+  .home-feat-card:hover {
+    border-color: var(--accent-line);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(64, 80, 208, 0.08);
+  }
+  .home-feat-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .home-feat-ico {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-line);
+    color: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  :root:not([data-theme="light"]) .home-feat-ico { color: var(--accent-2); }
+  .home-feat-head h3 {
+    margin: 0;
+    font-family: 'Bricolage Grotesque', var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .home-feat-card p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ink2);
+  }
+  .home-pillars {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .home-pillar {
+    padding: 18px 20px;
+    border-radius: 14px;
+    corner-shape: squircle;
+    border: 1px solid var(--line);
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .home-pillar b {
+    font-family: 'Bricolage Grotesque', var(--font-display);
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .home-pillar span {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ink2);
+  }
+  .home-foot-clean {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 18px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .home-foot-clean a {
+    color: var(--ink2);
+    text-decoration: none;
+  }
+  .home-foot-clean a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+  :root:not([data-theme="light"]) .home-foot-clean a:hover { color: var(--accent-2); }
+  @media (max-width: 900px) {
+    .home-feat-grid, .home-pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 600px) {
+    .home-feat-grid, .home-pillars { grid-template-columns: minmax(0, 1fr); }
+    .home-below-inner { padding: 40px 16px 32px; gap: 32px; }
+  }
+
   .home-body {
     width: 100%;
     max-width: 1120px;
@@ -1087,14 +1231,73 @@
       </a>
     </div>
 
-    <footer class="hero-foot-mini">
-      <span>Helium Tools · 25 local browser tools</span>
-      <div class="home-foot-links">
-        <a href="https://github.com/UCursor/helium-tools" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://github.com/UCursor/helium-tools/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a>
-        <a href="./llms.txt" target="_blank" rel="noopener">llms.txt</a>
+    <div class="hero-quick-strip" aria-label="Quick start tools">
+      <a href="./captions.html" class="hero-qpill"><span class="ms sm" aria-hidden="true">subtitles</span>Auto Captions</a>
+      <a href="./audio-clean.html" class="hero-qpill"><span class="ms sm" aria-hidden="true">graphic_eq</span>Audio Cleaner</a>
+      <a href="./silence-cut.html" class="hero-qpill"><span class="ms sm" aria-hidden="true">content_cut</span>Silence Cutter</a>
+      <a href="./upscale.html" class="hero-qpill"><span class="ms sm" aria-hidden="true">hd</span>AI Upscaler</a>
+    </div>
+  </section>
+
+  <section class="home-below" aria-label="Popular tools and highlights">
+    <div class="home-below-inner">
+      <div>
+        <div class="home-sec-top">
+          <h2>Start with a popular tool</h2>
+          <a class="home-sec-link" href="./explore.html">View all 25 <span class="ms sm" aria-hidden="true">arrow_forward</span></a>
+        </div>
+        <div class="home-feat-grid">
+          <a href="./captions.html" class="home-feat-card">
+            <div class="home-feat-head"><span class="home-feat-ico" aria-hidden="true"><span class="ms sm">subtitles</span></span><h3>Auto Captions</h3></div>
+            <p>Word-synced captions via local Whisper AI with Arabic/RTL and transparent WebM export.</p>
+          </a>
+          <a href="./audio-clean.html" class="home-feat-card">
+            <div class="home-feat-head"><span class="home-feat-ico" aria-hidden="true"><span class="ms sm">graphic_eq</span></span><h3>Audio Cleaner</h3></div>
+            <p>Remove background noise, hiss, and rumble with live EQ and -14 LUFS loudness leveling.</p>
+          </a>
+          <a href="./silence-cut.html" class="home-feat-card">
+            <div class="home-feat-head"><span class="home-feat-ico" aria-hidden="true"><span class="ms sm">content_cut</span></span><h3>Silence Cutter</h3></div>
+            <p>Auto jump-cut dead air from video or podcasts and export MP4, EDL, or SRT timelines.</p>
+          </a>
+          <a href="./thumbnail.html" class="home-feat-card">
+            <div class="home-feat-head"><span class="home-feat-ico" aria-hidden="true"><span class="ms sm">layers</span></span><h3>Image Editor</h3></div>
+            <p>Multi-layer images, text, badges, and stickers with clean transparent PNG export.</p>
+          </a>
+          <a href="./timer.html" class="home-feat-card">
+            <div class="home-feat-head"><span class="home-feat-ico" aria-hidden="true"><span class="ms sm">timer</span></span><h3>Timer &amp; Counter</h3></div>
+            <p>Animated countdowns, stopwatches, and numeric overlays with alpha WebM output.</p>
+          </a>
+          <a href="./upscale.html" class="home-feat-card">
+            <div class="home-feat-head"><span class="home-feat-ico" aria-hidden="true"><span class="ms sm">hd</span></span><h3>AI Upscaler</h3></div>
+            <p>Upscale images and video 2x or 4x with Swin2SR AI and Local WebAssembly sharpening.</p>
+          </a>
+        </div>
       </div>
-    </footer>
+
+      <div class="home-pillars">
+        <div class="home-pillar">
+          <b>100% Local &amp; Private</b>
+          <span>Files never leave your device. Processing runs on WebAssembly, Web Audio, and Canvas inside your browser.</span>
+        </div>
+        <div class="home-pillar">
+          <b>Free &amp; Open Source</b>
+          <span>Every tool is MIT licensed with zero accounts, zero paywalls, and zero watermarks on your exports.</span>
+        </div>
+        <div class="home-pillar">
+          <b>Built for AI Co-Editing</b>
+          <span>Copy live editable links straight into ChatGPT, Claude, or Cursor and pull tweaks back into the editor.</span>
+        </div>
+      </div>
+
+      <footer class="home-foot-clean">
+        <span>Helium Tools &middot; 25 local browser tools</span>
+        <div class="home-foot-links">
+          <a href="https://github.com/UCursor/helium-tools" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://github.com/UCursor/helium-tools/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a>
+          <a href="./llms.txt" target="_blank" rel="noopener">llms.txt</a>
+        </div>
+      </footer>
+    </div>
   </section>
 </div>
 
