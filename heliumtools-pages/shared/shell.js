@@ -7,7 +7,7 @@
 
   const TOOLS = [
     { group: 'Suite', id: 'home', name: 'Home', slug: '/', href: routeFor('/', './index.html'), icon: 'grid_view', desc: 'Landing page' },
-    { group: 'Suite', id: 'explore', name: 'Explore', slug: '/explore', href: routeFor('/explore', './explore.html'), icon: 'explore', desc: 'All 25 tools' },
+    { group: 'Suite', id: 'explore', name: 'Explore', slug: '/explore', href: routeFor('/explore', './explore.html'), icon: 'explore', desc: 'All 24 tools' },
     { group: 'Suite', id: 'ai-studio', name: 'AI Studio', slug: '/ai', href: routeFor('/ai', './ai-studio.html'), icon: 'terminal', desc: 'AI co-edit & workflows', featured: true },
 
     { group: 'Audio & Voice', id: 'captions', name: 'Auto Captions', slug: '/captions', href: routeFor('/captions', './captions.html'), icon: 'closed_caption', desc: 'Subtitles & styles', featured: true },
@@ -30,7 +30,6 @@
     { group: 'Design & Motion', id: 'lower-thirds', name: 'Lower Thirds', slug: '/lower-thirds', href: routeFor('/lower-thirds', './lower-thirds.html'), icon: 'subtitles', desc: 'Animated title plates' },
     { group: 'Design & Motion', id: 'mockup', name: 'Mockup Studio', slug: '/mockup', href: routeFor('/mockup', './mockup.html'), icon: 'devices', desc: 'Mac, phone & browser' },
     { group: 'Design & Motion', id: 'social-card', name: 'Code & Quote Card', slug: '/social-card', href: routeFor('/social-card', './social-card.html'), icon: 'code_blocks', desc: 'Shareable code & quotes' },
-    { group: 'Design & Motion', id: 'meme-maker', name: 'Meme & Stickers', slug: '/meme-maker', href: routeFor('/meme-maker', './meme-maker.html'), icon: 'sticky_note_2', desc: 'Captions & sticker cutouts' },
     { group: 'Design & Motion', id: 'pixel-dither', name: 'Pixel & Dither', slug: '/pixel-dither', href: routeFor('/pixel-dither', './pixel-dither.html'), icon: 'gradient', desc: 'Bayer, halftone & ASCII' },
 
     { group: 'Export & Utility', id: 'upscale', name: 'Upscaler', slug: '/upscale', href: routeFor('/upscale', './upscale.html'), icon: 'high_quality', desc: 'Sharpen & enlarge', featured: true },
@@ -52,11 +51,12 @@
     for (const t of TOOLS) {
       if (t.group !== lastGroup) {
         lastGroup = t.group;
-        navHtml += `<div class="ht-rail-group" data-group="${t.group}">${t.group}</div>`;
+        if (t.group !== 'Suite') {
+          navHtml += `<div class="ht-rail-group" data-group="${t.group}">${t.group}</div>`;
+        }
       }
       const cls = t.id === activeId ? 'ht-rail-link active' : 'ht-rail-link';
-      const starDot = t.featured ? '<span class="ht-feat-dot" aria-hidden="true" title="Featured"></span>' : '';
-      navHtml += `<a class="${cls}" data-id="${t.id}" data-group="${t.group}" href="${t.href}" data-name="${t.name.toLowerCase()} ${t.desc.toLowerCase()} ${t.slug}" title="${t.name}"><span class="ht-ico-pill"><span class="ms sm">${t.icon}</span></span><span class="ht-label">${t.name}</span>${starDot}</a>`;
+      navHtml += `<a class="${cls}" data-id="${t.id}" data-group="${t.group}" href="${t.href}" data-name="${t.name.toLowerCase()} ${t.desc.toLowerCase()} ${t.slug}" title="${t.name}"><span class="ht-ico-pill"><span class="ms sm">${t.icon}</span></span><span class="ht-label">${t.name}</span></a>`;
     }
 
     rail.innerHTML = `
@@ -66,7 +66,7 @@
           <span class="ms sm">dock_to_left</span>
         </button>
       </div>
-      <div class="ht-rail-search uiv-underline">
+      <div class="ht-rail-search">
         <span class="ms sm ht-rail-search-ico" aria-hidden="true">search</span>
         <input id="htRailSearch" type="search" placeholder="Jump to tool..." aria-label="Filter tools" />
       </div>
@@ -1062,10 +1062,27 @@
     });
   }
 
+  function wireSpotlights(root = document) {
+    root.querySelectorAll('.ac-spotlight').forEach(el => {
+      if (el.dataset.spBound) return;
+      el.dataset.spBound = '1';
+      el.addEventListener('pointermove', e => {
+        if (e.pointerType === 'touch') return;
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--sp-x', `${(e.clientX - r.left).toFixed(1)}px`);
+        el.style.setProperty('--sp-y', `${(e.clientY - r.top).toFixed(1)}px`);
+        el.style.setProperty('--sp-o', '1');
+      }, { passive: true });
+      el.addEventListener('pointerleave', () => {
+        el.style.setProperty('--sp-o', '0');
+      });
+    });
+  }
+
   function buildLink(id) {
     const t = TOOLS.find(x => x.id === id);
     return t ? t.href : './index.html';
   }
 
-  window.HeliumShell = { TOOLS, mountShell, navigateSpa, buildLink, openCommandPalette, wireWobbleCards, toast, saveBlob, makeFilename, fmtTime, fmtBytes, wireDropzone, injectUploadIcon, LOGO_SVG };
+  window.HeliumShell = { TOOLS, mountShell, navigateSpa, buildLink, openCommandPalette, wireWobbleCards, wireSpotlights, toast, saveBlob, makeFilename, fmtTime, fmtBytes, wireDropzone, injectUploadIcon, LOGO_SVG };
 })();

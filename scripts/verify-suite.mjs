@@ -9,7 +9,7 @@ const expectedPages = [
   'silence-cut.html', 'waveform.html', 'voice-fx.html', 'audio-mixer.html',
   'trim-merge.html', 'reframe.html', 'speed.html', 'collage.html', 'color-grade.html',
   'progress-bar.html', 'timer.html', 'thumbnail.html',
-  'mockup.html', 'social-card.html', 'lower-thirds.html', 'meme-maker.html',
+  'mockup.html', 'social-card.html', 'lower-thirds.html',
   'bg-remove.html', 'pixel-dither.html', 'qr-barcode.html',
   'gif-maker.html', 'upscale.html', 'frame-grabber.html'
 ];

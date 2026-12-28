@@ -73,7 +73,7 @@ Built-in 3D Creator Pack shortcuts (no Base64URL needed):
 - `https://helium-tools.pages.dev/ai?pack=shorts` (YouTube Shorts Pack: `captions`, `reframe`, `progress-bar`, `lower-thirds`)
 - `https://helium-tools.pages.dev/ai?pack=podcast` (Podcast Polish Pack: `audio-clean`, `silence-cut`, `waveform`, `social-card`)
 - `https://helium-tools.pages.dev/ai?pack=launch` (Launch Demo Pack: `mockup`, `social-card`, `color-grade`, `upscale`)
-- `https://helium-tools.pages.dev/ai?pack=meme` (Meme & Retro Pack: `bg-remove`, `meme-maker`, `pixel-dither`, `gif-maker`)
+- `https://helium-tools.pages.dev/ai?pack=meme` (Retro FX Pack: `bg-remove`, `pixel-dither`, `gif-maker`)
 
 ### 4. Base64URL Encoding Reference
 Convert compact UTF-8 JSON to standard Base64, replace `+` with `-`, replace `/` with `_`, and remove trailing `=`:
@@ -458,26 +458,7 @@ Convert compact UTF-8 JSON to standard Base64, replace `+` with `-`, replace `/`
 }
 ```
 
-#### 19. Meme & Stickers (`/meme-maker`, id: `meme-maker`)
-- URL: `https://helium-tools.pages.dev/meme-maker`
-- Engine: Canvas Typography + Sticker Stroke Cutout.
-- Capabilities: Classic Impact top/bottom captions, modern white-bar meme layouts, draggable custom captions, and die-cut white sticker outlines (`stickerOutline`, `outlineColor`) with transparent PNG export.
-- Example `?ai=` JSON:
-```json
-{
-  "template": "classic-impact",
-  "topText": "WHEN IT RUNS 100% LOCALLY",
-  "bottomText": "ZERO UPLOADS, ZERO SUBSCRIPTIONS",
-  "font": "Impact",
-  "fontSize": 52,
-  "strokeWidth": 6,
-  "stickerOutline": true,
-  "outlineColor": "#ffffff",
-  "_note": "Bold meme caption with die-cut sticker outline"
-}
-```
-
-#### 20. Pixel & Dither (`/pixel-dither`, id: `pixel-dither`)
+#### 19. Pixel & Dither (`/pixel-dither`, id: `pixel-dither`)
 - URL: `https://helium-tools.pages.dev/pixel-dither`
 - Engine: Ordered Bayer / Floyd-Steinberg / Halftone / ASCII Canvas.
 - Capabilities: 4x4 & 8x8 ordered Bayer dithering (`bayer4`, `bayer8`), Floyd-Steinberg error diffusion, halftone dots, pixelation (`pixelSize`), curated retro palettes, and ASCII art export.

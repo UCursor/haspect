@@ -178,17 +178,6 @@
             "loop": true,
             "dither": true
           }
-        },
-        {
-          "tool": "meme-maker",
-          "label": "Add Reaction Caption",
-          "note": "Stamp classic top-bottom meme text.",
-          "state": {
-            "topText": "WHEN THE BOSS",
-            "bottomText": "HAS PHASE TWO",
-            "font": "Impact",
-            "strokeWidth": 3
-          }
         }
       ]
     },
@@ -533,17 +522,6 @@
             "edgeFeather": 1,
             "backgroundColor": "transparent",
             "refineHair": true
-          }
-        },
-        {
-          "tool": "meme-maker",
-          "label": "Add Punchline Text",
-          "note": "Place bold reaction caption above subject.",
-          "state": {
-            "topText": "ME PRETENDING",
-            "bottomText": "I READ THE DOCS",
-            "font": "Impact",
-            "strokeWidth": 4
           }
         },
         {

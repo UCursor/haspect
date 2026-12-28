@@ -22,7 +22,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" /></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block" />
-<link rel="stylesheet" href="./shared/studio.css?v=20261228a" />
+<link rel="stylesheet" href="./shared/studio.css?v=20261228c" />
 <style>
   .ai-main, .ai-aside {
     display: flex;
@@ -1119,7 +1119,7 @@
   </div>
 </div>
 
-<script src="./shared/shell.js?v=20261228a"></script>
+<script src="./shared/shell.js?v=20261228c"></script>
 <script src="./shared/ai-bridge.js?v=20261227p"></script>
 <script>
 (() => {
@@ -1232,11 +1232,6 @@
       id: 'social-card', slug: '/social-card', file: './social-card.html', name: 'Code & Quote Card', cat: 'Design & Motion', icon: 'code_blocks',
       engine: 'Syntax Highlight Canvas', desc: 'Turn code snippets or podcast quotes into crisp shareable social graphics.',
       defaults: { mode: 'code', title: 'ai-bridge.js', language: 'javascript', code: "const url = HeliumAI.makeLiveUrl('/mockup', { device: 'macbook-pro', tiltY: -8 });", theme: 'cobalt-dark', bgPreset: 'indigo-bloom', padding: 48, radius: 16, windowDots: true, _note: 'Shareable syntax-highlighted code card' }
-    },
-    {
-      id: 'meme-maker', slug: '/meme-maker', file: './meme-maker.html', name: 'Meme & Stickers', cat: 'Design & Motion', icon: 'sticky_note_2',
-      engine: 'Canvas Typography + Cutout', desc: 'Classic or modern meme captions, reaction layouts, and die-cut white sticker outlines.',
-      defaults: { template: 'classic-impact', topText: 'WHEN IT RUNS 100% LOCALLY', bottomText: 'ZERO UPLOADS, ZERO SUBSCRIPTIONS', font: 'Impact', fontSize: 52, strokeWidth: 6, stickerOutline: true, outlineColor: '#ffffff', _note: 'Bold meme text with die-cut sticker border' }
     },
     {
       id: 'pixel-dither', slug: '/pixel-dither', file: './pixel-dither.html', name: 'Pixel & Dither', cat: 'Design & Motion', icon: 'gradient',
@@ -1395,12 +1390,6 @@
           title: 'Cut Out Subject with Clean Alpha',
           note: 'Isolate the reaction subject onto a transparent canvas with feathered edges and spill cleanup.',
           state: { mode: 'auto-cutout', keyColor: '#00ff00', similarity: 38, smoothness: 14, spill: 25, feather: 2, bgMode: 'transparent', _note: 'Meme Pack Step 1: Transparent sticker cutout' }
-        },
-        {
-          tool: 'meme-maker',
-          title: 'Add Meme Caption & Sticker Outline',
-          note: 'Layer bold Impact captions and a clean white die-cut sticker stroke around your cutout.',
-          state: { template: 'classic-impact', topText: 'RUNS IN MY BROWSER', bottomText: 'ZERO SERVER BILLS', font: 'Impact', fontSize: 54, strokeWidth: 6, stickerOutline: true, outlineColor: '#ffffff', _note: 'Meme Pack Step 2: Bold meme + die-cut sticker' }
         },
         {
           tool: 'pixel-dither',
