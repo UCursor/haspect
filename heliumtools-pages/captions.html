@@ -6,20 +6,20 @@
 <meta name="theme-color" content="#000000" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<title>Helium Tools - Free Local Auto Captions Studio</title>
-<meta name="description" content="Helium Tools is a free, open-source (MIT License) local in-browser auto captions studio for personal and commercial use. Transcribe video, audio, or zip files with Whisper, style with 31 presets, Arabic/Darija/RTL fonts, custom styles & 14 animations, and export SRT, VTT, JSON, or burned-in video." />
+<title>Free Auto Captions Generator in Browser (Whisper, Arabic/RTL, Alpha WebM) - Helium Tools</title>
+<meta name="description" content="Generate word-synced auto captions free in your browser with local Whisper AI. Supports Arabic and RTL text, 39 caption styles, animations, SRT/VTT export, and transparent alpha WebM overlays with zero uploads." />
 <meta name="keywords" content="auto captions, free caption generator, local whisper transcription, video subtitles, arabic captions, animated captions, srt generator, vtt generator, helium tools" />
 <meta name="robots" content="index, follow" />
 <meta name="google-site-verification" content="YGaWrVPN2X3MAI_VZjo6v-CvhmMaHAQGq6KGOUy_VcM" />
-<link rel="canonical" href="https://helium-tools.pages.dev/captions.html" />
+<link rel="canonical" href="https://helium-tools.pages.dev/captions" />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Helium Tools - Free Local Auto Captions Studio" />
-<meta property="og:description" content="Free, private, in-browser auto captions studio powered by local Whisper transcription. No uploads, 31 styles, multi-language & Arabic support." />
-<meta property="og:url" content="https://helium-tools.pages.dev/" />
+<meta property="og:title" content="Free Auto Captions Generator in Browser (Whisper, Arabic/RTL, Alpha WebM) - Helium Tools" />
+<meta property="og:description" content="Generate word-synced auto captions free in your browser with local Whisper AI. Supports Arabic and RTL text, 39 caption styles, animations, SRT/VTT export, and transparent alpha WebM overlays with zero uploads." />
+<meta property="og:url" content="https://helium-tools.pages.dev/captions" />
 <meta property="og:site_name" content="Helium Tools" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Helium Tools - Free Local Auto Captions Studio" />
-<meta name="twitter:description" content="Free, local, in-browser auto captions studio with Whisper transcription, animated styles, and instant SRT/VTT/video export." />
+<meta name="twitter:title" content="Free Auto Captions Generator in Browser (Whisper, Arabic/RTL, Alpha WebM) - Helium Tools" />
+<meta name="twitter:description" content="Generate word-synced auto captions free in your browser with local Whisper AI. Supports Arabic and RTL text, 39 caption styles, animations, SRT/VTT export, and transparent alpha WebM overlays with zero uploads." />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -960,9 +960,10 @@ header {
 }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block" />
-<link rel="stylesheet" href="./shared/studio.css?v=20261227o" />
+<link rel="stylesheet" href="./shared/studio.css?v=20261228a" />
 </head>
 <body>
+<noscript><main style="max-width:720px;margin:48px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.6;"><h1>Free Local Auto Captions Studio</h1><p>Generate word-synced auto captions free in your browser with local Whisper AI. Supports Arabic and RTL text, 39 caption styles, animations, SRT/VTT export, and transparent alpha WebM overlays with zero uploads.</p><p><a href="https://helium-tools.pages.dev/explore">Browse all Helium Tools</a></p></main></noscript>
 <div class="shell">
   <header>
     <div class="h-left">
@@ -1428,6 +1429,7 @@ header {
   </div>
 </dialog>
 
+<script src="./shared/ai-bridge.js?v=20261227p"></script>
 <script>
 (() => {
   'use strict';
@@ -1470,7 +1472,7 @@ header {
     { label: 'Aref Ruqaa (Arabic Calligraphy)', value: "'Aref Ruqaa', serif" }
   ];
 
-  // --- EXACT 31 Style Recipes ('murdered' renamed to 'minded') ---
+  // --- EXACT 39 Style Recipes ('murdered' renamed to 'minded') ---
   const CAP_FONT = "'Inclusive Sans', 'Inter', system-ui, sans-serif";
   const MONO_FONT = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
   const makePreset = (cat, cfg) => ({
@@ -1523,7 +1525,15 @@ header {
     'Ceramic White': makePreset('Material/Chrome', { fillGrad: [[0, '#FFFFFF'], [1, '#D4D4D8']], stroke: '#000000', sw: 10 }),
     'Crimson Lacquer': makePreset('Material/Chrome', { fillGrad: [[0, '#FF6B81'], [0.5, '#B91C1C'], [1, '#450A0A']], stroke: '#000000', sw: 10 }),
     'Rubber Pop': makePreset('Kinetic', { fill: '#FFFFFF', stroke: '#000000', sw: 11, weight: 900, a: 'Rubber Pop' }),
-    'Mask Slide Up': makePreset('Kinetic', { fill: '#FFFFFF', stroke: '#000000', sw: 9, a: 'Mask Slide Up' })
+    'Mask Slide Up': makePreset('Kinetic', { fill: '#FFFFFF', stroke: '#000000', sw: 9, a: 'Mask Slide Up' }),
+    'Liquid Glass Pill': makePreset('Material/Chrome', { fill: '#FFFFFF', sw: 0, pill: 'rgba(255,255,255,0.22)', pillStroke: 'rgba(255,255,255,0.75)', shadow: 'drop', shadowColor: 'rgba(0,0,0,0.35)' }),
+    'Arabic Royal Gold': makePreset('Editorial', { fillGrad: [[0, '#FFE9A8'], [0.5, '#D4AF37'], [1, '#8A6420']], stroke: '#1A1206', sw: 9, font: "'Alexandria', 'Cairo', sans-serif", weight: 900, shadow: 'drop', shadowColor: 'rgba(0,0,0,0.55)' }),
+    'Cyber Split Neon': makePreset('Impact', { fill: '#FFFFFF', strokeGrad: [[0, '#00F0FF'], [1, '#FF2BD6']], sw: 11, upper: true, weight: 900, ls: 1, font: "'Space Grotesk', sans-serif", shadow: 'drop', shadowColor: 'rgba(0,240,255,0.45)' }),
+    'Editorial Serif White': makePreset('Editorial', { fill: '#FFFFFF', sw: 0, font: "'Playfair Display', Georgia, serif", style: 'italic', weight: 600, shadow: 'drop', shadowColor: 'rgba(0,0,0,0.45)' }),
+    'Cinema Yellow Sub': makePreset('Core', { fill: '#FFEB00', stroke: '#000000', sw: 11, weight: 700, shadow: 'drop', shadowColor: 'rgba(0,0,0,0.65)' }),
+    'High-Contrast Boxed': makePreset('Impact', { fill: '#FFFFFF', sw: 0, pill: '#000000', pillStroke: '#FFFFFF', upper: true, weight: 900, ls: 1, shadow: 'hard', shadowColor: '#000000' }),
+    'Kinetic Gradient Pop': makePreset('Kinetic', { fillGrad: [[0, '#FFDE59'], [0.5, '#FF6A00'], [1, '#FF2E93']], strokeGrad: [[0, '#7C00FF'], [1, '#00C2FF']], sw: 10, upper: true, weight: 900, shadow: 'drop', shadowColor: 'rgba(255,46,147,0.45)', a: 'Rubber Pop' }),
+    'Minimalist Mono': makePreset('OLED/Minimal', { fill: '#FFFFFF', sw: 0, font: MONO_FONT, weight: 600, ls: 2, shadow: 'drop', shadowColor: 'rgba(0,0,0,0.4)' })
   };
 
   const STYLE_KEYS = Object.keys(S);
@@ -3801,6 +3811,242 @@ header {
     requestAnimationFrame(tick);
   }
 
+  // --- HeliumAI co-edit bridge: open /captions?ai=<base64url> to pre-fill style, font, animation, colors and transcript ---
+  function aiCapNum(s, keys) {
+    if (!s) return null;
+    for (const k of keys) {
+      if (s[k] !== undefined && s[k] !== null && s[k] !== '' && !Number.isNaN(Number(s[k]))) return Number(s[k]);
+    }
+    return null;
+  }
+  function aiCapBool(v) {
+    if (typeof v === 'boolean') return v;
+    if (typeof v === 'number') return v !== 0;
+    if (typeof v === 'string') return !['false', '0', 'off', 'no'].includes(v.trim().toLowerCase());
+    return Boolean(v);
+  }
+  function resolveCapFont(input) {
+    if (input === undefined || input === null) return null;
+    const raw = String(input).trim();
+    if (!raw) return null;
+    const byValue = FONTS.find(f => f.value === raw);
+    if (byValue) return byValue.value;
+    const lower = raw.toLowerCase();
+    const byLabel = FONTS.find(f => f.label.toLowerCase() === lower);
+    if (byLabel) return byLabel.value;
+    const byPrefix = FONTS.find(f => f.label.toLowerCase().startsWith(lower));
+    if (byPrefix) return byPrefix.value;
+    return raw;
+  }
+  function ensureCustomStyleOption() {
+    if (!STYLE_KEYS.includes('Custom')) STYLE_KEYS.unshift('Custom');
+    if ($('eSt') && !Array.from($('eSt').options).some(o => o.value === 'Custom')) {
+      const opt = document.createElement('option');
+      opt.value = 'Custom';
+      opt.textContent = 'Custom';
+      $('eSt').appendChild(opt);
+    }
+  }
+  function applyAiCaptionColors(s, hasExplicitStyle) {
+    const fill = s.fill ?? s.fillColor ?? s.color ?? s.textColor;
+    const strokeRaw = s.stroke ?? s.strokeColor ?? s.outlineColor;
+    const strokeVal = strokeRaw ?? (typeof s.outline === 'string' ? s.outline : undefined);
+    const pill = s.pill ?? s.pillColor ?? s.boxColor ?? s.background;
+    const sw = aiCapNum(s, ['sw', 'strokeWidth', 'outlineWidth']);
+    const hasGrad = Array.isArray(s.fillGrad) || Array.isArray(s.strokeGrad);
+    if (fill === undefined && strokeVal === undefined && pill === undefined && sw === null && !hasGrad && s.pillStroke === undefined) return false;
+    const recipe = {};
+    if (fill !== undefined) recipe.fill = String(fill);
+    if (Array.isArray(s.fillGrad)) recipe.fillGrad = s.fillGrad;
+    if (strokeVal !== undefined) recipe.stroke = String(strokeVal);
+    if (Array.isArray(s.strokeGrad)) recipe.strokeGrad = s.strokeGrad;
+    if (sw !== null) recipe.sw = Math.max(0, Math.min(16, sw));
+    if (pill !== undefined) recipe.pill = pill ? String(pill) : null;
+    if (s.pillStroke !== undefined) recipe.pillStroke = s.pillStroke ? String(s.pillStroke) : null;
+    if (s.weight !== undefined && !Number.isNaN(Number(s.weight))) recipe.weight = Number(s.weight);
+    if (s.upper !== undefined) recipe.upper = aiCapBool(s.upper);
+    if (typeof s.shadow === 'string' && s.shadow) recipe.shadow = s.shadow;
+    if (typeof s.shadowColor === 'string' && s.shadowColor) recipe.shadowColor = s.shadowColor;
+    const base = (state.defStyle === 'Custom' && state.customStyle && typeof state.customStyle === 'object') ? { ...state.customStyle } : {};
+    const merged = { ...base, ...recipe };
+    state.customStyle = merged;
+    S['Custom'] = makePreset('Custom', merged);
+    ensureCustomStyleOption();
+    if (!hasExplicitStyle) state.defStyle = 'Custom';
+    const hex = v => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
+    if (hex(recipe.fill) && $('csFill')) $('csFill').value = recipe.fill;
+    if (hex(recipe.stroke) && $('csStroke')) $('csStroke').value = recipe.stroke;
+    if (hex(recipe.pill) && $('csPill')) $('csPill').value = recipe.pill;
+    return true;
+  }
+  function aiWordsFromPayload(s) {
+    const rawItems = s.words ?? s.segments ?? s.captions ?? s.transcript;
+    if (rawItems === undefined || rawItems === null) return null;
+    const out = [];
+    const pushText = (text, start, end, extra) => {
+      const toks = String(text || '').trim().split(/\s+/).filter(Boolean);
+      if (!toks.length) return;
+      const st = (start !== undefined && start !== null && !Number.isNaN(Number(start))) ? Number(start) : null;
+      const en = (end !== undefined && end !== null && !Number.isNaN(Number(end))) ? Number(end) : null;
+      const dur = (st !== null && en !== null && en > st) ? en - st : toks.length * 0.45;
+      const base = st !== null ? st : (out.length ? out[out.length - 1].e + 0.05 : 0);
+      const weights = toks.map(w => Math.max(2, (w.replace(/[^\p{L}\p{N}]/gu, '').length || 1)));
+      const totalW = weights.reduce((a, b) => a + b, 0);
+      let cursor = base;
+      toks.forEach((tok, i) => {
+        const ws = Number(cursor.toFixed(3));
+        cursor += dur * weights[i] / totalW;
+        const we = Number(Math.max(cursor, ws + 0.05).toFixed(3));
+        const w = { t: tok, s: ws, e: we };
+        if (extra && typeof extra === 'object') {
+          if (extra.st && S[extra.st]) w.st = extra.st;
+          if (extra.fn) w.fn = extra.fn;
+          if (extra.inA && AN.includes(extra.inA)) w.inA = extra.inA;
+          if (extra.outA && AN.includes(extra.outA)) w.outA = extra.outA;
+        }
+        out.push(w);
+      });
+    };
+    if (typeof rawItems === 'string') {
+      pushText(rawItems, s.start ?? 0, null, null);
+    } else if (Array.isArray(rawItems)) {
+      for (const item of rawItems) {
+        if (typeof item === 'string') { pushText(item, null, null, null); continue; }
+        if (!item || typeof item !== 'object') continue;
+        pushText(item.t ?? item.text ?? item.word ?? item.caption ?? '', item.s ?? item.start ?? item.startTime, item.e ?? item.end ?? item.endTime, item);
+      }
+    }
+    return out.length ? out : null;
+  }
+  function applyAiCaptionState(s) {
+    if (!s || typeof s !== 'object') return;
+    let explicitStyle = false;
+    const styleInput = s.style ?? s.defStyle ?? s.captionStyle ?? s.presetStyle;
+    if (styleInput !== undefined && styleInput !== null && styleInput !== '') {
+      const k = STYLE_KEYS.find(key => key.toLowerCase() === String(styleInput).trim().toLowerCase());
+      if (k) { state.defStyle = k; explicitStyle = true; }
+    }
+    if (s.customStyle && typeof s.customStyle === 'object') {
+      state.customStyle = s.customStyle;
+      S['Custom'] = makePreset('Custom', s.customStyle);
+      ensureCustomStyleOption();
+      if (!explicitStyle || String(styleInput || '').toLowerCase() === 'custom') {
+        state.defStyle = 'Custom';
+        explicitStyle = true;
+      }
+    }
+    applyAiCaptionColors(s, explicitStyle);
+    const fontInput = s.font ?? s.defFont ?? s.fontFamily ?? s.fontName;
+    if (fontInput !== undefined && fontInput !== null && fontInput !== '') {
+      const resolvedFont = resolveCapFont(fontInput);
+      if (resolvedFont !== null) {
+        state.defFont = resolvedFont;
+        if (document.fonts && resolvedFont) document.fonts.load(`800 32px ${resolvedFont}`).catch(() => {});
+      }
+    }
+    const animIn = s.animation ?? s.inAnim ?? s.inAnimation ?? s.animIn;
+    if (animIn && AN.includes(String(animIn))) state.inAnim = String(animIn);
+    const animOut = s.outAnimation ?? s.outAnim ?? s.animOut;
+    if (animOut && AN.includes(String(animOut))) state.outAnim = String(animOut);
+    const upperRaw = s.uppercase ?? s.upperCase ?? s.upper;
+    if (upperRaw !== undefined && upperRaw !== null) state.caseMode = aiCapBool(upperRaw) ? 'upper' : 'auto';
+    if (s.caseMode && ['auto', 'upper', 'none'].includes(String(s.caseMode))) state.caseMode = String(s.caseMode);
+    const maxWords = aiCapNum(s, ['maxWords', 'maxWordsPerLine', 'wordsPerLine', 'maxWordsPerCaption', 'wordsPerCaption', 'n']);
+    if (maxWords !== null) state.n = Math.max(1, Math.min(9, Math.round(maxWords)));
+    let outlineMul = aiCapNum(s, ['outlineMul', 'outlineStrength']);
+    if (outlineMul === null && typeof s.outline === 'number') outlineMul = Number(s.outline);
+    if (outlineMul !== null) state.outlineMul = Math.max(0, Math.min(2, outlineMul));
+    const capSize = aiCapNum(s, ['size', 'fontSize']);
+    if (capSize !== null) state.size = Math.max(3, Math.min(15, capSize));
+    const capPosX = aiCapNum(s, ['posX']);
+    if (capPosX !== null) state.posX = Math.max(0, Math.min(100, capPosX));
+    const capPosY = aiCapNum(s, ['posY']);
+    if (capPosY !== null) state.posY = Math.max(0, Math.min(100, capPosY));
+    const capGap = aiCapNum(s, ['gap', 'breakOnPause']);
+    if (capGap !== null) state.gap = Math.max(0.2, Math.min(2.5, capGap));
+    const capTrack = aiCapNum(s, ['track', 'letterSpacing']);
+    if (capTrack !== null) state.track = Math.max(-2, Math.min(8, capTrack));
+    const capDur = aiCapNum(s, ['animDur', 'duration', 'animationDuration']);
+    if (capDur !== null) state.animDur = Math.max(120, Math.min(700, Math.round(capDur)));
+    if (s.revealMode && ['word', 'line'].includes(String(s.revealMode))) state.revealMode = String(s.revealMode);
+    if (s.karaoke && ['none', 'scale', 'lift', 'glow'].includes(String(s.karaoke))) state.karaoke = String(s.karaoke);
+    const brk = s.brkPunct ?? s.breakOnPunctuation;
+    if (brk !== undefined && brk !== null) state.brkPunct = aiCapBool(brk);
+    const newWords = aiWordsFromPayload(s);
+    if (newWords && newWords.length) {
+      if (state.words.length) pushUndo();
+      state.words = newWords;
+      sortWords();
+      isDemo = false;
+      sel = null;
+      previewTime = state.words[0].s;
+      if ($('edit')) $('edit').hidden = true;
+    }
+    syncControlsFromState();
+    buildStyleGrid();
+    buildAnimGrid();
+    renderWords();
+    dirty = true;
+    scheduleSave();
+  }
+  if (window.HeliumAI) {
+    window.HeliumAI.init('captions', {
+      apply: applyAiCaptionState,
+      capture: () => {
+        const out = {
+          style: state.defStyle,
+          defStyle: state.defStyle,
+          font: state.defFont || '',
+          fontLabel: (FONTS.find(f => f.value === state.defFont) || {}).label || '',
+          animation: state.inAnim,
+          inAnim: state.inAnim,
+          outAnim: state.outAnim,
+          uppercase: state.caseMode === 'upper',
+          caseMode: state.caseMode,
+          maxWords: state.n,
+          wordsPerLine: state.n,
+          outlineMul: state.outlineMul,
+          outline: state.outlineMul,
+          size: state.size,
+          posX: state.posX,
+          posY: state.posY,
+          gap: state.gap,
+          track: state.track,
+          animDur: state.animDur,
+          revealMode: state.revealMode,
+          karaoke: state.karaoke,
+          brkPunct: state.brkPunct,
+          words: state.words.map(w => {
+            const o = { t: w.t, s: w.s, e: w.e };
+            if (w.st) o.st = w.st;
+            if (w.fn) o.fn = w.fn;
+            if (w.inA) o.inA = w.inA;
+            if (w.outA) o.outA = w.outA;
+            return o;
+          })
+        };
+        if (state.defStyle === 'Custom' && state.customStyle) out.customStyle = state.customStyle;
+        return out;
+      },
+      describe: (s) => {
+        const parts = [];
+        const stName = s.style ?? s.defStyle;
+        if (stName) parts.push(`style ${stName}`);
+        const fnName = s.font ?? s.defFont ?? s.fontFamily;
+        if (fnName) parts.push(`font ${String(fnName).replace(/['"]/g, '')}`);
+        const anName = s.animation ?? s.inAnim;
+        if (anName) parts.push(`${anName} animation`);
+        const upRaw = s.uppercase ?? s.upperCase ?? s.upper;
+        if (upRaw !== undefined && upRaw !== null) parts.push(aiCapBool(upRaw) ? 'UPPERCASE' : 'auto case');
+        const mw = s.maxWords ?? s.maxWordsPerLine ?? s.wordsPerLine ?? s.n;
+        if (mw) parts.push(`${mw} words per line`);
+        const wc = Array.isArray(s.words) ? s.words.length : (Array.isArray(s.segments) ? s.segments.length : 0);
+        if (wc) parts.push(`${wc} transcript items`);
+        return parts.length ? `Captions: ${parts.join(', ')}` : 'Loaded editable caption preset';
+      }
+    });
+  }
+
   // --- Init ---
   loadSaved();
   syncControlsFromState();
@@ -3920,7 +4166,7 @@ header {
 </script>
 
 <div id="capRailHost"></div>
-<script src="./shared/shell.js?v=20261227o"></script>
+<script src="./shared/shell.js?v=20261228a"></script>
 <script>
 (() => {
   if (!window.HeliumShell) return;
@@ -3946,6 +4192,11 @@ header {
   if (btn) btn.onclick = () => setOpen(true);
   scrim.onclick = () => setOpen(false);
   rail.querySelector('#capRailClose').onclick = () => setOpen(false);
+})();
+</script>
+</body>
+</html>
+ = () => setOpen(false);
 })();
 </script>
 </body>

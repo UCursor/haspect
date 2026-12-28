@@ -6,14 +6,22 @@
 <meta name="theme-color" content="#000000" />
 <title>Speed Changer &amp; Speed Ramps - Helium Tools</title>
 <meta name="description" content="Change video or audio speed from 0.25x slow-mo to 8x timelapse, reverse clips, or sculpt smooth speed ramp curves locally in your browser via FFmpeg.wasm. Zero uploads." />
-<link rel="canonical" href="https://helium-tools.pages.dev/speed.html" />
+<link rel="canonical" href="https://helium-tools.pages.dev/speed" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Speed Changer &amp; Speed Ramps - Helium Tools" />
+<meta property="og:description" content="Change video or audio speed from 0.25x slow-mo to 8x timelapse, reverse clips, or sculpt smooth speed ramp curves locally in your browser via FFmpeg.wasm. Zero uploads." />
+<meta property="og:url" content="https://helium-tools.pages.dev/speed" />
+<meta property="og:site_name" content="Helium Tools" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Speed Changer &amp; Speed Ramps - Helium Tools" />
+<meta name="twitter:description" content="Change video or audio speed from 0.25x slow-mo to 8x timelapse, reverse clips, or sculpt smooth speed ramp curves locally in your browser via FFmpeg.wasm. Zero uploads." />
 <link rel="icon" type="image/png" href="./shared/logo.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" /></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block" />
-<link rel="stylesheet" href="./shared/studio.css?v=20261227o" />
+<link rel="stylesheet" href="./shared/studio.css?v=20261228a" />
 <style>
   .sp-stage-wrap {
     display: flex;
@@ -78,6 +86,20 @@
     background: #ffffff;
     color: #000000;
     border-color: #ffffff;
+  }
+  .sp-quick-presets {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .sp-quick-btn {
+    height: auto;
+    min-height: 34px;
+    padding: 6px 8px;
+    font-family: var(--font-ui);
+    font-size: 11px;
+    line-height: 1.25;
   }
   .sp-curve-card {
     display: flex;
@@ -196,6 +218,7 @@
 </style>
 </head>
 <body>
+<noscript><main style="max-width:720px;margin:48px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.6;"><h1>Speed Changer &amp; Speed Ramps</h1><p>Change video or audio speed from 0.25x slow-mo to 8x timelapse, reverse clips, or sculpt smooth speed ramp curves locally in your browser via FFmpeg.wasm. Zero uploads.</p><p><a href="https://helium-tools.pages.dev/explore">Browse all Helium Tools</a></p></main></noscript>
 <div id="ht-app">
   <div class="ht-workspace">
     <div class="sp-stage-wrap">
@@ -296,6 +319,16 @@
         </div>
 
         <div id="spConstPanel" style="margin-top:14px;">
+          <div style="font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">Quick speed presets</div>
+          <div class="sp-quick-presets" id="spQuickPresets" role="group" aria-label="Quick speed ramp presets">
+            <button type="button" class="sp-preset-btn sp-quick-btn" data-spd="0.5" data-quick="smooth-slow-mo">0.5x Smooth Slow-Mo</button>
+            <button type="button" class="sp-preset-btn sp-quick-btn" data-spd="0.75" data-quick="cinematic">0.75x Cinematic</button>
+            <button type="button" class="sp-preset-btn sp-quick-btn" data-spd="1.25" data-quick="podcast-tight">1.25x Podcast Tight</button>
+            <button type="button" class="sp-preset-btn sp-quick-btn" data-spd="1.5" data-quick="study">1.5x Study</button>
+            <button type="button" class="sp-preset-btn sp-quick-btn" data-spd="2" data-quick="fast">2x Fast</button>
+            <button type="button" class="sp-preset-btn sp-quick-btn" data-spd="4" data-quick="timelapse">4x Timelapse</button>
+            <button type="button" class="sp-preset-btn sp-quick-btn" data-spd="8" data-quick="hyperlapse">8x Hyperlapse</button>
+          </div>
           <div class="ht-field">
             <div class="ht-label-row">
               <span>Speed multiplier</span>
@@ -355,6 +388,17 @@
           </select>
         </div>
 
+        <label class="uiv-switch" style="display:flex;justify-content:space-between;width:100%;margin-bottom:10px;">
+          <span>Preserve pitch</span>
+          <input type="checkbox" id="spPreservePitchChk" checked />
+          <span class="uiv-switch-slider"></span>
+        </label>
+        <label class="uiv-glass-check" style="margin-bottom:10px;">
+          <input type="checkbox" id="spMuteAudioChk" />
+          <span class="uiv-glass-mark"></span>
+          <span>Mute audio</span>
+        </label>
+
         <div class="ht-field" id="spFpsField">
           <div class="ht-label-row"><span>Output frame rate</span></div>
           <select class="ht-select" id="spFpsSelect" aria-label="Output frame rate">
@@ -375,6 +419,16 @@
 
       <div class="ht-card">
         <div class="ht-card-title"><span>Export</span></div>
+
+        <div class="ht-field">
+          <div class="ht-label-row"><span>Output format</span></div>
+          <select class="ht-select" id="spFormatSel" aria-label="Output format">
+            <option value="auto">Auto (MP4 video / MP3 audio)</option>
+            <option value="mp4">MP4 (H.264)</option>
+            <option value="webm">WebM</option>
+            <option value="mp3">MP3 (audio)</option>
+          </select>
+        </div>
 
         <div class="ht-prog" id="spProgBox" style="margin-bottom:12px;" hidden>
           <div class="ht-prog-meta">
@@ -400,7 +454,8 @@
   </div>
 </div>
 
-<script src="./shared/shell.js?v=20261227o"></script>
+<script src="./shared/shell.js?v=20261228a"></script>
+<script src="./shared/ai-bridge.js?v=20261227p"></script>
 <script src="./shared/ffmpeg-helper.js?v=20261226b"></script>
 <script>
 (() => {
@@ -424,6 +479,8 @@
     speed: 1.0,
     slices: 12,
     audioMode: 'pitch',
+    format: 'auto',
+    quickPreset: null,
     fps: 'source',
     reverse: false,
     busy: false,
@@ -670,8 +727,16 @@
   });
 
   // Constant speed controls
+  const QUICK_SPEED_PRESETS = {
+    'smooth-slow-mo': 0.5, 'cinematic': 0.75, 'podcast-tight': 1.25,
+    'study': 1.5, 'fast': 2, 'timelapse': 4, 'hyperlapse': 8
+  };
   function setSpeed(val) {
     state.speed = clamp(Math.round(val * 20) / 20, 0.25, 8);
+    state.quickPreset = null;
+    for (const k of Object.keys(QUICK_SPEED_PRESETS)) {
+      if (Math.abs(QUICK_SPEED_PRESETS[k] - state.speed) < 0.01) state.quickPreset = k;
+    }
     $('spSpeedRange').value = String(state.speed);
     $('spSpeedVal').textContent = `${state.speed.toFixed(2)}x`;
     for (const b of document.querySelectorAll('.sp-preset-btn')) {
@@ -691,13 +756,46 @@
     $('spSlicesVal').textContent = `${state.slices} segments`;
   });
 
+  function syncAudioToggles() {
+    const preserveEl = $('spPreservePitchChk');
+    const muteEl = $('spMuteAudioChk');
+    if (preserveEl) preserveEl.checked = state.audioMode === 'pitch';
+    if (muteEl) muteEl.checked = state.audioMode === 'mute';
+    const sel = $('spAudioMode');
+    if (sel && sel.value !== state.audioMode) sel.value = state.audioMode;
+  }
   $('spAudioMode').addEventListener('change', e => {
     state.audioMode = e.target.value;
+    syncAudioToggles();
     applyLiveSpeed();
   });
+  const preservePitchEl = $('spPreservePitchChk');
+  if (preservePitchEl) {
+    preservePitchEl.addEventListener('change', e => {
+      if (e.target.checked) { if (state.audioMode !== 'mute') state.audioMode = 'pitch'; }
+      else if (state.audioMode === 'pitch') state.audioMode = 'tape';
+      syncAudioToggles();
+      applyLiveSpeed();
+    });
+  }
+  const muteAudioEl = $('spMuteAudioChk');
+  if (muteAudioEl) {
+    muteAudioEl.addEventListener('change', e => {
+      if (e.target.checked) state.audioMode = 'mute';
+      else if (state.audioMode === 'mute') state.audioMode = 'pitch';
+      syncAudioToggles();
+      applyLiveSpeed();
+    });
+  }
   $('spFpsSelect').addEventListener('change', e => {
     state.fps = e.target.value;
   });
+  const formatSelEl = $('spFormatSel');
+  if (formatSelEl) {
+    formatSelEl.addEventListener('change', e => {
+      state.format = e.target.value;
+    });
+  }
   $('spReverseChk').addEventListener('change', e => {
     state.reverse = e.target.checked;
   });
@@ -1014,7 +1112,11 @@
 
     const ext = window.HeliumFFmpeg.extOf(state.file.name, state.isAudio ? 'mp3' : 'mp4');
     const inName = `input.${ext}`;
-    const outExt = state.isAudio ? 'mp3' : 'mp4';
+    const fmtChoice = state.format || 'auto';
+    let outExt;
+    if (state.isAudio) outExt = fmtChoice === 'webm' ? 'webm' : (fmtChoice === 'mp4' ? 'mp4' : 'mp3');
+    else outExt = fmtChoice === 'webm' ? 'webm' : 'mp4';
+    const audioCodecName = outExt === 'mp3' ? 'libmp3lame' : (outExt === 'webm' ? 'libvorbis' : 'aac');
     const outName = `output.${outExt}`;
     const baseName = state.file.name.replace(/\.[^.]+$/, '');
     const suffix = state.mode === 'constant'
@@ -1039,7 +1141,7 @@
         if (state.mode === 'constant') {
           let af = buildAudioFilterForSpeed(state.speed);
           if (state.reverse) af += ',areverse';
-          args.push('-filter:a', af, '-c:a', 'libmp3lame', '-b:a', '192k', outName);
+          args.push('-filter:a', af, '-c:a', audioCodecName, '-b:a', '192k', outName);
         } else {
           const n = state.slices;
           const segDur = Math.max(0.05, state.duration / n);
@@ -1054,10 +1156,16 @@
           }
           const rev = state.reverse ? ',areverse' : '';
           fc.push(`${labels.join('')}concat=n=${n}:v=0:a=1${rev}[aout]`);
-          args.push('-filter_complex', fc.join(';'), '-map', '[aout]', '-c:a', 'libmp3lame', '-b:a', '192k', outName);
+          args.push('-filter_complex', fc.join(';'), '-map', '[aout]', '-c:a', audioCodecName, '-b:a', '192k', outName);
         }
       } else {
         // Video export
+        const vCodecArgs = outExt === 'webm'
+          ? ['-c:v', 'libvpx', '-b:v', '2M', '-pix_fmt', 'yuv420p']
+          : ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '22', '-pix_fmt', 'yuv420p', '-movflags', '+faststart'];
+        const aCodecArgs = outExt === 'webm'
+          ? ['-c:a', 'libvorbis', '-b:a', '160k']
+          : ['-c:a', 'aac', '-b:a', '160k'];
         const runVideoCmd = async (withAudio) => {
           const vArgs = ['-i', inName];
           const fpsFilter = state.fps !== 'source' ? `,fps=${state.fps}` : '';
@@ -1065,9 +1173,9 @@
             const vf = `setpts=(1/${state.speed.toFixed(4)})*PTS${fpsFilter}${state.reverse ? ',reverse' : ''}`;
             if (withAudio) {
               const af = `${buildAudioFilterForSpeed(state.speed)}${state.reverse ? ',areverse' : ''}`;
-              vArgs.push('-vf', vf, '-af', af, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '22', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', outName);
+              vArgs.push('-vf', vf, '-af', af, ...vCodecArgs, ...aCodecArgs, outName);
             } else {
-              vArgs.push('-vf', vf, '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '22', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', outName);
+              vArgs.push('-vf', vf, '-an', ...vCodecArgs, outName);
             }
           } else {
             const n = state.slices;
@@ -1093,14 +1201,14 @@
                 : `[vc]null[vout]`;
               const aTail = state.reverse ? `[ac]areverse[aout]` : `[ac]anull[aout]`;
               fc.push(vTail, aTail);
-              vArgs.push('-filter_complex', fc.join(';'), '-map', '[vout]', '-map', '[aout]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '22', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', outName);
+              vArgs.push('-filter_complex', fc.join(';'), '-map', '[vout]', '-map', '[aout]', ...vCodecArgs, ...aCodecArgs, outName);
             } else {
               fc.push(`${concatInputs.join('')}concat=n=${n}:v=1:a=0[vc]`);
               const vTail = (fpsFilter || state.reverse)
                 ? `[vc]${fpsFilter ? fpsFilter.slice(1) : 'null'}${state.reverse ? ',reverse' : ''}[vout]`
                 : `[vc]null[vout]`;
               fc.push(vTail);
-              vArgs.push('-filter_complex', fc.join(';'), '-map', '[vout]', '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '22', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', outName);
+              vArgs.push('-filter_complex', fc.join(';'), '-map', '[vout]', '-an', ...vCodecArgs, outName);
             }
           }
           const code = await ff.exec(vArgs);
@@ -1128,7 +1236,9 @@
 
       setProgress('Packaging output...', 0.98);
       const outData = await ff.readFile(outName);
-      const mime = state.isAudio ? 'audio/mpeg' : 'video/mp4';
+      const mime = state.isAudio
+        ? (outExt === 'mp3' ? 'audio/mpeg' : (outExt === 'webm' ? 'audio/webm' : 'audio/mp4'))
+        : (outExt === 'webm' ? 'video/webm' : 'video/mp4');
       const blob = new Blob([outData.buffer], { type: mime });
       if (state.outUrl) URL.revokeObjectURL(state.outUrl);
       state.outUrl = URL.createObjectURL(blob);
@@ -1151,6 +1261,143 @@
       }
       state.busy = false;
       $('spExportBtn').disabled = false;
+    }
+  });
+
+  syncAudioToggles();
+
+  window.HeliumAI && HeliumAI.init('speed', {
+    slug: '/speed',
+    capture() {
+      return {
+        preset: state.quickPreset,
+        quickPreset: state.quickPreset,
+        speedPreset: state.quickPreset,
+        speed: Number(state.speed),
+        rate: Number(state.speed),
+        multiplier: Number(state.speed),
+        playbackRate: Number(state.speed),
+        mode: state.mode,
+        preservePitch: state.audioMode === 'pitch',
+        preservesPitch: state.audioMode === 'pitch',
+        pitchPreserve: state.audioMode === 'pitch',
+        muteAudio: state.audioMode === 'mute',
+        muted: state.audioMode === 'mute',
+        audioMode: state.audioMode,
+        format: state.format || 'auto',
+        fmt: state.format || 'auto',
+        outputFormat: state.format || 'auto',
+        fps: state.fps,
+        reverse: Boolean(state.reverse),
+        slices: Number(state.slices),
+        points: state.points.map(pt => ({ t: Number(pt.t), s: Number(pt.s) }))
+      };
+    },
+    apply(s) {
+      if (!s || typeof s !== 'object') return;
+      const parseBool = v => v === true || v === 1 || v === '1' || v === 'true';
+      const hasBool = k => s[k] !== undefined;
+      const presetRaw = s.quickPreset !== undefined ? s.quickPreset : (s.speedPreset !== undefined ? s.speedPreset : (s.preset !== undefined ? s.preset : s.rampPreset));
+      if (presetRaw != null && presetRaw !== '') {
+        if (typeof presetRaw === 'number' && Number.isFinite(presetRaw)) {
+          setSpeed(presetRaw);
+        } else {
+          const raw = String(presetRaw).trim().toLowerCase();
+          const slug = raw.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+          const alias = {
+            'smoothslowmo': 'smooth-slow-mo', '0-5x-smooth-slow-mo': 'smooth-slow-mo', '0-5-smooth-slow-mo': 'smooth-slow-mo',
+            'cinematic': 'cinematic', '0-75x-cinematic': 'cinematic',
+            'podcasttight': 'podcast-tight', '1-25x-podcast-tight': 'podcast-tight',
+            'study': 'study', '1-5x-study': 'study',
+            'fast': 'fast', '2x-fast': 'fast',
+            'timelapse': 'timelapse', '4x-timelapse': 'timelapse',
+            'hyperlapse': 'hyperlapse', '8x-hyperlapse': 'hyperlapse'
+          };
+          const key = QUICK_SPEED_PRESETS[slug] !== undefined ? slug : (alias[slug.replace(/-/g, '')] || alias[slug] || null);
+          if (key && QUICK_SPEED_PRESETS[key] !== undefined) setSpeed(QUICK_SPEED_PRESETS[key]);
+          else {
+            const num = parseFloat(raw);
+            if (Number.isFinite(num)) setSpeed(num);
+          }
+        }
+      }
+      const speedRaw = s.speed !== undefined ? s.speed : (s.rate !== undefined ? s.rate : (s.multiplier !== undefined ? s.multiplier : s.playbackRate));
+      if (speedRaw != null && Number.isFinite(Number(speedRaw))) setSpeed(Number(speedRaw));
+      if (s.mode === 'constant' || s.mode === 'ramp') {
+        const modeBtn = document.querySelector(`#spModeSeg button[data-mode="${s.mode}"]`);
+        if (modeBtn) modeBtn.click();
+      }
+      if (s.audioMode != null) {
+        const am = String(s.audioMode).trim().toLowerCase();
+        if (am === 'pitch' || am === 'preserve' || am === 'preserve-pitch' || am === 'atempo') state.audioMode = 'pitch';
+        else if (am === 'tape' || am === 'natural' || am === 'shift-pitch') state.audioMode = 'tape';
+        else if (am === 'mute' || am === 'muted' || am === 'none') state.audioMode = 'mute';
+      }
+      const muteRaw = hasBool('muteAudio') ? s.muteAudio : (hasBool('muted') ? s.muted : (hasBool('mute') ? s.mute : undefined));
+      if (muteRaw !== undefined) state.audioMode = parseBool(muteRaw) ? 'mute' : (state.audioMode === 'mute' ? 'pitch' : state.audioMode);
+      const pitchRaw = hasBool('preservePitch') ? s.preservePitch : (hasBool('preservesPitch') ? s.preservesPitch : (hasBool('pitchPreserve') ? s.pitchPreserve : (hasBool('preservepitch') ? s.preservepitch : undefined)));
+      if (pitchRaw !== undefined && state.audioMode !== 'mute') state.audioMode = parseBool(pitchRaw) ? 'pitch' : 'tape';
+      const fmtRaw = s.format !== undefined ? s.format : (s.fmt !== undefined ? s.fmt : s.outputFormat);
+      if (fmtRaw != null) {
+        const fv = String(fmtRaw).trim().toLowerCase();
+        if (['auto', 'mp4', 'webm', 'mp3'].indexOf(fv) !== -1) {
+          state.format = fv;
+          const sel = $('spFormatSel');
+          if (sel) sel.value = fv;
+        }
+      }
+      if (s.fps != null) {
+        const fv = String(s.fps).trim().toLowerCase().replace(/[^0-9a-z]/g, '');
+        if (fv === 'source' || fv === '30' || fv === '60') {
+          state.fps = fv;
+          $('spFpsSelect').value = fv;
+        }
+      }
+      if (s.reverse !== undefined) {
+        state.reverse = parseBool(s.reverse);
+        $('spReverseChk').checked = state.reverse;
+      }
+      if (s.slices != null && Number.isFinite(Number(s.slices))) {
+        state.slices = clamp(Math.round(Number(s.slices)), 4, 24);
+        $('spSlicesRange').value = String(state.slices);
+        $('spSlicesVal').textContent = `${state.slices} segments`;
+      }
+      const ptsRaw = s.points || s.rampPoints || s.keyframes;
+      if (Array.isArray(ptsRaw) && ptsRaw.length >= 2) {
+        const cleaned = [];
+        for (const item of ptsRaw) {
+          const t = Array.isArray(item) ? Number(item[0]) : Number(item && (item.t !== undefined ? item.t : item.time));
+          const sp = Array.isArray(item) ? Number(item[1]) : Number(item && (item.s !== undefined ? item.s : (item.speed !== undefined ? item.speed : item.rate)));
+          if (Number.isFinite(t) && Number.isFinite(sp)) cleaned.push({ t: clamp(t, 0, 1), s: clamp(sp, 0.25, 4) });
+        }
+        if (cleaned.length >= 2) {
+          cleaned.sort((a, b) => a.t - b.t);
+          cleaned[0].t = 0;
+          cleaned[cleaned.length - 1].t = 1;
+          state.points = cleaned.slice(0, 10);
+          state.selectedPt = Math.min(1, state.points.length - 1);
+        }
+      }
+      syncAudioToggles();
+      updateDurationUI();
+      applyLiveSpeed();
+      drawCurve();
+    },
+    describe(s) {
+      if (!s || typeof s !== 'object') return 'Speed settings';
+      const parts = [];
+      const presetRaw = s.quickPreset || s.speedPreset || s.preset;
+      if (presetRaw) parts.push(String(presetRaw));
+      const spd = s.speed !== undefined ? s.speed : s.rate;
+      if (spd != null && Number.isFinite(Number(spd))) parts.push(`${Number(spd).toFixed(2)}x`);
+      if (s.mode) parts.push(s.mode === 'ramp' ? 'Speed ramp' : 'Constant speed');
+      const pitchRaw = s.preservePitch !== undefined ? s.preservePitch : s.preservesPitch;
+      if (pitchRaw != null) parts.push(pitchRaw === true || pitchRaw === 'true' ? 'Pitch preserved' : 'Pitch off');
+      const muteRaw = s.muteAudio !== undefined ? s.muteAudio : s.muted;
+      if (muteRaw != null) parts.push(muteRaw === true || muteRaw === 'true' ? 'Audio muted' : 'Audio on');
+      const fmt = s.format || s.fmt || s.outputFormat;
+      if (fmt) parts.push(`Format ${fmt}`);
+      return parts.length ? parts.join(' | ') : 'Speed settings';
     }
   });
 

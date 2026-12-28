@@ -6,7 +6,15 @@
 <meta name="theme-color" content="#000000" />
 <title>Trim &amp; Merge - Helium Tools</title>
 <meta name="description" content="Trim, reorder, and join video or audio clips in your browser. Per-clip In/Out sliders, constrained preview scrubber, and local FFmpeg export to MP4, WebM, MP3, or WAV." />
-<link rel="canonical" href="https://helium-tools.pages.dev/trim-merge.html" />
+<link rel="canonical" href="https://helium-tools.pages.dev/trim-merge" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Trim &amp; Merge - Helium Tools" />
+<meta property="og:description" content="Trim, reorder, and join video or audio clips in your browser. Per-clip In/Out sliders, constrained preview scrubber, and local FFmpeg export to MP4, WebM, MP3, or WAV." />
+<meta property="og:url" content="https://helium-tools.pages.dev/trim-merge" />
+<meta property="og:site_name" content="Helium Tools" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Trim &amp; Merge - Helium Tools" />
+<meta name="twitter:description" content="Trim, reorder, and join video or audio clips in your browser. Per-clip In/Out sliders, constrained preview scrubber, and local FFmpeg export to MP4, WebM, MP3, or WAV." />
 <link rel="icon" type="image/png" href="./shared/logo.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,7 +23,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" /></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block" />
-<link rel="stylesheet" href="./shared/studio.css?v=20261227o" />
+<link rel="stylesheet" href="./shared/studio.css?v=20261228a" />
 <style>
   .tm-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
   .tm-side { position: sticky; top: 66px; min-width: 0; }
@@ -129,6 +137,7 @@
 </style>
 </head>
 <body>
+<noscript><main style="max-width:720px;margin:48px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.6;"><h1>Trim &amp; Merge</h1><p>Trim, reorder, and join video or audio clips in your browser. Per-clip In/Out sliders, constrained preview scrubber, and local FFmpeg export to MP4, WebM, MP3, or WAV.</p><p><a href="https://helium-tools.pages.dev/explore">Browse all Helium Tools</a></p></main></noscript>
 <div id="ht-app">
   <!-- Dropzone -->
   <div id="dropCard" class="ht-card">
@@ -179,7 +188,10 @@
           </button>
           <span class="tm-time tabular"><span id="curTime">0:00.0</span><span class="tm-time-sep">/</span><span id="clipDur">0:00.0</span></span>
           <label class="tm-check" for="loopToggle">
-            <input type="checkbox" id="loopToggle" />
+            <span class="uiv-glass-check" style="font-size:13px">
+              <input type="checkbox" id="loopToggle" />
+              <span class="uiv-glass-mark"></span>
+            </span>
             <span>Loop trimmed section</span>
           </label>
         </div>
@@ -274,7 +286,8 @@
   </div>
 </div>
 
-<script src="./shared/shell.js?v=20261227o"></script>
+<script src="./shared/shell.js?v=20261228a"></script>
+<script src="./shared/ai-bridge.js?v=20261227p"></script>
 <script src="./shared/ffmpeg-helper.js?v=20261226b"></script>
 <script>
 (() => {
@@ -1412,6 +1425,54 @@
   updateActiveUi();
   updateExportSummary();
   updateExportState();
+
+  if (window.HeliumAI) {
+    window.HeliumAI.init('trim-merge', {
+      slug: '/trim-merge',
+      apply(cfg) {
+        if (!cfg || typeof cfg !== 'object') return;
+        if (cfg.mode === 'single' || cfg.mode === 'join') {
+          state.mode = cfg.mode;
+        }
+        if (typeof cfg.loop === 'boolean') {
+          state.loop = cfg.loop;
+          loopToggle.checked = cfg.loop;
+        }
+        const f = cfg.format || cfg.fmt;
+        if (f && state.kind && FORMATS[state.kind] && FORMATS[state.kind].includes(f)) {
+          state.fmt = f;
+        }
+        const clip = activeClip();
+        if (clip) {
+          if (cfg.inSec != null && isFinite(Number(cfg.inSec))) {
+            clip.inSec = clamp(Number(cfg.inSec), 0, Math.max(0, clip.outSec - MIN_KEEP));
+          }
+          if (cfg.outSec != null && isFinite(Number(cfg.outSec))) {
+            clip.outSec = clamp(Number(cfg.outSec), Math.min(clip.duration, clip.inSec + MIN_KEEP), clip.duration);
+          }
+          syncClipCard(clip);
+        }
+        syncFormatUI();
+        updateActiveUi();
+        updateExportSummary();
+        updateExportState();
+      },
+      capture() {
+        const clip = activeClip();
+        return {
+          mode: state.mode,
+          format: state.fmt || 'mp4',
+          loop: state.loop,
+          clipsCount: state.clips.length,
+          inSec: clip ? Number(clip.inSec.toFixed(2)) : 0,
+          outSec: clip ? Number(clip.outSec.toFixed(2)) : 0
+        };
+      },
+      describe(s) {
+        return `Trim & Merge (mode ${s.mode}, format ${s.format}, loop ${s.loop ? 'on' : 'off'}, ${s.clipsCount} clips)`;
+      }
+    });
+  }
 })();
 </script>
 </body>

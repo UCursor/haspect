@@ -6,7 +6,15 @@
 <meta name="theme-color" content="#000000" />
 <title>GIF Maker - Helium Tools</title>
 <meta name="description" content="Turn any video clip into a palette-optimized looping GIF right in your browser. Pick a range, set width and FPS, choose Forward, Reverse or Boomerang, and download instantly - zero uploads." />
-<link rel="canonical" href="https://helium-tools.pages.dev/gif-maker.html" />
+<link rel="canonical" href="https://helium-tools.pages.dev/gif-maker" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="GIF Maker - Helium Tools" />
+<meta property="og:description" content="Turn any video clip into a palette-optimized looping GIF right in your browser. Pick a range, set width and FPS, choose Forward, Reverse or Boomerang, and download instantly - zero uploads." />
+<meta property="og:url" content="https://helium-tools.pages.dev/gif-maker" />
+<meta property="og:site_name" content="Helium Tools" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="GIF Maker - Helium Tools" />
+<meta name="twitter:description" content="Turn any video clip into a palette-optimized looping GIF right in your browser. Pick a range, set width and FPS, choose Forward, Reverse or Boomerang, and download instantly - zero uploads." />
 <link rel="icon" type="image/png" href="./shared/logo.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,7 +23,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" /></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block" />
-<link rel="stylesheet" href="./shared/studio.css?v=20261227o" />
+<link rel="stylesheet" href="./shared/studio.css?v=20261228a" />
 <style>
   .gm-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
   .gm-side { position: sticky; top: 66px; min-width: 0; }
@@ -81,6 +89,8 @@
   .gm-engine-note { display: flex; align-items: flex-start; gap: 7px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; line-height: 1.45; }
   .gm-engine-note .ms { flex-shrink: 0; margin-top: 1px; color: var(--ink2); }
   .gm-side .ht-seg button:disabled { opacity: 0.42; cursor: not-allowed; }
+  .gm-preset-strip { display: flex; flex-wrap: wrap; gap: 6px; }
+  .gm-preset-btn.active { background: #ffffff; color: #000000; border-color: #ffffff; }
 
   /* Result */
   .gm-res-title { display: inline-flex; align-items: center; gap: 6px; }
@@ -109,6 +119,7 @@
 </style>
 </head>
 <body>
+<noscript><main style="max-width:720px;margin:48px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.6;"><h1>GIF Maker</h1><p>Turn any video clip into a palette-optimized looping GIF right in your browser. Pick a range, set width and FPS, choose Forward, Reverse or Boomerang, and download instantly - zero uploads.</p><p><a href="https://helium-tools.pages.dev/explore">Browse all Helium Tools</a></p></main></noscript>
 <div id="ht-app">
   <!-- Dropzone -->
   <div id="dropCard" class="ht-card">
@@ -221,8 +232,19 @@
       <h2 class="ht-card-title" style="margin-bottom:12px"><span class="ms sm">tune</span>GIF settings</h2>
 
       <div class="ht-field">
+        <div class="ht-label-row"><span>Quick GIF presets</span><span class="gm-val" id="presetHint">One click</span></div>
+        <div class="gm-preset-strip" id="presetStrip" role="group" aria-label="Quick GIF presets">
+          <button type="button" class="btn btn-xs gm-preset-btn" data-preset="discord-emoji">Discord Emoji 128px</button>
+          <button type="button" class="btn btn-xs gm-preset-btn" data-preset="reaction-loop">Reaction Loop 480px</button>
+          <button type="button" class="btn btn-xs gm-preset-btn" data-preset="crisp-demo">Crisp Demo 640px</button>
+          <button type="button" class="btn btn-xs gm-preset-btn" data-preset="boomerang-loop">Boomerang Loop</button>
+        </div>
+      </div>
+
+      <div class="ht-field">
         <div class="ht-label-row"><span>Width</span><span class="gm-val" id="widthHint">480 px wide</span></div>
         <div class="ht-seg" id="widthSeg" role="group" aria-label="GIF width in pixels">
+          <button type="button" data-w="128">128</button>
           <button type="button" data-w="320">320</button>
           <button type="button" data-w="480">480</button>
           <button type="button" data-w="640">640</button>
@@ -245,11 +267,29 @@
         </div>
       </div>
 
+      <div class="ht-field">
+        <div class="ht-label-row"><span>Palette colors</span><span class="gm-val" id="colorsVal">256</span></div>
+        <div class="ht-seg" id="colorsSeg" role="group" aria-label="GIF palette colors">
+          <button type="button" data-colors="128">128</button>
+          <button type="button" data-colors="256">256</button>
+        </div>
+      </div>
+
+      <div class="ht-field">
+        <label class="uiv-switch" style="justify-content:space-between;width:100%;">
+          <input type="checkbox" id="ditherToggle" checked />
+          <span class="uiv-switch-slider"></span>
+          <span style="margin-left:auto;">Dither palette (smoother gradients)</span>
+        </label>
+      </div>
+
       <div class="gm-readout" aria-live="polite">
         <div><span>Selection start</span><strong id="sumStart">-</strong></div>
         <div><span>Selection end</span><strong id="sumEnd">-</strong></div>
         <div><span>Selection duration</span><strong id="sumDur">-</strong></div>
         <div><span>Estimated frames</span><strong id="sumFrames">-</strong></div>
+        <div><span>Palette</span><strong id="sumColors">256 colors</strong></div>
+        <div><span>Dithering</span><strong id="sumDither">On</strong></div>
       </div>
 
       <div class="gm-note" id="sumNote" hidden>
@@ -277,7 +317,8 @@
   </div>
 </div>
 
-<script src="./shared/shell.js?v=20261227o"></script>
+<script src="./shared/shell.js?v=20261228a"></script>
+<script src="./shared/ai-bridge.js?v=20261227p"></script>
 <script src="./shared/ffmpeg-helper.js?v=20261226b"></script>
 <script>
 (() => {
@@ -336,7 +377,7 @@
   const fmtSec = HeliumShell.fmtTime;
 
   const MIN_RANGE = 0.1;
-  const WIDTHS = [320, 480, 640, 800];
+  const WIDTHS = [128, 320, 480, 640, 800];
   const MODES = {
     forward:   { label: 'Forward',   hint: 'Start → End' },
     reverse:   { label: 'Reverse',   hint: 'End → Start' },
@@ -349,6 +390,7 @@
     url: '', duration: 0, srcW: 0, srcH: 0,
     start: 0, end: 0,
     outW: 480, fps: 15, mode: 'forward',
+    dither: true, colors: 256, preset: '',
     loading: false, busy: false,
     scrubbing: false, pendingSeek: null, pendingPlay: false,
     resultUrl: '', resultBlob: null, resultName: ''
@@ -406,8 +448,18 @@
   const progPct = $('progPct');
   const progFill = $('progFill');
   const errBox = $('errBox');
+  const presetStrip = $('presetStrip');
+  const presetHint = $('presetHint');
+  const presetBtns = presetStrip ? Array.from(presetStrip.querySelectorAll('[data-preset]')) : [];
+  const colorsSeg = $('colorsSeg');
+  const colorsButtons = colorsSeg ? Array.from(colorsSeg.querySelectorAll('button')) : [];
+  const colorsVal = $('colorsVal');
+  const ditherToggle = $('ditherToggle');
+  const sumColors = $('sumColors');
+  const sumDither = $('sumDither');
 
   let progHideTimer = 0;
+  let pendingAiState = null;
 
   // ---------- Progress & error helpers ----------
   function setProgress(pct, label) {
@@ -504,6 +556,49 @@
     updateExportState();
   }
 
+  // ---------- Quick GIF presets ----------
+  const GIF_PRESETS = {
+    'discord-emoji':  { label: 'Discord Emoji 128px',   width: 128, fps: 10, mode: 'forward',   dither: true, colors: 128 },
+    'reaction-loop':  { label: 'Reaction Loop 480px',   width: 480, fps: 15, mode: 'forward',   dither: true, colors: 256 },
+    'crisp-demo':     { label: 'Crisp Demo 640px',      width: 640, fps: 20, mode: 'forward',   dither: true, colors: 256 },
+    'boomerang-loop': { label: 'Boomerang Loop',        width: 480, fps: 15, mode: 'boomerang', dither: true, colors: 256 }
+  };
+  function normalizeGifPreset(raw) {
+    const v = String(raw == null ? '' : raw).toLowerCase().trim().replace(/\s+/g, '-');
+    if (!v || v === 'custom' || v === 'none') return '';
+    if (GIF_PRESETS[v]) return v;
+    if (v.includes('emoji') || v.includes('discord')) return 'discord-emoji';
+    if (v.includes('reaction')) return 'reaction-loop';
+    if (v.includes('crisp') || v.includes('demo')) return 'crisp-demo';
+    if (v.includes('boomerang')) return 'boomerang-loop';
+    return '';
+  }
+  function syncPresetUI() {
+    const active = state.preset || '';
+    presetBtns.forEach(b => b.classList.toggle('active', b.dataset.preset === active));
+    if (presetHint) presetHint.textContent = active && GIF_PRESETS[active] ? GIF_PRESETS[active].label : 'One click';
+  }
+  function applyGifPreset(rawId, opts) {
+    const id = normalizeGifPreset(rawId);
+    if (!id || controlsLocked()) return false;
+    const p = GIF_PRESETS[id];
+    state.outW = p.width;
+    state.fps = p.fps;
+    state.mode = p.mode;
+    state.dither = p.dither;
+    state.colors = p.colors;
+    state.preset = id;
+    fpsRange.value = String(p.fps);
+    errBox.hidden = true;
+    refreshAllUi();
+    invalidateResult();
+    if (opts && opts.announce) HeliumShell.toast(`Preset applied: ${p.label}`);
+    return true;
+  }
+  function clearGifPreset() {
+    if (state.preset) state.preset = '';
+  }
+
   // ---------- Settings, range & summary UI ----------
   function syncRangeUI() {
     const dur = Math.max(0.001, state.duration || 0);
@@ -528,6 +623,12 @@
     fpsVal.textContent = `${state.fps} fps`;
     modeButtons.forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
     modeHint.textContent = MODES[state.mode].hint;
+    colorsButtons.forEach(b => b.classList.toggle('active', Number(b.dataset.colors) === state.colors));
+    if (colorsVal) colorsVal.textContent = String(state.colors);
+    if (ditherToggle) ditherToggle.checked = Boolean(state.dither);
+    if (sumColors) sumColors.textContent = `${state.colors} colors`;
+    if (sumDither) sumDither.textContent = state.dither ? 'On' : 'Off';
+    syncPresetUI();
     if (!has) {
       sumStart.textContent = '-';
       sumEnd.textContent = '-';
@@ -575,6 +676,9 @@
     fpsRange.disabled = locked;
     widthButtons.forEach(b => { b.disabled = locked; });
     modeButtons.forEach(b => { b.disabled = locked; });
+    colorsButtons.forEach(b => { b.disabled = locked; });
+    presetBtns.forEach(b => { b.disabled = locked; });
+    if (ditherToggle) ditherToggle.disabled = locked;
   }
 
   function refreshAllUi() {
@@ -587,6 +691,7 @@
   function setOutWidth(w) {
     if (controlsLocked()) return;
     if (!WIDTHS.includes(w) || w === state.outW) return;
+    clearGifPreset();
     state.outW = w;
     errBox.hidden = true;
     updateSummary();
@@ -597,6 +702,7 @@
   fpsRange.addEventListener('input', () => {
     if (controlsLocked()) return;
     state.fps = clamp(Math.round(Number(fpsRange.value) || 15), 8, 24);
+    clearGifPreset();
     errBox.hidden = true;
     updateSummary();
     invalidateResult();
@@ -605,12 +711,33 @@
   function setMode(mode) {
     if (controlsLocked()) return;
     if (!MODES[mode] || mode === state.mode) return;
+    clearGifPreset();
     state.mode = mode;
     errBox.hidden = true;
     updateSummary();
     invalidateResult();
   }
   modeButtons.forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+  colorsButtons.forEach(b => b.addEventListener('click', () => {
+    if (controlsLocked()) return;
+    const c = Number(b.dataset.colors) === 128 ? 128 : 256;
+    if (c === state.colors) return;
+    clearGifPreset();
+    state.colors = c;
+    errBox.hidden = true;
+    updateSummary();
+    invalidateResult();
+  }));
+
+  if (ditherToggle) ditherToggle.addEventListener('change', () => {
+    if (controlsLocked()) return;
+    clearGifPreset();
+    state.dither = Boolean(ditherToggle.checked);
+    errBox.hidden = true;
+    updateSummary();
+    invalidateResult();
+  });
 
   // ---------- Selection range & preview transport ----------
   function pausePreview() {
@@ -937,6 +1064,7 @@
       activeMeta.textContent = `${fmtSec(state.duration)} · ${dims}${HeliumShell.fmtBytes(state.size)}`;
       refreshAllUi();
       updateTransport(0);
+      if (pendingAiState) { const p = pendingAiState; pendingAiState = null; applyAiState(p, { fromLoad: true }); }
       HeliumShell.toast(`Loaded ${shortText(name, 40)} · ${fmtSec(state.duration)}`);
     } catch (err) {
       state.loading = false;
@@ -951,24 +1079,27 @@
   // ---------- FFmpeg GIF command builder ----------
   const S3 = t => (Math.round(clamp(Number(t) || 0, 0, 1e7) * 1000) / 1000).toFixed(3);
 
-  function buildGifGraph(fps, width, mode) {
+  function buildGifGraph(fps, width, mode, dither, colors) {
     const base = `fps=${fps},scale=${width}:-2:flags=lanczos`;
+    const maxColors = Number(colors) === 128 ? 128 : 256;
+    const palGen = `palettegen=max_colors=${maxColors}`;
+    const palUse = dither === false ? 'paletteuse' : 'paletteuse=dither=floyd_steinberg';
     if (mode === 'reverse') {
-      return `${base},reverse,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse[out]`;
+      return `${base},reverse,split[s0][s1];[s0]${palGen}[p];[s1][p]${palUse}[out]`;
     }
     if (mode === 'boomerang') {
-      return `${base},split=2[fw][rv];[rv]reverse[rvr];[fw][rvr]concat=n=2:v=1:a=0[looped];[looped]split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse[out]`;
+      return `${base},split=2[fw][rv];[rv]reverse[rvr];[fw][rvr]concat=n=2:v=1:a=0[looped];[looped]split[s0][s1];[s0]${palGen}[p];[s1][p]${palUse}[out]`;
     }
-    return `${base},split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse[out]`;
+    return `${base},split[s0][s1];[s0]${palGen}[p];[s1][p]${palUse}[out]`;
   }
 
-  function buildGifArgs(start, dur, fps, width, mode, inName, outName) {
+  function buildGifArgs(start, dur, fps, width, mode, inName, outName, dither, colors) {
     return [
       '-y',
       '-ss', S3(start),
       '-t', S3(dur),
       '-i', inName,
-      '-filter_complex', buildGifGraph(fps, width, mode),
+      '-filter_complex', buildGifGraph(fps, width, mode, dither, colors),
       '-map', '[out]',
       '-loop', '0',
       '-an',
@@ -1028,7 +1159,7 @@
 
       setProgress(8, `Rendering ${frames} frames at ${fps} fps (${modeLabel.toLowerCase()})…`);
       logs.length = 0;
-      const args = buildGifArgs(start, dur, fps, outW, mode, inName, outName);
+      const args = buildGifArgs(start, dur, fps, outW, mode, inName, outName, state.dither, state.colors);
       const code = await ff.exec(args);
       if (typeof code === 'number' && code !== 0) {
         throw new Error(extractFFmpegError(logs) || `FFmpeg exited with code ${code}.`);
@@ -1048,7 +1179,7 @@
       const filename = `${state.base}_${tag}${outW}px_${fps}fps.gif`;
       const outH = estOutHeight();
       const dimsTxt = outH ? `${outW}×${outH} px` : `${outW} px wide`;
-      const statsText = `${HeliumShell.fmtBytes(blob.size)} · ${dimsTxt} · ${fps} fps · ${modeLabel} · ${fmtSec(loopDur)} loop · ≈${frames} frames`;
+      const statsText = `${HeliumShell.fmtBytes(blob.size)} · ${dimsTxt} · ${fps} fps · ${modeLabel} · ${fmtSec(loopDur)} loop · ≈${frames} frames · ${state.colors} colors${state.dither ? ' · dithered' : ''}`;
       setProgress(100, 'GIF ready');
       showResult(blob, filename, statsText);
       ok = true;
@@ -1093,8 +1224,87 @@
     if (file) loadFile(file);
   });
 
+  // ---------- HeliumAI bidirectional co-editing ----------
+  function snapWidth(w) {
+    let best = WIDTHS[0], bestDiff = Infinity;
+    for (const cand of WIDTHS) { const d = Math.abs(cand - w); if (d < bestDiff) { bestDiff = d; best = cand; } }
+    return best;
+  }
+  function parseBool(v) { return v === true || v === 'true' || v === 1 || v === '1' || v === 'on'; }
+  function applyAiState(obj, opts) {
+    if (!obj || typeof obj !== 'object') return;
+    if (controlsLocked() && !(opts && opts.fromLoad)) { pendingAiState = { ...(pendingAiState || {}), ...obj }; return; }
+    const pick = (...keys) => { for (const k of keys) if (obj[k] !== undefined && obj[k] !== null && obj[k] !== '') return obj[k]; return undefined; };
+    let explicit = false;
+    const presetId = normalizeGifPreset(pick('preset', 'gifPreset', 'platformPreset'));
+    if (presetId) applyGifPreset(presetId, {});
+    const wRaw = pick('width', 'outW');
+    if (wRaw !== undefined && Number.isFinite(Number(wRaw))) { state.outW = snapWidth(Number(wRaw)); explicit = true; }
+    const fpsRaw = pick('fps', 'frameRate');
+    if (fpsRaw !== undefined && Number.isFinite(Number(fpsRaw))) { state.fps = clamp(Math.round(Number(fpsRaw)), 8, 24); explicit = true; }
+    let modeRaw = pick('mode', 'playback');
+    if (modeRaw !== undefined) {
+      let m = String(modeRaw).toLowerCase().trim();
+      if (m === 'pingpong' || m === 'ping-pong') m = 'boomerang';
+      if (MODES[m]) { state.mode = m; explicit = true; }
+    }
+    const dRaw = pick('dither', 'dithering');
+    if (dRaw !== undefined) { state.dither = parseBool(dRaw); explicit = true; }
+    const cRaw = pick('colors', 'paletteColors', 'palette', 'maxColors');
+    if (cRaw !== undefined && Number.isFinite(Number(cRaw))) { state.colors = Number(cRaw) <= 192 ? 128 : 256; explicit = true; }
+    if (explicit) clearGifPreset();
+    fpsRange.value = String(state.fps);
+    const startRaw = pick('start', 'startTime', 'from');
+    const endRaw = pick('end', 'endTime', 'to');
+    if (state.file && state.duration > 0 && (startRaw !== undefined || endRaw !== undefined)) {
+      const minR = minRangeNow();
+      const ns = startRaw !== undefined && Number.isFinite(Number(startRaw)) ? Number(startRaw) : state.start;
+      const ne = endRaw !== undefined && Number.isFinite(Number(endRaw)) ? Number(endRaw) : state.end;
+      state.start = clamp(ns, 0, Math.max(0, state.duration - minR));
+      state.end = clamp(ne, Math.min(state.duration, state.start + minR), state.duration);
+      if (state.end - state.start < minR) state.end = Math.min(state.duration, state.start + minR);
+    }
+    errBox.hidden = true;
+    refreshAllUi();
+    invalidateResult();
+    if (state.file && state.duration > 0 && (startRaw !== undefined || endRaw !== undefined)) {
+      pausePreview();
+      seekPreview(state.start);
+    }
+    if (!state.file) pendingAiState = { ...(pendingAiState || {}), ...obj };
+  }
+  function captureAiState() {
+    const r3 = v => Math.round((Number(v) || 0) * 1000) / 1000;
+    return {
+      tool: 'gif-maker',
+      mode: state.mode,
+      fps: state.fps,
+      width: state.outW,
+      start: r3(state.start),
+      end: r3(state.end),
+      dither: Boolean(state.dither),
+      colors: state.colors,
+      preset: state.preset || '',
+      loop: true
+    };
+  }
+  function describeAiState(st) {
+    const c = st && typeof st === 'object' && st.mode ? st : captureAiState();
+    const parts = [];
+    if (c.preset && GIF_PRESETS[c.preset]) parts.push(GIF_PRESETS[c.preset].label);
+    parts.push(`GIF ${c.width}px at ${c.fps} fps`);
+    parts.push(MODES[c.mode] ? MODES[c.mode].label : String(c.mode || 'Forward'));
+    if (state.file) parts.push(`${fmtSec(c.start)} to ${fmtSec(c.end)}`);
+    parts.push(`${c.colors} colors`);
+    parts.push(c.dither ? 'dither on' : 'dither off');
+    return parts.join(', ');
+  }
+
+  presetBtns.forEach(b => b.addEventListener('click', () => applyGifPreset(b.dataset.preset, { announce: true })));
+
   // Initial state
   refreshAllUi();
+  if (window.HeliumAI) HeliumAI.init('gif-maker', { apply: applyAiState, capture: captureAiState, describe: describeAiState });
 })();
 </script>
 </body>

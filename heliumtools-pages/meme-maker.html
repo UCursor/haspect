@@ -1,0 +1,1659 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="theme-color" content="#070917" />
+<title>Meme &amp; Sticker Studio - Helium Tools</title>
+<meta name="description" content="Create classic memes, modern white-header social posts, 2-panel and 4-panel reaction grids, and crisp white-outline die-cut stickers for WhatsApp, Telegram, Discord, and thumbnails. 100% local in your browser." />
+<link rel="canonical" href="https://helium-tools.pages.dev/meme-maker" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Meme &amp; Sticker Studio - Helium Tools" />
+<meta property="og:description" content="Create classic memes, modern white-header social posts, 2-panel and 4-panel reaction grids, and crisp white-outline die-cut stickers for WhatsApp, Telegram, Discord, and thumbnails. 100% local in your browser." />
+<meta property="og:url" content="https://helium-tools.pages.dev/meme-maker" />
+<meta property="og:site_name" content="Helium Tools" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Meme &amp; Sticker Studio - Helium Tools" />
+<meta name="twitter:description" content="Create classic memes, modern white-header social posts, 2-panel and 4-panel reaction grids, and crisp white-outline die-cut stickers for WhatsApp, Telegram, Discord, and thumbnails. 100% local in your browser." />
+<link rel="icon" type="image/png" href="./shared/logo.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bricolage+Grotesque:wght@500;600;700;800&family=Cairo:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" />
+<link rel="stylesheet" href="./shared/studio.css?v=20261228a" />
+<style>
+  .mm-stage-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+  .mm-inspector-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+  .mm-stage-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .mm-mode-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .mm-mode-seg {
+    flex: 1;
+    min-width: 280px;
+  }
+  .mm-canvas-wrap {
+    position: relative;
+    width: 100%;
+    border-radius: var(--r-md);
+    border: 1px solid var(--line);
+    padding: 16px;
+    min-height: 380px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background-color: #0b0e1e;
+    background-image:
+      linear-gradient(45deg, rgba(255,255,255,0.06) 25%, transparent 25%),
+      linear-gradient(-45deg, rgba(255,255,255,0.06) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.06) 75%),
+      linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.06) 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    touch-action: none;
+  }
+  :root[data-theme="light"] .mm-canvas-wrap {
+    background-color: #dde2f6;
+    background-image:
+      linear-gradient(45deg, rgba(12,18,64,0.06) 25%, transparent 25%),
+      linear-gradient(-45deg, rgba(12,18,64,0.06) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, rgba(12,18,64,0.06) 75%),
+      linear-gradient(-45deg, transparent 75%, rgba(12,18,64,0.06) 75%);
+  }
+  .mm-canvas-wrap.drag-over {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+  .mm-canvas-wrap canvas {
+    display: block;
+    max-width: 100%;
+    max-height: 62vh;
+    width: auto;
+    height: auto;
+    border-radius: 6px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .mm-canvas-wrap canvas.can-drag { cursor: grab; }
+  .mm-canvas-wrap canvas.is-dragging { cursor: grabbing; }
+  .mm-canvas-wrap canvas.eyedropper { cursor: crosshair; }
+
+  .mm-stage-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .mm-hint {
+    font-size: 11.5px;
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .mm-actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  /* Starter templates */
+  .mm-starters {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .mm-starter-btn {
+    padding: 8px;
+    border-radius: var(--r-md);
+    border: 1px solid var(--line);
+    background: var(--ctrl);
+    color: var(--ink2);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 600;
+    transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
+  }
+  .mm-starter-btn:hover {
+    border-color: var(--accent-line);
+    color: var(--ink);
+    transform: translateY(-1px);
+  }
+  .mm-starter-btn.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+  .mm-starter-swatch {
+    width: 100%;
+    height: 32px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+
+  /* Panel cards for 2/4 panel mode */
+  .mm-panel-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    margin-bottom: 10px;
+  }
+  .mm-panel-tab {
+    height: 28px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: var(--ctrl);
+    color: var(--ink2);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .mm-panel-tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* Inspector helpers */
+  .mm-color-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .mm-color-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+    border-radius: var(--r-md);
+    border: 1px solid var(--line);
+    background: var(--ctrl);
+    height: 34px;
+  }
+  .mm-color-box input[type="color"] {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 1px solid var(--line2);
+    border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .mm-color-box span {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink2);
+    text-transform: uppercase;
+  }
+  .mm-textarea {
+    width: 100%;
+    min-height: 54px;
+    padding: 8px 10px;
+    border-radius: var(--r-md);
+    border: 1px solid var(--line);
+    background: var(--ctrl);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 12.5px;
+    line-height: 1.35;
+    resize: vertical;
+    outline: none;
+  }
+  .mm-textarea:focus {
+    border-color: var(--accent);
+    background: var(--surface2);
+  }
+  .mm-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--ink2);
+  }
+  .mm-toggle-row:last-child { border-bottom: 0; padding-bottom: 0; }
+  .mm-check-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 8px;
+    padding-top: 6px;
+  }
+  .mm-check-grid .uiv-glass-check {
+    font-size: 12px;
+    color: var(--ink2);
+    gap: 8px;
+  }
+  .mm-check-grid .uiv-glass-mark {
+    width: 1.35em;
+    height: 1.35em;
+  }
+  .mm-export-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .mm-note {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.4;
+    margin: 0;
+  }
+  .mm-divider {
+    height: 1px;
+    background: var(--line);
+    margin: 10px 0;
+  }
+  @media (max-width: 960px) {
+    .mm-starters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 600px) {
+    .mm-starters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .mm-export-grid { grid-template-columns: 1fr; }
+    .mm-canvas-wrap { min-height: 280px; padding: 10px; }
+  }
+</style>
+</head>
+<body>
+<noscript><main style="max-width:720px;margin:48px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.6;"><h1>Meme &amp; Sticker Studio</h1><p>Create classic memes, modern white-header social posts, 2-panel and 4-panel reaction grids, and crisp white-outline die-cut stickers for WhatsApp, Telegram, Discord, and thumbnails. 100% local in your browser.</p><p><a href="https://helium-tools.pages.dev/explore">Browse all Helium Tools</a></p></main></noscript>
+<div id="ht-app">
+  <div class="ht-workspace">
+    <!-- Main Stage Column -->
+    <div class="mm-stage-col">
+      <div class="ht-card mm-stage-card">
+        <div class="mm-mode-bar">
+          <div class="ht-seg mm-mode-seg" id="mmModeSeg" role="tablist" aria-label="Studio mode">
+            <button type="button" data-mode="classic" class="active" role="tab">Classic</button>
+            <button type="button" data-mode="header" role="tab">Header</button>
+            <button type="button" data-mode="grid" role="tab">2/4 Panel</button>
+            <button type="button" data-mode="sticker" role="tab">Sticker</button>
+          </div>
+          <span class="ht-pill" id="mmDimPill"><span class="ms sm">aspect_ratio</span>1080x1080</span>
+        </div>
+
+        <div class="mm-canvas-wrap" id="mmDropZone" title="Drop an image here or click Upload">
+          <canvas id="mmCanvas" width="1080" height="1080"></canvas>
+        </div>
+
+        <div class="mm-stage-foot">
+          <span class="mm-hint" id="mmHint">
+            <span class="ms sm">open_with</span>Drag Top or Bottom text directly on canvas. Drop or paste (Ctrl+V) any image.
+          </span>
+          <div class="mm-actions-row">
+            <button type="button" class="btn btn-xs" id="mmUploadBtn"><span class="ms sm">add_photo_alternate</span>Upload Image</button>
+            <button type="button" class="btn btn-xs" id="mmPasteBtn" title="Paste image from clipboard"><span class="ms sm">content_paste</span>Paste</button>
+            <button type="button" class="btn btn-xs btn-ghost" id="mmResetPosBtn" title="Reset text positions"><span class="ms sm">restart_alt</span>Reset</button>
+            <input type="file" id="mmFileInput" accept="image/*" hidden />
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Starter Canvases -->
+      <div class="ht-card">
+        <div class="ht-card-title">
+          <span>Quick Starter Canvases &amp; Samples</span>
+          <span class="tabular" id="mmMediaLbl">Starter template</span>
+        </div>
+        <div class="mm-starters" id="mmStarters">
+          <button type="button" class="mm-starter-btn active" data-starter="cobalt">
+            <span class="mm-starter-swatch" style="background:linear-gradient(135deg,#1e2968,#5668ff,#0e122b)">🚀</span>
+            <span>Cobalt Glow</span>
+          </button>
+          <button type="button" class="mm-starter-btn" data-starter="sunset">
+            <span class="mm-starter-swatch" style="background:linear-gradient(135deg,#ff512f,#f09819)">🔥</span>
+            <span>Hot Take</span>
+          </button>
+          <button type="button" class="mm-starter-btn" data-starter="dark">
+            <span class="mm-starter-swatch" style="background:linear-gradient(135deg,#111827,#020617)">💎</span>
+            <span>Dark Studio</span>
+          </button>
+          <button type="button" class="mm-starter-btn" data-starter="matrix">
+            <span class="mm-starter-swatch" style="background:linear-gradient(135deg,#064e3b,#10b981)">💻</span>
+            <span>Dev Humor</span>
+          </button>
+          <button type="button" class="mm-starter-btn" data-starter="sticker-demo">
+            <span class="mm-starter-swatch" style="background:repeating-conic-gradient(#1f2937 0% 25%,#111827 0% 50%) 50%/12px 12px">⚡</span>
+            <span>Cutout Demo</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Inspector Column -->
+    <div class="mm-inspector-col">
+      <div class="ht-card">
+        <div class="ht-card-title">
+          <span id="mmInspectorTitle">Classic Meme Controls</span>
+          <button type="button" class="btn btn-ghost btn-xs" id="mmShareBtn" title="Copy live editable AI link"><span class="ms sm">link</span>Share</button>
+        </div>
+
+        <!-- Mode Pane: Classic -->
+        <div id="mmPaneClassic">
+          <div class="ht-field">
+            <label class="ht-label-row" for="mmTopText"><span>Top Caption</span></label>
+            <textarea class="mm-textarea" id="mmTopText" placeholder="Top text...">WHEN IT COMPILES</textarea>
+          </div>
+          <div class="ht-field">
+            <label class="ht-label-row" for="mmBotText"><span>Bottom Caption</span></label>
+            <textarea class="mm-textarea" id="mmBotText" placeholder="Bottom text...">ON THE FIRST TRY</textarea>
+          </div>
+          <div class="ht-row">
+            <div class="ht-field">
+              <label class="ht-label-row" for="mmFont"><span>Font</span></label>
+              <select class="ht-select" id="mmFont">
+                <option value="Anton">Anton / Impact</option>
+                <option value="Bricolage Grotesque">Bricolage Grotesque</option>
+                <option value="Inter">Inter Bold</option>
+                <option value="Cairo">Cairo (Arabic RTL)</option>
+                <option value="JetBrains Mono">JetBrains Mono</option>
+              </select>
+            </div>
+            <div class="ht-field">
+              <div class="ht-label-row"><span>Size</span><span class="tabular" id="mmFontSizeVal">78px</span></div>
+              <input type="range" class="ht-range" id="mmFontSize" min="28" max="140" step="2" value="78" />
+            </div>
+          </div>
+          <div class="ht-field">
+            <div class="ht-label-row"><span>Text &amp; Outline Colors</span></div>
+            <div class="mm-color-row">
+              <label class="mm-color-box"><input type="color" id="mmTextColor" value="#ffffff" /><span id="mmTextHex">#FFFFFF</span></label>
+              <label class="mm-color-box"><input type="color" id="mmStrokeColor" value="#000000" /><span id="mmStrokeHex">#000000</span></label>
+            </div>
+          </div>
+          <div class="ht-field">
+            <div class="ht-label-row"><span>Outline Thickness</span><span class="tabular" id="mmStrokeVal">12px</span></div>
+            <input type="range" class="ht-range" id="mmStrokeW" min="0" max="28" step="1" value="12" />
+          </div>
+          <div class="mm-toggle-row">
+            <span>UPPERCASE Text</span>
+            <label class="uiv-switch" aria-label="Uppercase text">
+              <input type="checkbox" id="mmUpper" checked />
+              <span class="uiv-switch-slider"></span>
+            </label>
+          </div>
+          <div class="mm-check-grid">
+            <label class="uiv-glass-check">
+              <input type="checkbox" id="mmShadow" checked />
+              <span class="uiv-glass-mark"></span>
+              <span>Drop Shadow</span>
+            </label>
+            <label class="uiv-glass-check">
+              <input type="checkbox" id="mmRtl" />
+              <span class="uiv-glass-mark"></span>
+              <span>Arabic / RTL</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Mode Pane: Modern White Header -->
+        <div id="mmPaneHeader" hidden>
+          <div class="ht-field">
+            <label class="ht-label-row" for="mmHeaderText"><span>Header Caption (Emoji Ready)</span></label>
+            <textarea class="mm-textarea" id="mmHeaderText" style="min-height:76px;" placeholder="Write a punchy caption...">Me opening the editor to fix a "2-minute typo" and refactoring the whole app instead:</textarea>
+          </div>
+          <div class="ht-field">
+            <label class="ht-label-row" for="mmHeaderHandle"><span>Optional Author / Handle</span></label>
+            <input type="text" class="ht-input" id="mmHeaderHandle" value="@heliumcreator" placeholder="@handle" />
+          </div>
+          <div class="ht-field">
+            <div class="ht-label-row"><span>Header Card Theme</span></div>
+            <div class="ht-seg" id="mmHeaderThemeSeg">
+              <button type="button" data-htheme="white" class="active">White</button>
+              <button type="button" data-htheme="dark">Dark</button>
+              <button type="button" data-htheme="accent">Cobalt</button>
+            </div>
+          </div>
+          <div class="ht-row">
+            <div class="ht-field">
+              <div class="ht-label-row"><span>Text Size</span><span class="tabular" id="mmHdrSizeVal">46px</span></div>
+              <input type="range" class="ht-range" id="mmHdrSize" min="24" max="76" step="2" value="46" />
+            </div>
+            <div class="ht-field">
+              <div class="ht-label-row"><span>Padding</span><span class="tabular" id="mmHdrPadVal">48px</span></div>
+              <input type="range" class="ht-range" id="mmHdrPad" min="24" max="90" step="2" value="48" />
+            </div>
+          </div>
+          <div class="mm-check-grid">
+            <label class="uiv-glass-check">
+              <input type="checkbox" id="mmHdrCenter" />
+              <span class="uiv-glass-mark"></span>
+              <span>Center Align</span>
+            </label>
+            <label class="uiv-glass-check">
+              <input type="checkbox" id="mmHdrRounded" checked />
+              <span class="uiv-glass-mark"></span>
+              <span>Rounded Card</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Mode Pane: 2/4 Panel Reaction Grid -->
+        <div id="mmPaneGrid" hidden>
+          <div class="ht-field">
+            <div class="ht-label-row"><span>Grid Layout</span></div>
+            <div class="ht-seg" id="mmGridLayoutSeg">
+              <button type="button" data-layout="2h">2 Side</button>
+              <button type="button" data-layout="2v">2 Stack</button>
+              <button type="button" data-layout="4" class="active">4 Grid</button>
+            </div>
+          </div>
+          <div class="ht-field">
+            <div class="ht-label-row"><span>Selected Panel (click on canvas too)</span></div>
+            <div class="mm-panel-tabs" id="mmPanelTabs">
+              <button type="button" class="mm-panel-tab active" data-p="0">P1</button>
+              <button type="button" class="mm-panel-tab" data-p="1">P2</button>
+              <button type="button" class="mm-panel-tab" data-p="2">P3</button>
+              <button type="button" class="mm-panel-tab" data-p="3">P4</button>
+            </div>
+          </div>
+          <div class="ht-field">
+            <label class="ht-label-row" for="mmPanelCap"><span>Selected Panel Caption</span></label>
+            <input type="text" class="ht-input" id="mmPanelCap" placeholder="Panel caption..." />
+          </div>
+          <div class="mm-actions-row" style="margin-bottom:12px;">
+            <button type="button" class="btn btn-xs btn-primary" id="mmPanelUploadBtn"><span class="ms sm">add_photo_alternate</span>Load Panel Image</button>
+            <button type="button" class="btn btn-xs btn-ghost" id="mmPanelClearBtn"><span class="ms sm">delete</span>Clear</button>
+            <input type="file" id="mmPanelFileInput" accept="image/*" hidden />
+          </div>
+          <div class="ht-row">
+            <div class="ht-field">
+              <div class="ht-label-row"><span>Gap</span><span class="tabular" id="mmGridGapVal">12px</span></div>
+              <input type="range" class="ht-range" id="mmGridGap" min="0" max="40" step="2" value="12" />
+            </div>
+            <div class="ht-field">
+              <div class="ht-label-row"><span>Radius</span><span class="tabular" id="mmGridRadVal">16px</span></div>
+              <input type="range" class="ht-range" id="mmGridRad" min="0" max="48" step="2" value="16" />
+            </div>
+          </div>
+          <div class="ht-field">
+            <div class="ht-label-row"><span>Frame Background Color</span></div>
+            <label class="mm-color-box"><input type="color" id="mmGridBg" value="#0a0e1f" /><span id="mmGridBgHex">#0A0E1F</span></label>
+          </div>
+        </div>
+
+        <!-- Mode Pane: Sticker Cutout -->
+        <div id="mmPaneSticker" hidden>
+          <div class="ht-field">
+            <div class="ht-label-row"><span>Outline Thickness (Die-Cut)</span><span class="tabular" id="mmStkOutVal">24px</span></div>
+            <input type="range" class="ht-range" id="mmStkOutline" min="0" max="54" step="2" value="24" />
+          </div>
+          <div class="ht-field">
+            <div class="ht-label-row"><span>Outline &amp; Badge Color</span></div>
+            <div class="mm-color-row">
+              <label class="mm-color-box"><input type="color" id="mmStkColor" value="#ffffff" /><span id="mmStkColorHex">#FFFFFF</span></label>
+              <label class="mm-color-box"><input type="color" id="mmKeyColor" value="#00b140" /><span id="mmKeyHex">#00B140</span></label>
+            </div>
+          </div>
+          <div class="mm-toggle-row">
+            <span>Auto Chroma / Solid BG Cutout</span>
+            <label class="uiv-switch" aria-label="Auto remove solid background">
+              <input type="checkbox" id="mmKeyEnable" />
+              <span class="uiv-switch-slider"></span>
+            </label>
+          </div>
+          <div id="mmKeyControls" hidden style="padding-top:8px;">
+            <div class="ht-row">
+              <div class="ht-field">
+                <div class="ht-label-row"><span>Tolerance</span><span class="tabular" id="mmKeyTolVal">68</span></div>
+                <input type="range" class="ht-range" id="mmKeyTol" min="10" max="180" step="2" value="68" />
+              </div>
+              <div class="ht-field" style="justify-content:flex-end;">
+                <button type="button" class="btn btn-xs" id="mmPickKeyBtn" style="height:32px;"><span class="ms sm">colorize</span>Pick BG Color</button>
+              </div>
+            </div>
+          </div>
+          <div class="ht-field" style="margin-top:8px;">
+            <label class="ht-label-row" for="mmStkLabel"><span>Optional Sticker Caption Badge</span></label>
+            <input type="text" class="ht-input" id="mmStkLabel" placeholder="e.g. LGTM!, SHIP IT, LOL" value="SHIP IT" />
+          </div>
+          <div class="mm-toggle-row">
+            <span>512x512 Telegram / Discord Preset</span>
+            <label class="uiv-switch" aria-label="512x512 Telegram Discord sticker preset">
+              <input type="checkbox" id="mmStk512" checked />
+              <span class="uiv-switch-slider"></span>
+            </label>
+          </div>
+          <div class="mm-check-grid">
+            <label class="uiv-glass-check">
+              <input type="checkbox" id="mmStkShadow" checked />
+              <span class="uiv-glass-mark"></span>
+              <span>Soft Shadow</span>
+            </label>
+            <label class="uiv-glass-check">
+              <input type="checkbox" id="mmStkLabelOn" checked />
+              <span class="uiv-glass-mark"></span>
+              <span>Show Badge</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="mm-divider"></div>
+        <div class="ht-field" id="mmAspectField">
+          <div class="ht-label-row"><span>Canvas Aspect Ratio</span></div>
+          <div class="ht-seg" id="mmAspectSeg">
+            <button type="button" data-ar="1:1" class="active">1:1</button>
+            <button type="button" data-ar="4:5">4:5</button>
+            <button type="button" data-ar="16:9">16:9</button>
+            <button type="button" data-ar="9:16">9:16</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Export Card -->
+      <div class="ht-card">
+        <div class="ht-card-title">
+          <span>Export Meme / Sticker</span>
+          <span class="tabular" id="mmExportResLbl">1080x1080</span>
+        </div>
+        <div class="mm-export-grid">
+          <button type="button" class="btn btn-primary" id="mmExportPngBtn">
+            <span class="ms sm">download</span>Save PNG
+          </button>
+          <button type="button" class="btn" id="mmExportWebpBtn">
+            <span class="ms sm">image</span>Save WebP
+          </button>
+        </div>
+        <div class="ht-row" style="margin-top:8px;">
+          <button type="button" class="btn btn-xs" id="mmCopyPngBtn" style="height:32px;">
+            <span class="ms sm">content_copy</span>Copy PNG
+          </button>
+          <button type="button" class="btn btn-xs" id="mmExport512Btn" style="height:32px;" title="Save crisp 512x512 WebP sticker">
+            <span class="ms sm">sticky_note_2</span>512px Sticker
+          </button>
+        </div>
+        <div class="ht-field" style="margin-top:10px;">
+          <div class="ht-label-row"><span>WebP Quality</span><span class="tabular" id="mmWebpQVal">92%</span></div>
+          <input type="range" class="ht-range" id="mmWebpQ" min="50" max="100" step="2" value="92" />
+        </div>
+        <p class="mm-note">
+          Stickers export with real transparency ready for WhatsApp, Telegram, Discord, and YouTube thumbnails.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="./shared/shell.js?v=20261228a"></script>
+<script src="./shared/ai-bridge.js?v=20261227p"></script>
+<script>
+(() => {
+  'use strict';
+
+  const SHELL = window.HeliumShell;
+  SHELL.mountShell({
+    activeId: 'meme-maker',
+    title: 'Meme & Sticker Studio',
+    subtitle: 'Captions, multi-panel reactions & white-outline sticker cutouts'
+  });
+
+  const $ = id => document.getElementById(id);
+  const canvas = $('mmCanvas');
+  const ctx = canvas.getContext('2d');
+  const dropZone = $('mmDropZone');
+
+  const state = {
+    mode: 'classic', // classic | header | grid | sticker
+    aspect: '1:1',
+    starter: 'cobalt',
+    // Classic
+    topText: 'WHEN IT COMPILES',
+    bottomText: 'ON THE FIRST TRY',
+    font: 'Anton',
+    fontSize: 78,
+    textColor: '#ffffff',
+    strokeColor: '#000000',
+    strokeW: 12,
+    uppercase: true,
+    shadow: true,
+    rtl: false,
+    topPos: { x: 0.5, y: 0.14 },
+    botPos: { x: 0.5, y: 0.87 },
+    // Header
+    headerText: 'Me opening the editor to fix a "2-minute typo" and refactoring the whole app instead:',
+    headerHandle: '@heliumcreator',
+    headerTheme: 'white', // white | dark | accent
+    headerSize: 46,
+    headerPad: 48,
+    headerCenter: false,
+    headerRounded: true,
+    // Grid
+    gridLayout: '4', // 2h | 2v | 4
+    gridGap: 12,
+    gridRadius: 16,
+    gridBg: '#0a0e1f',
+    selectedPanel: 0,
+    panels: [
+      { caption: 'Idea at 2 AM', bg: ['#1e2968', '#5668ff'], emoji: '💡' },
+      { caption: 'Writing 10 lines', bg: ['#065f46', '#10b981'], emoji: '⌨️' },
+      { caption: 'First test run', bg: ['#9a3412', '#f97316'], emoji: '🔥' },
+      { caption: 'Shipping anyway', bg: ['#4c1d95', '#a855f7'], emoji: '🚀' }
+    ],
+    // Sticker
+    stkOutline: 24,
+    stkColor: '#ffffff',
+    stkShadow: true,
+    stkLabel: 'SHIP IT',
+    stkLabelOn: true,
+    stk512: true,
+    keyEnable: false,
+    keyColor: '#00b140',
+    keyTol: 68,
+    webpQ: 92
+  };
+
+  let mainImg = null;
+  let mainImgName = 'Starter template';
+  const panelImgs = [null, null, null, null];
+  let dragTarget = null; // 'top' | 'bot'
+  let dragOffset = { x: 0, y: 0 };
+  let pickKeyMode = false;
+  let lastTextBoxes = { top: null, bot: null };
+  let lastPanelRects = [];
+
+  // Create reusable offscreen canvas for sticker cutout silhouette processing
+  const cutCanvas = document.createElement('canvas');
+  const cutCtx = cutCanvas.getContext('2d', { willReadFrequently: true });
+  const silCanvas = document.createElement('canvas');
+  const silCtx = silCanvas.getContext('2d');
+
+  function getCanvasSize() {
+    if (state.mode === 'sticker') {
+      return state.stk512 ? { w: 512, h: 512 } : { w: 1024, h: 1024 };
+    }
+    if (state.aspect === '4:5') return { w: 1080, h: 1350 };
+    if (state.aspect === '16:9') return { w: 1280, h: 720 };
+    if (state.aspect === '9:16') return { w: 1080, h: 1920 };
+    return { w: 1080, h: 1080 };
+  }
+
+  function hexToRgb(hex) {
+    let h = String(hex || '#00b140').replace('#', '');
+    if (h.length === 3) h = h.split('').map(c => c + c).join('');
+    const n = parseInt(h, 16);
+    if (Number.isNaN(n)) return { r: 0, g: 177, b: 64 };
+    return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+  }
+
+  function roundRectPath(c, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + rad, y);
+    c.arcTo(x + w, y, x + w, y + h, rad);
+    c.arcTo(x + w, y + h, x, y + h, rad);
+    c.arcTo(x, y + h, x, y, rad);
+    c.arcTo(x, y, x + w, y, rad);
+    c.closePath();
+  }
+
+  function fontStack(fam) {
+    if (fam === 'Anton') return '"Anton", Impact, "Arial Black", "Cairo", sans-serif';
+    if (fam === 'Cairo') return '"Cairo", "Bricolage Grotesque", sans-serif';
+    if (fam === 'JetBrains Mono') return '"JetBrains Mono", ui-monospace, monospace';
+    return `"${fam}", "Inter", "Cairo", system-ui, sans-serif`;
+  }
+
+  function wrapText(c, text, maxW) {
+    const paragraphs = String(text || '').split('\n');
+    const lines = [];
+    for (const para of paragraphs) {
+      const words = para.split(/\s+/).filter(Boolean);
+      if (!words.length) { lines.push(''); continue; }
+      let line = words[0];
+      for (let i = 1; i < words.length; i++) {
+        const test = line + ' ' + words[i];
+        if (c.measureText(test).width > maxW && line) {
+          lines.push(line);
+          line = words[i];
+        } else {
+          line = test;
+        }
+      }
+      lines.push(line);
+    }
+    return lines;
+  }
+
+  function drawCover(c, img, x, y, w, h) {
+    const iw = img.naturalWidth || img.width;
+    const ih = img.naturalHeight || img.height;
+    if (!iw || !ih) return;
+    const s = Math.max(w / iw, h / ih);
+    const dw = iw * s, dh = ih * s;
+    c.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+  }
+
+  function drawStarterGraphic(c, x, y, w, h, starter) {
+    c.save();
+    c.beginPath();
+    c.rect(x, y, w, h);
+    c.clip();
+
+    if (starter === 'sunset') {
+      const g = c.createLinearGradient(x, y, x + w, y + h);
+      g.addColorStop(0, '#ff416c'); g.addColorStop(0.55, '#ff7b29'); g.addColorStop(1, '#f7b733');
+      c.fillStyle = g; c.fillRect(x, y, w, h);
+      c.font = `${Math.round(Math.min(w, h) * 0.34)}px system-ui, "Apple Color Emoji", "Segoe UI Emoji"`;
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText('🔥', x + w / 2, y + h / 2);
+    } else if (starter === 'dark') {
+      const g = c.createRadialGradient(x + w * 0.5, y + h * 0.42, 20, x + w * 0.5, y + h * 0.5, Math.max(w, h) * 0.72);
+      g.addColorStop(0, '#1e293b'); g.addColorStop(1, '#05070e');
+      c.fillStyle = g; c.fillRect(x, y, w, h);
+      c.strokeStyle = 'rgba(255,255,255,0.05)'; c.lineWidth = 2;
+      for (let i = 0; i < w; i += 64) { c.beginPath(); c.moveTo(x + i, y); c.lineTo(x + i, y + h); c.stroke(); }
+      c.font = `${Math.round(Math.min(w, h) * 0.34)}px system-ui, "Apple Color Emoji", "Segoe UI Emoji"`;
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText('💎', x + w / 2, y + h / 2);
+    } else if (starter === 'matrix') {
+      const g = c.createLinearGradient(x, y, x + w, y + h);
+      g.addColorStop(0, '#022c22'); g.addColorStop(1, '#059669');
+      c.fillStyle = g; c.fillRect(x, y, w, h);
+      c.font = `${Math.round(Math.min(w, h) * 0.34)}px system-ui, "Apple Color Emoji", "Segoe UI Emoji"`;
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText('💻', x + w / 2, y + h / 2);
+    } else {
+      // Cobalt glow default
+      const g = c.createLinearGradient(x, y, x + w, y + h);
+      g.addColorStop(0, '#0f163b'); g.addColorStop(0.52, '#3b4fd8'); g.addColorStop(1, '#12183a');
+      c.fillStyle = g; c.fillRect(x, y, w, h);
+      // Soft glowing orb
+      const rg = c.createRadialGradient(x + w * 0.5, y + h * 0.48, 10, x + w * 0.5, y + h * 0.48, Math.min(w, h) * 0.42);
+      rg.addColorStop(0, 'rgba(127,142,255,0.65)'); rg.addColorStop(1, 'rgba(86,104,255,0)');
+      c.fillStyle = rg; c.fillRect(x, y, w, h);
+      c.font = `${Math.round(Math.min(w, h) * 0.34)}px system-ui, "Apple Color Emoji", "Segoe UI Emoji"`;
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText('🚀', x + w / 2, y + h / 2);
+    }
+    c.restore();
+  }
+
+  function buildDemoCutoutCanvas(size) {
+    const tmp = document.createElement('canvas');
+    tmp.width = size; tmp.height = size;
+    const tc = tmp.getContext('2d');
+    const cx = size / 2, cy = size / 2;
+    // Starburst badge graphic with transparent background
+    tc.save();
+    tc.translate(cx, cy);
+    tc.beginPath();
+    const spikes = 12, outer = size * 0.42, inner = size * 0.31;
+    for (let i = 0; i < spikes * 2; i++) {
+      const r = i % 2 === 0 ? outer : inner;
+      const a = (i * Math.PI) / spikes - Math.PI / 2;
+      if (i === 0) tc.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+      else tc.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    tc.closePath();
+    const grad = tc.createLinearGradient(-outer, -outer, outer, outer);
+    grad.addColorStop(0, '#5668ff');
+    grad.addColorStop(1, '#22d3ee');
+    tc.fillStyle = grad;
+    tc.fill();
+    tc.font = `${Math.round(size * 0.36)}px system-ui, "Apple Color Emoji", "Segoe UI Emoji"`;
+    tc.textAlign = 'center';
+    tc.textBaseline = 'middle';
+    tc.fillText('⚡', 0, size * 0.02);
+    tc.restore();
+    return tmp;
+  }
+
+  function renderClassic(W, H) {
+    ctx.clearRect(0, 0, W, H);
+    if (mainImg) drawCover(ctx, mainImg, 0, 0, W, H);
+    else drawStarterGraphic(ctx, 0, 0, W, H, state.starter);
+
+    const fam = fontStack(state.font);
+    const fs = Math.round((state.fontSize || 78) * (W / 1080));
+    const sw = Math.round((state.strokeW || 12) * (W / 1080));
+    const lineH = fs * 1.12;
+    ctx.font = `900 ${fs}px ${fam}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.direction = state.rtl ? 'rtl' : 'ltr';
+    ctx.lineJoin = 'round';
+    ctx.miterLimit = 2;
+
+    const drawCaption = (rawText, pos, key) => {
+      const txt = state.uppercase ? String(rawText || '').toUpperCase() : String(rawText || '');
+      if (!txt.trim()) { lastTextBoxes[key] = null; return; }
+      const lines = wrapText(ctx, txt, W * 0.9);
+      const totalH = lines.length * lineH;
+      const cx = W * pos.x;
+      const cy = H * pos.y;
+      let maxLW = 0;
+      lines.forEach(l => { maxLW = Math.max(maxLW, ctx.measureText(l).width); });
+
+      ctx.save();
+      if (state.shadow) {
+        ctx.shadowColor = 'rgba(0,0,0,0.65)';
+        ctx.shadowBlur = Math.max(6, fs * 0.16);
+        ctx.shadowOffsetY = Math.max(2, fs * 0.06);
+      }
+      lines.forEach((line, i) => {
+        const y = cy - totalH / 2 + lineH * (i + 0.5);
+        if (sw > 0) {
+          ctx.lineWidth = sw;
+          ctx.strokeStyle = state.strokeColor;
+          ctx.strokeText(line, cx, y);
+        }
+        ctx.fillStyle = state.textColor;
+        ctx.fillText(line, cx, y);
+      });
+      ctx.restore();
+
+      lastTextBoxes[key] = {
+        x: cx - maxLW / 2 - 20,
+        y: cy - totalH / 2 - 14,
+        w: maxLW + 40,
+        h: totalH + 28
+      };
+
+      // Subtle center snap line while dragging
+      if (dragTarget === key && Math.abs(pos.x - 0.5) < 0.015) {
+        ctx.save();
+        ctx.setLineDash([8, 8]);
+        ctx.strokeStyle = 'rgba(86, 104, 255, 0.85)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke();
+        ctx.restore();
+      }
+    };
+
+    drawCaption(state.topText, state.topPos, 'top');
+    drawCaption(state.bottomText, state.botPos, 'bot');
+  }
+
+  function renderHeader(W, H) {
+    ctx.clearRect(0, 0, W, H);
+    const pad = Math.round(state.headerPad * (W / 1080));
+    const fs = Math.round(state.headerSize * (W / 1080));
+    const fam = state.rtl ? '"Cairo", "Inter", sans-serif' : '"Inter", "Bricolage Grotesque", "Cairo", sans-serif';
+    ctx.font = `700 ${fs}px ${fam}`;
+    ctx.direction = state.rtl ? 'rtl' : 'ltr';
+    const lines = wrapText(ctx, state.headerText || '', W - pad * 2);
+    const lineH = fs * 1.28;
+    const handleH = state.headerHandle.trim() ? Math.round(fs * 0.88) : 0;
+    const hdrH = Math.min(H * 0.52, Math.max(fs * 2.1, pad * 1.45 + lines.length * lineH + handleH));
+    const rad = state.headerRounded ? Math.round(30 * (W / 1080)) : 0;
+
+    let bg = '#ffffff', fg = '#0f172a', sub = '#64748b';
+    if (state.headerTheme === 'dark') { bg = '#0f1428'; fg = '#f8fafc'; sub = '#94a3b8'; }
+    else if (state.headerTheme === 'accent') { bg = '#4050d0'; fg = '#ffffff'; sub = 'rgba(255,255,255,0.78)'; }
+
+    ctx.save();
+    roundRectPath(ctx, 0, 0, W, H, rad);
+    ctx.clip();
+
+    // Header bar
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, hdrH);
+
+    // Subtle divider line
+    ctx.fillStyle = state.headerTheme === 'white' ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.1)';
+    ctx.fillRect(0, hdrH - 2, W, 2);
+
+    // Optional handle line
+    let yCursor = pad * 0.72;
+    const align = state.headerCenter ? 'center' : (state.rtl ? 'right' : 'left');
+    const tx = state.headerCenter ? W / 2 : (state.rtl ? W - pad : pad);
+    ctx.textAlign = align;
+    ctx.textBaseline = 'top';
+
+    if (state.headerHandle.trim()) {
+      ctx.font = `600 ${Math.round(fs * 0.58)}px ${fam}`;
+      ctx.fillStyle = sub;
+      ctx.fillText(state.headerHandle.trim(), tx, yCursor);
+      yCursor += handleH;
+    }
+
+    ctx.font = `700 ${fs}px ${fam}`;
+    ctx.fillStyle = fg;
+    lines.forEach((line, i) => {
+      ctx.fillText(line, tx, yCursor + i * lineH);
+    });
+
+    // Media below header
+    const mediaY = hdrH;
+    const mediaH = Math.max(40, H - mediaY);
+    if (mainImg) drawCover(ctx, mainImg, 0, mediaY, W, mediaH);
+    else drawStarterGraphic(ctx, 0, mediaY, W, mediaH, state.starter);
+
+    ctx.restore();
+  }
+
+  function renderGrid(W, H, forExport = false) {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = state.gridBg || '#0a0e1f';
+    ctx.fillRect(0, 0, W, H);
+
+    const gap = Math.round(state.gridGap * (W / 1080));
+    const rad = Math.round(state.gridRadius * (W / 1080));
+    const cols = state.gridLayout === '2v' ? 1 : 2;
+    const rows = state.gridLayout === '2h' ? 1 : 2;
+    const cellW = (W - gap * (cols + 1)) / cols;
+    const cellH = (H - gap * (rows + 1)) / rows;
+    const count = cols * rows;
+    lastPanelRects = [];
+
+    for (let i = 0; i < count; i++) {
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      const x = gap + col * (cellW + gap);
+      const y = gap + row * (cellH + gap);
+      lastPanelRects.push({ i, x, y, w: cellW, h: cellH });
+
+      const p = state.panels[i] || { caption: '', bg: ['#1e2968', '#5668ff'], emoji: '✨' };
+      const img = panelImgs[i];
+
+      ctx.save();
+      roundRectPath(ctx, x, y, cellW, cellH, rad);
+      ctx.clip();
+
+      if (img) {
+        drawCover(ctx, img, x, y, cellW, cellH);
+      } else {
+        const g = ctx.createLinearGradient(x, y, x + cellW, y + cellH);
+        g.addColorStop(0, p.bg[0]); g.addColorStop(1, p.bg[1]);
+        ctx.fillStyle = g;
+        ctx.fillRect(x, y, cellW, cellH);
+        ctx.font = `${Math.round(Math.min(cellW, cellH) * 0.28)}px system-ui, "Apple Color Emoji", "Segoe UI Emoji"`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(p.emoji || '🖼️', x + cellW / 2, y + cellH * 0.44);
+      }
+
+      // Per-panel caption strip
+      if (p.caption && p.caption.trim()) {
+        const cfs = Math.round(Math.min(cellW, cellH) * 0.088);
+        const capH = Math.max(46, cfs * 1.9);
+        const grad = ctx.createLinearGradient(0, y + cellH - capH * 1.3, 0, y + cellH);
+        grad.addColorStop(0, 'rgba(0,0,0,0)');
+        grad.addColorStop(1, 'rgba(0,0,0,0.82)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(x, y + cellH - capH * 1.3, cellW, capH * 1.3);
+        ctx.font = `800 ${cfs}px "Bricolage Grotesque", "Cairo", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#ffffff';
+        ctx.lineWidth = Math.max(2, cfs * 0.14);
+        ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+        ctx.lineJoin = 'round';
+        ctx.strokeText(p.caption.trim(), x + cellW / 2, y + cellH - capH * 0.52, cellW - 24);
+        ctx.fillText(p.caption.trim(), x + cellW / 2, y + cellH - capH * 0.52, cellW - 24);
+      }
+      ctx.restore();
+
+      // Active panel selection highlight (preview only)
+      if (!forExport && i === state.selectedPanel) {
+        ctx.save();
+        roundRectPath(ctx, x, y, cellW, cellH, rad);
+        ctx.strokeStyle = '#5668ff';
+        ctx.lineWidth = Math.max(4, W * 0.0045);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+  }
+
+  function applyChromaKey(c, w, h) {
+    if (!state.keyEnable) return;
+    const imgData = c.getImageData(0, 0, w, h);
+    const d = imgData.data;
+    const key = hexToRgb(state.keyColor);
+    const tol = Number(state.keyTol) || 68;
+    const soft = 26;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] === 0) continue;
+      const dr = d[i] - key.r, dg = d[i + 1] - key.g, db = d[i + 2] - key.b;
+      const dist = Math.sqrt(dr * dr + dg * dg + db * db);
+      if (dist <= tol) {
+        d[i + 3] = 0;
+      } else if (dist < tol + soft) {
+        const a = (dist - tol) / soft;
+        d[i + 3] = Math.round(d[i + 3] * a);
+      }
+    }
+    c.putImageData(imgData, 0, 0);
+  }
+
+  function renderSticker(W, H) {
+    ctx.clearRect(0, 0, W, H);
+    const outlinePx = Math.round((state.stkOutline || 24) * (W / 512));
+    const margin = Math.max(24, outlinePx + Math.round(W * 0.07));
+    const availW = W - margin * 2;
+    const availH = H - margin * 2 - (state.stkLabelOn && state.stkLabel.trim() ? Math.round(H * 0.09) : 0);
+
+    // Prepare subject canvas
+    cutCanvas.width = W;
+    cutCanvas.height = H;
+    cutCtx.clearRect(0, 0, W, H);
+
+    if (mainImg) {
+      const iw = mainImg.naturalWidth, ih = mainImg.naturalHeight;
+      const s = Math.min(availW / iw, availH / ih);
+      const dw = iw * s, dh = ih * s;
+      cutCtx.drawImage(mainImg, (W - dw) / 2, margin + (availH - dh) / 2, dw, dh);
+      applyChromaKey(cutCtx, W, H);
+    } else {
+      const demo = buildDemoCutoutCanvas(Math.min(availW, availH));
+      cutCtx.drawImage(demo, (W - demo.width) / 2, margin + (availH - demo.height) / 2);
+    }
+
+    // Build crisp white/colored silhouette for radial die-cut outline
+    if (outlinePx > 0) {
+      silCanvas.width = W;
+      silCanvas.height = H;
+      silCtx.clearRect(0, 0, W, H);
+      silCtx.drawImage(cutCanvas, 0, 0);
+      silCtx.globalCompositeOperation = 'source-in';
+      silCtx.fillStyle = state.stkColor || '#ffffff';
+      silCtx.fillRect(0, 0, W, H);
+      silCtx.globalCompositeOperation = 'source-over';
+
+      // Draw multi-pass radial stamp (smooth curves, zero jagged edges)
+      ctx.save();
+      if (state.stkShadow) {
+        ctx.shadowColor = 'rgba(0,0,0,0.42)';
+        ctx.shadowBlur = Math.max(10, W * 0.032);
+        ctx.shadowOffsetY = Math.max(4, W * 0.015);
+      }
+      const steps = Math.max(18, Math.min(36, Math.round(outlinePx * 1.2)));
+      for (let i = 0; i < steps; i++) {
+        const ang = (i / steps) * Math.PI * 2;
+        ctx.drawImage(silCanvas, Math.cos(ang) * outlinePx, Math.sin(ang) * outlinePx);
+      }
+      // Half-radius fill pass prevents tiny pinholes on thick outlines
+      if (outlinePx > 14) {
+        for (let i = 0; i < 12; i++) {
+          const ang = (i / 12) * Math.PI * 2;
+          ctx.drawImage(silCanvas, Math.cos(ang) * (outlinePx * 0.5), Math.sin(ang) * (outlinePx * 0.5));
+        }
+      }
+      ctx.restore();
+    } else if (state.stkShadow) {
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.42)';
+      ctx.shadowBlur = Math.max(10, W * 0.03);
+      ctx.shadowOffsetY = Math.max(4, W * 0.014);
+      ctx.drawImage(cutCanvas, 0, 0);
+      ctx.restore();
+    }
+
+    // Crisp foreground subject
+    ctx.drawImage(cutCanvas, 0, 0);
+
+    // Optional sticker caption badge
+    if (state.stkLabelOn && state.stkLabel.trim()) {
+      const txt = state.stkLabel.trim().toUpperCase();
+      const bfs = Math.round(W * 0.088);
+      ctx.save();
+      ctx.font = `900 ${bfs}px "Anton", "Bricolage Grotesque", "Cairo", sans-serif`;
+      const tw = ctx.measureText(txt).width;
+      const bw = Math.min(W * 0.88, tw + bfs * 0.9);
+      const bh = bfs * 1.32;
+      const bx = (W - bw) / 2;
+      const by = H - bh - Math.round(H * 0.055);
+      if (state.stkShadow) {
+        ctx.shadowColor = 'rgba(0,0,0,0.45)';
+        ctx.shadowBlur = 14;
+        ctx.shadowOffsetY = 6;
+      }
+      roundRectPath(ctx, bx, by, bw, bh, bh / 2);
+      ctx.fillStyle = state.stkColor || '#ffffff';
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+      ctx.fillStyle = '#0a0e1f';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(txt, W / 2, by + bh / 2 + 2, bw - 20);
+      ctx.restore();
+    }
+  }
+
+  function render(forExport = false) {
+    const { w, h } = getCanvasSize();
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    $('mmDimPill').innerHTML = `<span class="ms sm">aspect_ratio</span>${w}x${h}`;
+    $('mmExportResLbl').textContent = `${w}x${h}`;
+
+    if (state.mode === 'classic') renderClassic(w, h);
+    else if (state.mode === 'header') renderHeader(w, h);
+    else if (state.mode === 'grid') renderGrid(w, h, forExport);
+    else renderSticker(w, h);
+  }
+
+  function syncUI() {
+    document.querySelectorAll('#mmModeSeg button').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+    document.querySelectorAll('#mmAspectSeg button').forEach(b => b.classList.toggle('active', b.dataset.ar === state.aspect));
+    document.querySelectorAll('#mmHeaderThemeSeg button').forEach(b => b.classList.toggle('active', b.dataset.htheme === state.headerTheme));
+    document.querySelectorAll('#mmGridLayoutSeg button').forEach(b => b.classList.toggle('active', b.dataset.layout === state.gridLayout));
+    document.querySelectorAll('#mmPanelTabs button').forEach(b => {
+      const idx = Number(b.dataset.p);
+      b.classList.toggle('active', idx === state.selectedPanel);
+      b.hidden = (state.gridLayout === '2h' || state.gridLayout === '2v') && idx >= 2;
+    });
+    document.querySelectorAll('.mm-starter-btn').forEach(b => b.classList.toggle('active', b.dataset.starter === state.starter));
+
+    $('mmPaneClassic').hidden = state.mode !== 'classic';
+    $('mmPaneHeader').hidden = state.mode !== 'header';
+    $('mmPaneGrid').hidden = state.mode !== 'grid';
+    $('mmPaneSticker').hidden = state.mode !== 'sticker';
+    $('mmAspectField').hidden = state.mode === 'sticker';
+
+    const titles = {
+      classic: 'Classic Meme Controls',
+      header: 'Modern Header Controls',
+      grid: '2 / 4 Panel Grid Controls',
+      sticker: 'Sticker Cutout Controls'
+    };
+    const hints = {
+      classic: 'Drag Top or Bottom text directly on canvas. Drop or paste (Ctrl+V) any image.',
+      header: 'Drop or paste (Ctrl+V) any image to pair beneath the caption card.',
+      grid: 'Click any panel on the canvas to select it and edit its image or caption.',
+      sticker: 'Upload a transparent PNG or enable Auto BG Cutout to remove solid backgrounds.'
+    };
+    $('mmInspectorTitle').textContent = titles[state.mode];
+    $('mmHint').innerHTML = `<span class="ms sm">${state.mode === 'classic' ? 'open_with' : 'info'}</span>${hints[state.mode]}`;
+
+    canvas.classList.toggle('can-drag', state.mode === 'classic' && !pickKeyMode);
+    canvas.classList.toggle('eyedropper', pickKeyMode);
+
+    // Classic fields
+    $('mmTopText').value = state.topText;
+    $('mmBotText').value = state.bottomText;
+    $('mmFont').value = state.font;
+    $('mmFontSize').value = state.fontSize;
+    $('mmFontSizeVal').textContent = `${state.fontSize}px`;
+    $('mmTextColor').value = state.textColor;
+    $('mmTextHex').textContent = state.textColor.toUpperCase();
+    $('mmStrokeColor').value = state.strokeColor;
+    $('mmStrokeHex').textContent = state.strokeColor.toUpperCase();
+    $('mmStrokeW').value = state.strokeW;
+    $('mmStrokeVal').textContent = `${state.strokeW}px`;
+    $('mmUpper').checked = Boolean(state.uppercase);
+    $('mmShadow').checked = Boolean(state.shadow);
+    $('mmRtl').checked = Boolean(state.rtl);
+
+    // Header fields
+    $('mmHeaderText').value = state.headerText;
+    $('mmHeaderHandle').value = state.headerHandle;
+    $('mmHdrSize').value = state.headerSize;
+    $('mmHdrSizeVal').textContent = `${state.headerSize}px`;
+    $('mmHdrPad').value = state.headerPad;
+    $('mmHdrPadVal').textContent = `${state.headerPad}px`;
+    $('mmHdrCenter').checked = Boolean(state.headerCenter);
+    $('mmHdrRounded').checked = Boolean(state.headerRounded);
+
+    // Grid fields
+    if (state.selectedPanel >= (state.gridLayout === '4' ? 4 : 2)) state.selectedPanel = 0;
+    $('mmPanelCap').value = (state.panels[state.selectedPanel] && state.panels[state.selectedPanel].caption) || '';
+    $('mmGridGap').value = state.gridGap;
+    $('mmGridGapVal').textContent = `${state.gridGap}px`;
+    $('mmGridRad').value = state.gridRadius;
+    $('mmGridRadVal').textContent = `${state.gridRadius}px`;
+    $('mmGridBg').value = state.gridBg;
+    $('mmGridBgHex').textContent = state.gridBg.toUpperCase();
+
+    // Sticker fields
+    $('mmStkOutline').value = state.stkOutline;
+    $('mmStkOutVal').textContent = `${state.stkOutline}px`;
+    $('mmStkColor').value = state.stkColor;
+    $('mmStkColorHex').textContent = state.stkColor.toUpperCase();
+    $('mmKeyColor').value = state.keyColor;
+    $('mmKeyHex').textContent = state.keyColor.toUpperCase();
+    $('mmKeyEnable').checked = Boolean(state.keyEnable);
+    $('mmKeyControls').hidden = !state.keyEnable;
+    $('mmKeyTol').value = state.keyTol;
+    $('mmKeyTolVal').textContent = String(state.keyTol);
+    $('mmStkLabel').value = state.stkLabel;
+    $('mmStkLabelOn').checked = Boolean(state.stkLabelOn);
+    $('mmStk512').checked = Boolean(state.stk512);
+    $('mmStkShadow').checked = Boolean(state.stkShadow);
+    $('mmWebpQ').value = state.webpQ;
+    $('mmWebpQVal').textContent = `${state.webpQ}%`;
+    $('mmMediaLbl').textContent = mainImg ? `Loaded: ${mainImgName}` : 'Starter template';
+  }
+
+  function loadImageFile(file, panelIdx = null) {
+    if (!file || !file.type.startsWith('image/')) {
+      SHELL.toast('Please choose a valid image file.', true);
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      if (panelIdx !== null) {
+        panelImgs[panelIdx] = img;
+        SHELL.toast(`Loaded image into Panel ${panelIdx + 1}`);
+      } else if (state.mode === 'grid') {
+        panelImgs[state.selectedPanel] = img;
+        SHELL.toast(`Loaded image into Panel ${state.selectedPanel + 1}`);
+      } else {
+        mainImg = img;
+        mainImgName = file.name || 'Pasted image';
+        SHELL.toast(`Loaded ${mainImgName}`);
+      }
+      syncUI();
+      render();
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      SHELL.toast('Could not decode image file.', true);
+    };
+    img.src = url;
+  }
+
+  // Canvas Pointer Drag & Panel Select / Eyedropper
+  function getCanvasCoords(e) {
+    const r = canvas.getBoundingClientRect();
+    return {
+      x: (e.clientX - r.left) * (canvas.width / r.width),
+      y: (e.clientY - r.top) * (canvas.height / r.height)
+    };
+  }
+
+  canvas.addEventListener('pointerdown', e => {
+    const pt = getCanvasCoords(e);
+    if (pickKeyMode && state.mode === 'sticker') {
+      const ix = Math.max(0, Math.min(canvas.width - 1, Math.floor(pt.x)));
+      const iy = Math.max(0, Math.min(canvas.height - 1, Math.floor(pt.y)));
+      // Re-sample from un-keyed subject so picking works even when chroma cutout is active
+      if (mainImg) {
+        const outlinePx = Math.round((state.stkOutline || 24) * (canvas.width / 512));
+        const margin = Math.max(24, outlinePx + Math.round(canvas.width * 0.07));
+        const availW = canvas.width - margin * 2;
+        const availH = canvas.height - margin * 2 - (state.stkLabelOn && state.stkLabel.trim() ? Math.round(canvas.height * 0.09) : 0);
+        const s = Math.min(availW / mainImg.naturalWidth, availH / mainImg.naturalHeight);
+        const dw = mainImg.naturalWidth * s, dh = mainImg.naturalHeight * s;
+        cutCtx.clearRect(0, 0, canvas.width, canvas.height);
+        cutCtx.drawImage(mainImg, (canvas.width - dw) / 2, margin + (availH - dh) / 2, dw, dh);
+      }
+      const px = cutCtx.getImageData(ix, iy, 1, 1).data;
+      if (px[3] < 16) {
+        SHELL.toast('That pixel is already transparent. Click a solid background pixel.');
+        render();
+        return;
+      }
+      const toHex = n => n.toString(16).padStart(2, '0');
+      state.keyColor = `#${toHex(px[0])}${toHex(px[1])}${toHex(px[2])}`;
+      state.keyEnable = true;
+      pickKeyMode = false;
+      syncUI();
+      render();
+      SHELL.toast(`Picked chroma key color ${state.keyColor.toUpperCase()}`);
+      return;
+    }
+
+    if (state.mode === 'grid') {
+      const hit = lastPanelRects.find(p => pt.x >= p.x && pt.x <= p.x + p.w && pt.y >= p.y && pt.y <= p.y + p.h);
+      if (hit) {
+        state.selectedPanel = hit.i;
+        syncUI();
+        render();
+      }
+      return;
+    }
+
+    if (state.mode === 'classic') {
+      const hitBox = key => {
+        const b = lastTextBoxes[key];
+        return b && pt.x >= b.x && pt.x <= b.x + b.w && pt.y >= b.y && pt.y <= b.y + b.h;
+      };
+      if (hitBox('top')) {
+        dragTarget = 'top';
+        dragOffset = { x: pt.x / canvas.width - state.topPos.x, y: pt.y / canvas.height - state.topPos.y };
+      } else if (hitBox('bot')) {
+        dragTarget = 'bot';
+        dragOffset = { x: pt.x / canvas.width - state.botPos.x, y: pt.y / canvas.height - state.botPos.y };
+      }
+      if (dragTarget) {
+        canvas.classList.add('is-dragging');
+        canvas.setPointerCapture(e.pointerId);
+      }
+    }
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    if (!dragTarget) return;
+    const pt = getCanvasCoords(e);
+    let nx = Math.max(0.08, Math.min(0.92, pt.x / canvas.width - dragOffset.x));
+    const ny = Math.max(0.06, Math.min(0.94, pt.y / canvas.height - dragOffset.y));
+    if (Math.abs(nx - 0.5) < 0.015) nx = 0.5; // gentle snap to center
+    if (dragTarget === 'top') state.topPos = { x: nx, y: ny };
+    else state.botPos = { x: nx, y: ny };
+    render();
+  });
+
+  canvas.addEventListener('pointerup', e => {
+    if (!dragTarget) return;
+    dragTarget = null;
+    canvas.classList.remove('is-dragging');
+    try { canvas.releasePointerCapture(e.pointerId); } catch {}
+    render();
+  });
+
+  // Drag-and-drop & Clipboard paste
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('drag-over');
+    const files = Array.from(e.dataTransfer?.files || []).filter(f => f.type.startsWith('image/'));
+    if (!files.length) return;
+    if (state.mode === 'grid' && files.length > 1) {
+      files.slice(0, 4).forEach((f, idx) => loadImageFile(f, idx));
+    } else {
+      loadImageFile(files[0]);
+    }
+  });
+
+  document.addEventListener('paste', e => {
+    if (/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) return;
+    const items = Array.from(e.clipboardData?.items || []);
+    const imgItem = items.find(i => i.type && i.type.startsWith('image/'));
+    if (imgItem) {
+      e.preventDefault();
+      loadImageFile(imgItem.getAsFile());
+    }
+  });
+
+  $('mmPasteBtn').onclick = async () => {
+    try {
+      if (!navigator.clipboard?.read) throw new Error('Clipboard image read unavailable');
+      const items = await navigator.clipboard.read();
+      for (const item of items) {
+        const type = item.types.find(t => t.startsWith('image/'));
+        if (type) {
+          const blob = await item.getType(type);
+          loadImageFile(new File([blob], 'pasted.png', { type }));
+          return;
+        }
+      }
+      SHELL.toast('No image found in clipboard.', true);
+    } catch {
+      SHELL.toast('Press Ctrl+V to paste an image directly.');
+    }
+  };
+
+  // Segmented controls & starters
+  $('mmModeSeg').addEventListener('click', e => {
+    const b = e.target.closest('button[data-mode]');
+    if (!b) return;
+    state.mode = b.dataset.mode;
+    pickKeyMode = false;
+    if (state.mode === 'sticker' && !mainImg) state.starter = 'sticker-demo';
+    syncUI();
+    render();
+  });
+  $('mmAspectSeg').addEventListener('click', e => {
+    const b = e.target.closest('button[data-ar]');
+    if (!b) return;
+    state.aspect = b.dataset.ar;
+    syncUI();
+    render();
+  });
+  $('mmHeaderThemeSeg').addEventListener('click', e => {
+    const b = e.target.closest('button[data-htheme]');
+    if (!b) return;
+    state.headerTheme = b.dataset.htheme;
+    syncUI();
+    render();
+  });
+  $('mmGridLayoutSeg').addEventListener('click', e => {
+    const b = e.target.closest('button[data-layout]');
+    if (!b) return;
+    state.gridLayout = b.dataset.layout;
+    syncUI();
+    render();
+  });
+  $('mmPanelTabs').addEventListener('click', e => {
+    const b = e.target.closest('button[data-p]');
+    if (!b) return;
+    state.selectedPanel = Number(b.dataset.p);
+    syncUI();
+    render();
+  });
+
+  document.querySelectorAll('.mm-starter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const s = btn.dataset.starter;
+      state.starter = s;
+      mainImg = null;
+      if (s === 'sticker-demo') {
+        state.mode = 'sticker';
+      }
+      syncUI();
+      render();
+    });
+  });
+
+  // Upload handlers
+  $('mmUploadBtn').onclick = () => $('mmFileInput').click();
+  $('mmFileInput').addEventListener('change', e => {
+    if (e.target.files?.[0]) loadImageFile(e.target.files[0]);
+    e.target.value = '';
+  });
+  $('mmPanelUploadBtn').onclick = () => $('mmPanelFileInput').click();
+  $('mmPanelFileInput').addEventListener('change', e => {
+    if (e.target.files?.[0]) loadImageFile(e.target.files[0], state.selectedPanel);
+    e.target.value = '';
+  });
+  $('mmPanelClearBtn').onclick = () => {
+    panelImgs[state.selectedPanel] = null;
+    render();
+    SHELL.toast(`Cleared Panel ${state.selectedPanel + 1}`);
+  };
+  $('mmResetPosBtn').onclick = () => {
+    state.topPos = { x: 0.5, y: 0.14 };
+    state.botPos = { x: 0.5, y: 0.87 };
+    pickKeyMode = false;
+    syncUI();
+    render();
+    SHELL.toast('Reset caption positions');
+  };
+
+  // Inspector input bindings
+  const bind = (id, ev, fn) => $(id).addEventListener(ev, e => { fn(e.target); render(); });
+  bind('mmTopText', 'input', el => state.topText = el.value);
+  bind('mmBotText', 'input', el => state.bottomText = el.value);
+  bind('mmFont', 'change', el => state.font = el.value);
+  bind('mmFontSize', 'input', el => { state.fontSize = Number(el.value); $('mmFontSizeVal').textContent = `${state.fontSize}px`; });
+  bind('mmTextColor', 'input', el => { state.textColor = el.value; $('mmTextHex').textContent = el.value.toUpperCase(); });
+  bind('mmStrokeColor', 'input', el => { state.strokeColor = el.value; $('mmStrokeHex').textContent = el.value.toUpperCase(); });
+  bind('mmStrokeW', 'input', el => { state.strokeW = Number(el.value); $('mmStrokeVal').textContent = `${state.strokeW}px`; });
+  bind('mmUpper', 'change', el => state.uppercase = el.checked);
+  bind('mmShadow', 'change', el => state.shadow = el.checked);
+  bind('mmRtl', 'change', el => state.rtl = el.checked);
+
+  bind('mmHeaderText', 'input', el => state.headerText = el.value);
+  bind('mmHeaderHandle', 'input', el => state.headerHandle = el.value);
+  bind('mmHdrSize', 'input', el => { state.headerSize = Number(el.value); $('mmHdrSizeVal').textContent = `${state.headerSize}px`; });
+  bind('mmHdrPad', 'input', el => { state.headerPad = Number(el.value); $('mmHdrPadVal').textContent = `${state.headerPad}px`; });
+  bind('mmHdrCenter', 'change', el => state.headerCenter = el.checked);
+  bind('mmHdrRounded', 'change', el => state.headerRounded = el.checked);
+
+  bind('mmPanelCap', 'input', el => { state.panels[state.selectedPanel].caption = el.value; });
+  bind('mmGridGap', 'input', el => { state.gridGap = Number(el.value); $('mmGridGapVal').textContent = `${state.gridGap}px`; });
+  bind('mmGridRad', 'input', el => { state.gridRadius = Number(el.value); $('mmGridRadVal').textContent = `${state.gridRadius}px`; });
+  bind('mmGridBg', 'input', el => { state.gridBg = el.value; $('mmGridBgHex').textContent = el.value.toUpperCase(); });
+
+  bind('mmStkOutline', 'input', el => { state.stkOutline = Number(el.value); $('mmStkOutVal').textContent = `${state.stkOutline}px`; });
+  bind('mmStkColor', 'input', el => { state.stkColor = el.value; $('mmStkColorHex').textContent = el.value.toUpperCase(); });
+  bind('mmKeyColor', 'input', el => { state.keyColor = el.value; $('mmKeyHex').textContent = el.value.toUpperCase(); });
+  bind('mmKeyEnable', 'change', el => { state.keyEnable = el.checked; $('mmKeyControls').hidden = !el.checked; });
+  bind('mmKeyTol', 'input', el => { state.keyTol = Number(el.value); $('mmKeyTolVal').textContent = String(state.keyTol); });
+  bind('mmStkLabel', 'input', el => state.stkLabel = el.value);
+  bind('mmStkLabelOn', 'change', el => state.stkLabelOn = el.checked);
+  bind('mmStk512', 'change', el => state.stk512 = el.checked);
+  bind('mmStkShadow', 'change', el => state.stkShadow = el.checked);
+
+  $('mmPickKeyBtn').onclick = () => {
+    pickKeyMode = !pickKeyMode;
+    syncUI();
+    SHELL.toast(pickKeyMode ? 'Click the background color on the canvas to remove it.' : 'Eyedropper cancelled.');
+  };
+  $('mmWebpQ').addEventListener('input', e => {
+    state.webpQ = Number(e.target.value);
+    $('mmWebpQVal').textContent = `${state.webpQ}%`;
+  });
+
+  // Exports
+  function exportCanvas(mime, ext, quality, forceSize = null) {
+    render(true);
+    let target = canvas;
+    if (forceSize) {
+      const tmp = document.createElement('canvas');
+      tmp.width = forceSize; tmp.height = forceSize;
+      const tc = tmp.getContext('2d');
+      const s = Math.min(forceSize / canvas.width, forceSize / canvas.height);
+      const dw = canvas.width * s, dh = canvas.height * s;
+      tc.drawImage(canvas, (forceSize - dw) / 2, (forceSize - dh) / 2, dw, dh);
+      target = tmp;
+    }
+    target.toBlob(blob => {
+      render(false);
+      if (!blob) { SHELL.toast('Export failed', true); return; }
+      const slug = state.mode === 'sticker' || forceSize ? 'sticker' : 'meme_maker';
+      const name = SHELL.saveBlob(blob, SHELL.makeFilename(slug, ext));
+      SHELL.toast(`Saved ${name} (${SHELL.fmtBytes(blob.size)})`);
+    }, mime, quality);
+  }
+
+  $('mmExportPngBtn').onclick = () => exportCanvas('image/png', 'png');
+  $('mmExportWebpBtn').onclick = () => exportCanvas('image/webp', 'webp', (state.webpQ || 92) / 100);
+  $('mmExport512Btn').onclick = () => exportCanvas('image/webp', 'webp', 0.94, 512);
+
+  $('mmCopyPngBtn').onclick = () => {
+    render(true);
+    canvas.toBlob(async blob => {
+      render(false);
+      if (!blob) { SHELL.toast('Failed to generate PNG', true); return; }
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        SHELL.toast('Copied crisp PNG to clipboard');
+      } catch {
+        SHELL.toast('Clipboard image copy blocked by browser. Use Save PNG.', true);
+      }
+    }, 'image/png');
+  };
+
+  $('mmShareBtn').onclick = async () => {
+    if (!window.HeliumAI) return;
+    const url = window.HeliumAI.makeLiveUrl('/meme-maker', captureState());
+    try { await navigator.clipboard.writeText(url); } catch {}
+    SHELL.toast('Live editable meme link copied');
+  };
+
+  function captureState() {
+    return {
+      mode: state.mode,
+      aspect: state.aspect,
+      starter: state.starter,
+      topText: state.topText,
+      bottomText: state.bottomText,
+      font: state.font,
+      fontSize: state.fontSize,
+      textColor: state.textColor,
+      strokeColor: state.strokeColor,
+      strokeW: state.strokeW,
+      uppercase: state.uppercase,
+      shadow: state.shadow,
+      rtl: state.rtl,
+      headerText: state.headerText,
+      headerHandle: state.headerHandle,
+      headerTheme: state.headerTheme,
+      gridLayout: state.gridLayout,
+      panelCaptions: state.panels.map(p => p.caption),
+      stkOutline: state.stkOutline,
+      stkColor: state.stkColor,
+      stkLabel: state.stkLabel,
+      stk512: state.stk512
+    };
+  }
+
+  function applyState(s) {
+    if (!s || typeof s !== 'object') return;
+    if (['classic', 'header', 'grid', 'sticker'].includes(s.mode)) state.mode = s.mode;
+    if (['1:1', '4:5', '16:9', '9:16'].includes(s.aspect)) state.aspect = s.aspect;
+    if (typeof s.starter === 'string') state.starter = s.starter;
+    if (s.topText != null || s.top != null) state.topText = String(s.topText ?? s.top);
+    if (s.bottomText != null || s.bottom != null) state.bottomText = String(s.bottomText ?? s.bottom);
+    if (typeof s.font === 'string') state.font = s.font;
+    if (Number.isFinite(Number(s.fontSize))) state.fontSize = Math.max(28, Math.min(140, Number(s.fontSize)));
+    if (typeof s.textColor === 'string') state.textColor = s.textColor;
+    if (typeof s.strokeColor === 'string') state.strokeColor = s.strokeColor;
+    if (Number.isFinite(Number(s.strokeW))) state.strokeW = Math.max(0, Math.min(28, Number(s.strokeW)));
+    if (typeof s.uppercase === 'boolean') state.uppercase = s.uppercase;
+    if (typeof s.shadow === 'boolean') state.shadow = s.shadow;
+    if (typeof s.rtl === 'boolean') state.rtl = s.rtl;
+    if (s.headerText != null || s.header != null) state.headerText = String(s.headerText ?? s.header);
+    if (s.headerHandle != null) state.headerHandle = String(s.headerHandle);
+    if (['white', 'dark', 'accent'].includes(s.headerTheme)) state.headerTheme = s.headerTheme;
+    if (['2h', '2v', '4'].includes(s.gridLayout)) state.gridLayout = s.gridLayout;
+    if (Array.isArray(s.panelCaptions)) {
+      s.panelCaptions.slice(0, 4).forEach((cap, idx) => { state.panels[idx].caption = String(cap); });
+    }
+    if (Number.isFinite(Number(s.stkOutline))) state.stkOutline = Math.max(0, Math.min(54, Number(s.stkOutline)));
+    if (typeof s.stkColor === 'string') state.stkColor = s.stkColor;
+    if (s.stkLabel != null) state.stkLabel = String(s.stkLabel);
+    if (typeof s.stk512 === 'boolean') state.stk512 = s.stk512;
+    syncUI();
+    render();
+  }
+
+  // Boot
+  syncUI();
+  render();
+
+  if (window.HeliumAI) {
+    window.HeliumAI.init('meme-maker', {
+      slug: '/meme-maker',
+      apply: applyState,
+      capture: captureState,
+      describe: s => `${s.mode || state.mode} meme: ${(s.topText || s.headerText || s.stkLabel || 'Ready').slice(0, 32)}`
+    });
+  }
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => { if (canvas.isConnected) render(); });
+  }
+})();
+</script>
+</body>
+</html>

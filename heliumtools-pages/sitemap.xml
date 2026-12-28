@@ -2,18 +2,29 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://helium-tools.pages.dev/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
   <url><loc>https://helium-tools.pages.dev/explore</loc><changefreq>weekly</changefreq><priority>0.95</priority></url>
+  <url><loc>https://helium-tools.pages.dev/ai</loc><changefreq>weekly</changefreq><priority>0.95</priority></url>
   <url><loc>https://helium-tools.pages.dev/captions</loc><changefreq>weekly</changefreq><priority>0.95</priority></url>
   <url><loc>https://helium-tools.pages.dev/convert</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://helium-tools.pages.dev/audio-clean</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://helium-tools.pages.dev/silence-cut</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://helium-tools.pages.dev/waveform</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://helium-tools.pages.dev/voice-fx</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://helium-tools.pages.dev/audio-mixer</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
   <url><loc>https://helium-tools.pages.dev/trim-merge</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://helium-tools.pages.dev/reframe</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://helium-tools.pages.dev/speed</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
   <url><loc>https://helium-tools.pages.dev/collage</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://helium-tools.pages.dev/color-grade</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://helium-tools.pages.dev/progress-bar</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
   <url><loc>https://helium-tools.pages.dev/timer</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
   <url><loc>https://helium-tools.pages.dev/image-editor</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://helium-tools.pages.dev/mockup</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://helium-tools.pages.dev/social-card</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://helium-tools.pages.dev/lower-thirds</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://helium-tools.pages.dev/meme-maker</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://helium-tools.pages.dev/bg-remove</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://helium-tools.pages.dev/pixel-dither</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://helium-tools.pages.dev/qr-barcode</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
   <url><loc>https://helium-tools.pages.dev/gif-maker</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://helium-tools.pages.dev/upscale</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
   <url><loc>https://helium-tools.pages.dev/frame-grabber</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>

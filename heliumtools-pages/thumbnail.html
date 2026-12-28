@@ -4,16 +4,24 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="theme-color" content="#000000" />
-<title>Image Editor - Helium Tools</title>
-<meta name="description" content="Free local multi-layer Image Editor. Add and rescale multiple images, stickers, text, badges, custom fonts, transparent No-BG PNG export, and video frames with zero uploads." />
-<link rel="canonical" href="https://helium-tools.pages.dev/thumbnail.html" />
+<title>Free Transparent PNG Multi-Layer Image Editor (No Upload) - Helium Tools</title>
+<meta name="description" content="Edit multi-layer images, text, badges, stickers, and video frames privately in your browser with transparent No-BG PNG export. Free, open source, zero uploads." />
+<link rel="canonical" href="https://helium-tools.pages.dev/image-editor" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Free Transparent PNG Multi-Layer Image Editor (No Upload) - Helium Tools" />
+<meta property="og:description" content="Edit multi-layer images, text, badges, stickers, and video frames privately in your browser with transparent No-BG PNG export. Free, open source, zero uploads." />
+<meta property="og:url" content="https://helium-tools.pages.dev/image-editor" />
+<meta property="og:site_name" content="Helium Tools" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Free Transparent PNG Multi-Layer Image Editor (No Upload) - Helium Tools" />
+<meta name="twitter:description" content="Edit multi-layer images, text, badges, stickers, and video frames privately in your browser with transparent No-BG PNG export. Free, open source, zero uploads." />
 <link rel="icon" type="image/png" href="./shared/logo.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Anton&family=Bebas+Neue&family=Oswald:wght@700&family=Space+Grotesk:wght@700&family=Cairo:wght@700;900&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Anton&family=Bebas+Neue&family=Oswald:wght@700&family=Space+Grotesk:wght@700&family=Cairo:wght@700;900&display=swap" /></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block" />
-<link rel="stylesheet" href="./shared/studio.css?v=20261227o" />
+<link rel="stylesheet" href="./shared/studio.css?v=20261228a" />
 <style>
   .ie-stage-top {
     display: flex;
@@ -217,13 +225,58 @@
     color: var(--muted);
     font-size: 11.5px;
   }
+  .ie-templates {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .ie-tpl {
+    text-align: left;
+    padding: 7px 8px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--line);
+    background: var(--ctrl);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 11px;
+    font-weight: 650;
+    line-height: 1.25;
+    cursor: pointer;
+  }
+  .ie-tpl small {
+    display: block;
+    margin-top: 2px;
+    font-weight: 500;
+    color: var(--muted);
+    font-size: 10px;
+  }
+  .ie-tpl:hover { border-color: var(--line2); color: var(--ink); }
+  .ie-shape-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ie-toggles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .ie-toggles .uiv-switch,
+  .ie-toggles .uiv-glass-check,
+  .ht-field > .uiv-switch,
+  .ht-field > .uiv-glass-check {
+    font-size: 12px;
+    color: var(--ink2);
+  }
+  .ht-field > .uiv-switch,
+  .ht-field > .uiv-glass-check { margin: 2px 0 4px; }
   @media (max-width: 600px) {
     .ie-stage { min-height: 260px; }
-    .ie-add-grid { grid-template-columns: 1fr 1fr; }
+    .ie-add-grid, .ie-shape-grid { grid-template-columns: 1fr 1fr; }
   }
 </style>
 </head>
 <body>
+<noscript><main style="max-width:720px;margin:48px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.6;"><h1>Multi-Layer Image Editor</h1><p>Edit multi-layer images, text, badges, stickers, and video frames privately in your browser with transparent No-BG PNG export. Free, open source, zero uploads.</p><p><a href="https://helium-tools.pages.dev/explore">Browse all Helium Tools</a></p></main></noscript>
 <div id="ht-app">
   <div class="ht-workspace">
     <!-- Left Canvas Stage -->
@@ -262,7 +315,7 @@
       </div>
 
       <div class="ie-hint">
-        <span>Drag any image, text, or badge on canvas · Drag corner handles to rescale · Drop files onto canvas to add</span>
+        <span>Drag any image, text, badge, or shape on canvas. Drag corner handles to rescale. Drop files onto the canvas to add. Dragging a layer never opens a file picker.</span>
         <span class="tabular" id="ieDimReadout">1280 x 720 px</span>
       </div>
     </div>
@@ -277,10 +330,29 @@
 
       <!-- TAB: LAYERS -->
       <div class="ie-pane" data-pane="layers">
+        <div class="ht-field">
+          <div class="ht-label-row"><span>Starter Templates</span></div>
+          <div class="ie-templates" id="ieTemplates">
+            <button type="button" class="ie-tpl" data-tpl="yt-bold">YouTube Bold<small>16:9 punchy title</small></button>
+            <button type="button" class="ie-tpl" data-tpl="podcast">Podcast Cover<small>1:1 episode card</small></button>
+            <button type="button" class="ie-tpl" data-tpl="quote">Minimal Quote<small>Clean type on paper</small></button>
+            <button type="button" class="ie-tpl" data-tpl="launch">Product Launch<small>Glow plus headline</small></button>
+            <button type="button" class="ie-tpl" data-tpl="split">Split Compare<small>Before and after</small></button>
+            <button type="button" class="ie-tpl" data-tpl="live">Live Stream Overlay<small>Transparent lower third</small></button>
+            <button type="button" class="ie-tpl" data-tpl="arabic">Arabic RTL Card<small>Cairo, right aligned</small></button>
+            <button type="button" class="ie-tpl" data-tpl="badges">Transparent Badge Pack<small>Pills on no-BG PNG</small></button>
+          </div>
+        </div>
         <div class="ie-add-grid">
           <button type="button" class="btn btn-xs" id="ieAddImgBtn"><span class="ms sm">image</span>+ Image</button>
           <button type="button" class="btn btn-xs" id="ieAddTextBtn"><span class="ms sm">title</span>+ Text</button>
           <button type="button" class="btn btn-xs" id="ieAddBadgeBtn"><span class="ms sm">sell</span>+ Badge</button>
+        </div>
+        <div class="ie-add-grid ie-shape-grid">
+          <button type="button" class="btn btn-xs" id="ieAddArrowBtn"><span class="ms sm">arrow_right_alt</span>Arrow</button>
+          <button type="button" class="btn btn-xs" id="ieAddPillBtn"><span class="ms sm">label</span>Pill</button>
+          <button type="button" class="btn btn-xs" id="ieAddGlowBtn"><span class="ms sm">blur_on</span>Glow</button>
+          <button type="button" class="btn btn-xs" id="ieAddFrameBtn"><span class="ms sm">crop_free</span>Frame</button>
         </div>
 
         <div class="ie-layer-list" id="ieLayerList"></div>
@@ -329,7 +401,26 @@
             <button type="button" class="btn btn-xs" id="ipUp"><span class="ms sm">arrow_upward</span>Forward</button>
             <button type="button" class="btn btn-xs" id="ipDown"><span class="ms sm">arrow_downward</span>Backward</button>
           </div>
-          <label class="ie-check"><span>Drop Shadow</span><input type="checkbox" id="ipShadow" /></label>
+          <label class="uiv-glass-check"><input type="checkbox" id="ipShadow" /><span class="uiv-glass-mark"></span><span>Drop Shadow</span></label>
+
+          <div class="ie-divider"></div>
+          <div class="ht-card-title" style="margin-bottom:8px;"><span>Image Filters</span></div>
+          <div class="ht-field">
+            <div class="ht-label-row"><span>Brightness</span><span class="tabular" id="ipFBrightVal">100%</span></div>
+            <input id="ipFBright" class="ht-range" type="range" min="0" max="200" step="1" value="100" />
+          </div>
+          <div class="ht-field">
+            <div class="ht-label-row"><span>Contrast</span><span class="tabular" id="ipFContrastVal">100%</span></div>
+            <input id="ipFContrast" class="ht-range" type="range" min="0" max="200" step="1" value="100" />
+          </div>
+          <div class="ht-field">
+            <div class="ht-label-row"><span>Saturation</span><span class="tabular" id="ipFSatVal">100%</span></div>
+            <input id="ipFSat" class="ht-range" type="range" min="0" max="200" step="1" value="100" />
+          </div>
+          <div class="ht-field">
+            <div class="ht-label-row"><span>Blur</span><span class="tabular" id="ipFBlurVal">0 px</span></div>
+            <input id="ipFBlur" class="ht-range" type="range" min="0" max="40" step="1" value="0" />
+          </div>
         </div>
 
         <!-- Selected TEXT / BADGE Inspector -->
@@ -342,11 +433,11 @@
             </div>
           </div>
 
-          <div class="ht-field">
+          <div class="ht-field" id="tpTextWrap">
             <textarea id="tpText" class="ie-textarea" placeholder="Enter text..."></textarea>
           </div>
 
-          <div class="ht-field">
+          <div class="ht-field" id="tpFontWrap">
             <div class="ht-row">
               <select id="tpFont" class="ht-select" aria-label="Font family">
                 <option value="'Anton', sans-serif">Anton</option>
@@ -369,10 +460,15 @@
             </label>
           </div>
 
+          <div class="ht-field" id="tpFrameHWrap" hidden>
+            <div class="ht-label-row"><span>Frame Height</span><span class="tabular" id="tpFrameHVal">220 px</span></div>
+            <input id="tpFrameH" class="ht-range" type="range" min="40" max="900" step="1" value="220" />
+          </div>
+
           <div class="ht-row">
             <div class="ht-field">
               <div class="ht-label-row"><span>Size</span><span class="tabular" id="tpSizeVal">96px</span></div>
-              <input id="tpSize" class="ht-range" type="range" min="16" max="280" value="96" />
+              <input id="tpSize" class="ht-range" type="range" min="16" max="900" value="96" />
             </div>
             <div class="ht-field">
               <div class="ht-label-row"><span>Outline</span><span class="tabular" id="tpStrokeVal">10px</span></div>
@@ -402,9 +498,9 @@
             </div>
           </div>
 
-          <div class="ht-row" style="margin-bottom:8px;">
-            <label class="ie-check"><span>Shadow</span><input type="checkbox" id="tpShadow" checked /></label>
-            <label class="ie-check"><span>Pill / Box BG</span><input type="checkbox" id="tpBox" /></label>
+          <div class="ie-toggles">
+            <label class="uiv-switch"><input type="checkbox" id="tpShadow" checked /><span class="uiv-switch-slider"></span><span>Shadow</span></label>
+            <label class="uiv-glass-check" id="tpBoxWrap"><input type="checkbox" id="tpBox" /><span class="uiv-glass-mark"></span><span>Pill / Box BG</span></label>
           </div>
           <div class="ht-row">
             <button type="button" class="btn btn-xs" id="tpUp"><span class="ms sm">arrow_upward</span>Forward</button>
@@ -416,9 +512,10 @@
       <!-- TAB: CANVAS & BACKGROUND -->
       <div class="ie-pane" data-pane="bg" hidden>
         <div class="ht-field">
-          <label class="ie-check">
-            <strong style="color:var(--ink);font-size:12px;">No BG (Transparent PNG)</strong>
+          <label class="uiv-switch">
             <input type="checkbox" id="bgTrans" />
+            <span class="uiv-switch-slider"></span>
+            <span>No BG (Transparent PNG)</span>
           </label>
         </div>
 
@@ -460,6 +557,10 @@
         <div class="ht-field">
           <div class="ht-label-row"><span>Saturation</span><span class="tabular" id="adjSatVal">100%</span></div>
           <input id="adjSat" class="ht-range" type="range" min="0" max="200" value="100" />
+        </div>
+        <div class="ht-field">
+          <div class="ht-label-row"><span>Blur</span><span class="tabular" id="adjBlurVal">0 px</span></div>
+          <input id="adjBlur" class="ht-range" type="range" min="0" max="24" step="1" value="0" />
         </div>
         <div class="ht-field">
           <div class="ht-label-row"><span>Vignette</span><span class="tabular" id="adjVigVal">0%</span></div>
@@ -507,7 +608,8 @@
   </div>
 </div>
 
-<script src="./shared/shell.js?v=20261227o"></script>
+<script src="./shared/shell.js?v=20261228a"></script>
+<script src="./shared/ai-bridge.js?v=20261227p"></script>
 <script>
 (() => {
   'use strict';
@@ -552,6 +654,7 @@
     bright: 100,
     contrast: 100,
     sat: 100,
+    blur: 0,
     vignette: 0,
     safeZone: false,
     expMime: 'image/png',
@@ -565,7 +668,7 @@
         name: 'Badge',
         visible: true,
         x: 0.5,
-        y: 0.36,
+        y: 0.28,
         text: 'MULTI-LAYER EDITOR',
         font: "'Inter', sans-serif",
         size: 28,
@@ -584,7 +687,7 @@
         name: 'Headline',
         visible: true,
         x: 0.5,
-        y: 0.55,
+        y: 0.58,
         text: 'DROP IMAGES\nTO EDIT',
         font: "'Anton', sans-serif",
         size: 118,
@@ -601,6 +704,213 @@
     selectedId: null
   };
 
+  const TEXTUAL = new Set(['text', 'badge', 'pill']);
+  const SHAPES = new Set(['arrow', 'pill', 'glow', 'frame']);
+  const VECTOR_TYPES = new Set(['text', 'badge', 'pill', 'arrow', 'glow', 'frame']);
+  const KNOWN_FONTS = new Set([
+    "'Anton', sans-serif",
+    "'Bricolage Grotesque', sans-serif",
+    "'Bebas Neue', sans-serif",
+    "'Inter', sans-serif",
+    "'Oswald', sans-serif",
+    "'Space Grotesk', sans-serif",
+    "'Cairo', sans-serif"
+  ]);
+
+  function clampNum(n, min, max, fallback) {
+    const v = Number(n);
+    if (!Number.isFinite(v)) return fallback;
+    return Math.max(min, Math.min(max, v));
+  }
+
+  function normHex(v, fallback) {
+    if (typeof v !== 'string') return fallback;
+    let s = v.trim();
+    if (!s.startsWith('#')) s = '#' + s;
+    if (/^#[0-9a-fA-F]{3}$/.test(s)) s = '#' + s[1] + s[1] + s[2] + s[2] + s[3] + s[3];
+    if (!/^#[0-9a-fA-F]{6}$/.test(s)) return fallback;
+    return s.toLowerCase();
+  }
+
+  function hexToRgba(hex, alpha) {
+    const clean = normHex(hex, '#ffffff').slice(1);
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+    return `rgba(${r},${g},${b},${alpha})`;
+  }
+
+  function safeFont(v) {
+    if (typeof v !== 'string') return "'Inter', sans-serif";
+    const s = v.trim().slice(0, 80);
+    if (KNOWN_FONTS.has(s)) return s;
+    if (/^['"]Custom_[A-Za-z0-9_-]+['"],\s*sans-serif$/.test(s)) return s;
+    return "'Inter', sans-serif";
+  }
+
+  function ensureFilters(l) {
+    if (!l.filters) l.filters = { bright: 100, contrast: 100, sat: 100, blur: 0 };
+    return l.filters;
+  }
+
+  function imageFilterCss(l, s) {
+    const f = l.filters || { bright: 100, contrast: 100, sat: 100, blur: 0 };
+    const bright = clampNum((state.bright * (f.bright ?? 100)) / 100, 0, 400, 100);
+    const contrast = clampNum((state.contrast * (f.contrast ?? 100)) / 100, 0, 400, 100);
+    const sat = clampNum((state.sat * (f.sat ?? 100)) / 100, 0, 400, 100);
+    const blur = Math.max(0, (state.blur || 0) + (Number(f.blur) || 0)) * (s || 1);
+    if (bright === 100 && contrast === 100 && sat === 100 && blur < 0.05) return 'none';
+    return `brightness(${bright}%) contrast(${contrast}%) saturate(${sat}%) blur(${blur}px)`;
+  }
+
+  function sizeLimit(type) {
+    if (type === 'frame' || type === 'glow' || type === 'arrow') return 900;
+    return 280;
+  }
+
+  function vecLayer(partial) {
+    const layer = Object.assign({
+      type: 'text',
+      name: 'Layer',
+      visible: true,
+      x: 0.5,
+      y: 0.5,
+      text: '',
+      font: "'Inter', sans-serif",
+      size: 64,
+      stroke: 0,
+      fill: '#ffffff',
+      strokeCol: '#000000',
+      rot: 0,
+      opacity: 1,
+      align: 'center',
+      shadow: false,
+      box: false,
+      rtl: false,
+      frameH: 220,
+      radius: 18
+    }, partial || {});
+    layer.id = nextId++;
+    return layer;
+  }
+
+  function layerIcon(type) {
+    if (type === 'image') return 'image';
+    if (type === 'badge') return 'sell';
+    if (type === 'pill') return 'label';
+    if (type === 'arrow') return 'arrow_right_alt';
+    if (type === 'glow') return 'blur_on';
+    if (type === 'frame') return 'crop_free';
+    return 'title';
+  }
+
+  const TEMPLATES = {
+    'yt-bold': {
+      label: 'YouTube Bold',
+      ratio: '16:9',
+      transparent: false,
+      bgC1: '#7f1d1d',
+      bgC2: '#000000',
+      vignette: 28,
+      layers: [
+        { type: 'badge', name: 'Badge', x: 0.5, y: 0.3, text: 'MUST WATCH', font: "'Inter', sans-serif", size: 26, stroke: 0, fill: '#000000', strokeCol: '#f59e0b', align: 'center', shadow: false, box: true },
+        { type: 'text', name: 'Headline', x: 0.5, y: 0.56, text: 'THIS CHANGES\nEVERYTHING', font: "'Anton', sans-serif", size: 112, stroke: 12, fill: '#ffffff', strokeCol: '#000000', align: 'center', shadow: true, box: false }
+      ]
+    },
+    podcast: {
+      label: 'Podcast Cover',
+      ratio: '1:1',
+      transparent: false,
+      bgC1: '#4c1d95',
+      bgC2: '#09090b',
+      vignette: 18,
+      layers: [
+        { type: 'glow', name: 'Glow', x: 0.5, y: 0.4, size: 460, fill: '#c4b5fd', strokeCol: '#ffffff', shadow: false },
+        { type: 'text', name: 'Show', x: 0.5, y: 0.7, text: 'NIGHT\nSIGNAL', font: "'Anton', sans-serif", size: 96, stroke: 0, fill: '#ffffff', strokeCol: '#000000', align: 'center', shadow: true, box: false },
+        { type: 'badge', name: 'Episode', x: 0.5, y: 0.86, text: 'EPISODE 12', font: "'Inter', sans-serif", size: 26, stroke: 0, fill: '#1e1b4b', strokeCol: '#e9d5ff', align: 'center', shadow: false, box: true }
+      ]
+    },
+    quote: {
+      label: 'Minimal Quote',
+      ratio: '16:9',
+      transparent: false,
+      bgC1: '#ffffff',
+      bgC2: '#e5e5e5',
+      vignette: 0,
+      layers: [
+        { type: 'text', name: 'Quote', x: 0.5, y: 0.46, text: 'Make it simple.\nMake it sharp.', font: "'Space Grotesk', sans-serif", size: 68, stroke: 0, fill: '#111111', strokeCol: '#111111', align: 'center', shadow: false, box: false },
+        { type: 'text', name: 'Credit', x: 0.5, y: 0.72, text: 'A STUDIO NOTE', font: "'Inter', sans-serif", size: 26, stroke: 0, fill: '#525252', strokeCol: '#525252', align: 'center', shadow: false, box: false }
+      ]
+    },
+    launch: {
+      label: 'Product Launch',
+      ratio: '16:9',
+      transparent: false,
+      bgC1: '#1e3a8a',
+      bgC2: '#020617',
+      vignette: 16,
+      layers: [
+        { type: 'glow', name: 'Glow', x: 0.5, y: 0.5, size: 540, fill: '#38bdf8', strokeCol: '#ffffff', shadow: false },
+        { type: 'pill', name: 'Pill', x: 0.5, y: 0.3, text: 'NOW LIVE', font: "'Inter', sans-serif", size: 26, fill: '#041018', strokeCol: '#38bdf8', align: 'center', box: true, shadow: false },
+        { type: 'text', name: 'Product', x: 0.5, y: 0.56, text: 'PRODUCT\nLAUNCH', font: "'Anton', sans-serif", size: 118, stroke: 0, fill: '#ffffff', strokeCol: '#000000', align: 'center', shadow: true, box: false }
+      ]
+    },
+    split: {
+      label: 'Split Compare',
+      ratio: '16:9',
+      transparent: false,
+      bgC1: '#18181b',
+      bgC2: '#000000',
+      vignette: 10,
+      layers: [
+        { type: 'frame', name: 'Left Frame', x: 0.27, y: 0.5, size: 480, frameH: 460, stroke: 8, strokeCol: '#ffffff', fill: '#ffffff', radius: 22 },
+        { type: 'frame', name: 'Right Frame', x: 0.73, y: 0.5, size: 480, frameH: 460, stroke: 8, strokeCol: '#ffffff', fill: '#ffffff', radius: 22 },
+        { type: 'text', name: 'Before', x: 0.27, y: 0.48, text: 'BEFORE', font: "'Anton', sans-serif", size: 72, stroke: 0, fill: '#ffffff', strokeCol: '#000000', align: 'center', shadow: true },
+        { type: 'text', name: 'After', x: 0.73, y: 0.48, text: 'AFTER', font: "'Anton', sans-serif", size: 72, stroke: 0, fill: '#ffffff', strokeCol: '#000000', align: 'center', shadow: true },
+        { type: 'arrow', name: 'Arrow', x: 0.5, y: 0.5, size: 120, fill: '#f59e0b', stroke: 0, strokeCol: '#000000', rot: 0 }
+      ]
+    },
+    live: {
+      label: 'Live Stream Overlay',
+      ratio: '16:9',
+      transparent: true,
+      bgC1: '#000000',
+      bgC2: '#000000',
+      vignette: 0,
+      layers: [
+        { type: 'frame', name: 'Safe Frame', x: 0.5, y: 0.42, size: 1000, frameH: 520, stroke: 6, strokeCol: '#ffffff', fill: '#ffffff', radius: 16 },
+        { type: 'pill', name: 'Live', x: 0.16, y: 0.14, text: 'LIVE', font: "'Inter', sans-serif", size: 26, fill: '#ffffff', strokeCol: '#ef4444', align: 'center', box: true },
+        { type: 'text', name: 'Name', x: 0.5, y: 0.84, text: 'YOUR NAME', font: "'Inter', sans-serif", size: 42, stroke: 0, fill: '#ffffff', strokeCol: '#000000', align: 'center', shadow: true }
+      ]
+    },
+    arabic: {
+      label: 'Arabic RTL Card',
+      ratio: '16:9',
+      transparent: false,
+      bgC1: '#064e3b',
+      bgC2: '#020617',
+      vignette: 12,
+      layers: [
+        { type: 'badge', name: 'Badge', x: 0.74, y: 0.28, text: 'حلقة جديدة', font: "'Cairo', sans-serif", size: 30, fill: '#042f2e', strokeCol: '#34d399', align: 'right', rtl: true, box: true },
+        { type: 'text', name: 'Headline', x: 0.68, y: 0.56, text: 'أدوات خفيفة\nلنتيجة أوضح', font: "'Cairo', sans-serif", size: 92, stroke: 0, fill: '#ffffff', strokeCol: '#000000', align: 'right', rtl: true, shadow: true }
+      ]
+    },
+    badges: {
+      label: 'Transparent Badge Pack',
+      ratio: '16:9',
+      transparent: true,
+      bgC1: '#000000',
+      bgC2: '#000000',
+      vignette: 0,
+      layers: [
+        { type: 'pill', name: 'New', x: 0.22, y: 0.42, text: 'NEW', font: "'Inter', sans-serif", size: 28, fill: '#000000', strokeCol: '#f59e0b', align: 'center', box: true },
+        { type: 'pill', name: '4K', x: 0.4, y: 0.42, text: '4K', font: "'Inter', sans-serif", size: 28, fill: '#000000', strokeCol: '#ffffff', align: 'center', box: true },
+        { type: 'pill', name: 'Free', x: 0.58, y: 0.42, text: 'FREE', font: "'Inter', sans-serif", size: 28, fill: '#052e16', strokeCol: '#22c55e', align: 'center', box: true },
+        { type: 'arrow', name: 'Arrow', x: 0.78, y: 0.42, size: 150, fill: '#ffffff', stroke: 0, strokeCol: '#000000' }
+      ]
+    }
+  };
+
   let bgVideo = null;
   let bgVideoUrl = '';
   let layerBoxes = new Map(); // id -> { cx, cy, w, h, rot, corners: [{x,y}...] }
@@ -611,6 +921,7 @@
   let resizeStartDist = 1;
   let resizeStartScale = 1;
   let resizeStartSize = 100;
+  let resizeStartFrameH = 220;
   let snapX = null;
   let snapY = null;
   const SNAP_PTS = [0.5, 0.25, 0.75, 0.06, 0.94];
@@ -664,9 +975,6 @@
     }
 
     const newBoxes = new Map();
-    const filterStr = (state.bright !== 100 || state.contrast !== 100 || state.sat !== 100)
-      ? `brightness(${state.bright}%) contrast(${state.contrast}%) saturate(${state.sat}%)`
-      : 'none';
 
     // 2. Render Layers (bottom to top)
     for (const l of state.layers) {
@@ -688,7 +996,7 @@
           c.shadowBlur = 28 * s;
           c.shadowOffsetY = 10 * s;
         }
-        c.filter = filterStr;
+        c.filter = imageFilterCss(l, s);
         c.save();
         c.scale(l.flipX ? -1 : 1, l.flipY ? -1 : 1);
         const rad = (l.radius || 0) * s;
@@ -703,28 +1011,31 @@
         if (showSelection) {
           newBoxes.set(l.id, { cx: l.x * state.w, cy: l.y * state.h, w: iw / s, h: ih / s, rot: rotRad });
         }
-      } else if (l.type === 'text' || l.type === 'badge') {
+      } else if (l.type === 'text' || l.type === 'badge' || l.type === 'pill') {
+        const asBadge = l.type === 'badge' || l.type === 'pill';
+        const showBox = asBadge || l.box;
         const fs = (l.size || 64) * s;
         const lines = String(l.text || '').split('\n');
-        const fontWeight = l.type === 'badge' ? '700' : '900';
+        const fontWeight = asBadge ? '700' : '900';
+        if (l.rtl) c.direction = 'rtl';
         c.font = `${fontWeight} ${fs}px ${l.font || "'Inter', sans-serif"}`;
         c.textAlign = l.align || 'center';
         c.textBaseline = 'middle';
-        const lh = fs * (l.type === 'badge' ? 1.15 : 1.02);
+        const lh = fs * (asBadge ? 1.15 : 1.02);
         const maxW = Math.max(40 * s, ...lines.map(ln => c.measureText(ln).width));
         const totalH = lines.length * lh;
-        const padX = l.type === 'badge' ? 22 * s : (l.box ? 20 * s : 8 * s);
-        const padY = l.type === 'badge' ? 10 * s : (l.box ? 10 * s : 4 * s);
+        const padX = asBadge ? 22 * s : (showBox ? 20 * s : 8 * s);
+        const padY = asBadge ? 10 * s : (showBox ? 10 * s : 4 * s);
         const bw = maxW + padX * 2;
         const bh = totalH + padY * 2;
 
-        if (l.box || l.type === 'badge') {
+        if (showBox) {
           if (l.shadow) {
             c.shadowColor = 'rgba(0,0,0,0.55)';
             c.shadowBlur = 18 * s;
           }
           c.fillStyle = l.strokeCol || '#f59e0b';
-          roundRect(c, -bw / 2, -bh / 2, bw, bh, l.type === 'badge' ? bh / 2 : 14 * s);
+          roundRect(c, -bw / 2, -bh / 2, bw, bh, asBadge ? bh / 2 : 14 * s);
           c.fill();
           c.shadowBlur = 0;
         }
@@ -732,14 +1043,14 @@
         const startY = -((lines.length - 1) * lh) / 2;
         const textX = l.align === 'left' ? -maxW / 2 : (l.align === 'right' ? maxW / 2 : 0);
 
-        if (l.shadow && !(l.box || l.type === 'badge')) {
+        if (l.shadow && !showBox) {
           c.shadowColor = 'rgba(0,0,0,0.75)';
           c.shadowBlur = 22 * s;
           c.shadowOffsetY = 5 * s;
         }
         lines.forEach((ln, idx) => {
           const ly = startY + idx * lh;
-          if (!l.box && l.type === 'text' && l.stroke > 0) {
+          if (!showBox && l.type === 'text' && l.stroke > 0) {
             c.lineWidth = l.stroke * s;
             c.strokeStyle = l.strokeCol || '#000000';
             c.lineJoin = 'round';
@@ -752,6 +1063,69 @@
 
         if (showSelection) {
           newBoxes.set(l.id, { cx: l.x * state.w, cy: l.y * state.h, w: bw / s, h: bh / s, rot: rotRad });
+        }
+      } else if (l.type === 'arrow') {
+        const len = Math.max(36, (l.size || 180)) * s;
+        const th = Math.max(10 * s, len * 0.2);
+        const head = len * 0.36;
+        if (l.shadow) {
+          c.shadowColor = 'rgba(0,0,0,0.45)';
+          c.shadowBlur = 16 * s;
+          c.shadowOffsetY = 6 * s;
+        }
+        c.fillStyle = l.fill || '#ffffff';
+        c.beginPath();
+        c.moveTo(-len / 2, -th * 0.38);
+        c.lineTo(len / 2 - head, -th * 0.38);
+        c.lineTo(len / 2 - head, -th);
+        c.lineTo(len / 2, 0);
+        c.lineTo(len / 2 - head, th);
+        c.lineTo(len / 2 - head, th * 0.38);
+        c.lineTo(-len / 2, th * 0.38);
+        c.closePath();
+        c.fill();
+        if ((l.stroke || 0) > 0) {
+          c.shadowBlur = 0;
+          c.strokeStyle = l.strokeCol || '#000000';
+          c.lineWidth = l.stroke * s;
+          c.lineJoin = 'round';
+          c.stroke();
+        }
+        if (showSelection) {
+          newBoxes.set(l.id, { cx: l.x * state.w, cy: l.y * state.h, w: len / s, h: (th * 2) / s, rot: rotRad });
+        }
+      } else if (l.type === 'glow') {
+        const radius = Math.max(24, (l.size || 180) * 0.5) * s;
+        const g = c.createRadialGradient(0, 0, radius * 0.08, 0, 0, radius);
+        g.addColorStop(0, hexToRgba(l.fill || '#ffffff', 0.95));
+        g.addColorStop(0.42, hexToRgba(l.fill || '#ffffff', 0.45));
+        g.addColorStop(1, hexToRgba(l.fill || '#ffffff', 0));
+        c.fillStyle = g;
+        c.beginPath();
+        c.arc(0, 0, radius, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = l.strokeCol || '#ffffff';
+        c.globalAlpha *= 0.92;
+        c.beginPath();
+        c.arc(0, 0, Math.max(4 * s, radius * 0.16), 0, Math.PI * 2);
+        c.fill();
+        if (showSelection) {
+          newBoxes.set(l.id, { cx: l.x * state.w, cy: l.y * state.h, w: (radius * 2) / s, h: (radius * 2) / s, rot: rotRad });
+        }
+      } else if (l.type === 'frame') {
+        const fw = Math.max(48, l.size || 320) * s;
+        const fh = Math.max(36, l.frameH || 200) * s;
+        const lw = Math.max(2, (l.stroke || 8) * s);
+        if (l.shadow) {
+          c.shadowColor = 'rgba(0,0,0,0.45)';
+          c.shadowBlur = 18 * s;
+        }
+        c.strokeStyle = l.strokeCol || l.fill || '#ffffff';
+        c.lineWidth = lw;
+        roundRect(c, -fw / 2, -fh / 2, fw, fh, Math.min((l.radius || 18) * s, fw / 2, fh / 2));
+        c.stroke();
+        if (showSelection) {
+          newBoxes.set(l.id, { cx: l.x * state.w, cy: l.y * state.h, w: fw / s, h: fh / s, rot: rotRad });
         }
       }
       c.restore();
@@ -885,6 +1259,7 @@
 
   // Canvas pointer events - NEVER opens file picker!
   canvas.addEventListener('pointerdown', e => {
+    e.preventDefault();
     e.stopPropagation();
     const p = canvasPt(e);
 
@@ -896,6 +1271,7 @@
         resizeStartDist = Math.max(12, Math.hypot(p.x - l.x * state.w, p.y - l.y * state.h));
         resizeStartScale = l.scale || 1;
         resizeStartSize = l.size || 64;
+        resizeStartFrameH = l.frameH || 220;
         canvas.setPointerCapture(e.pointerId);
         canvas.style.cursor = 'nwse-resize';
         return;
@@ -944,9 +1320,16 @@
         $('ipScale').value = String(Math.round(l.scale * 100));
         $('ipScaleVal').textContent = `${Math.round(l.scale * 100)}%`;
       } else {
-        l.size = Math.max(16, Math.min(280, Math.round(resizeStartSize * ratio)));
+        const limit = sizeLimit(l.type);
+        l.size = Math.max(16, Math.min(limit, Math.round(resizeStartSize * ratio)));
+        $('tpSize').max = String(limit);
         $('tpSize').value = String(l.size);
         $('tpSizeVal').textContent = `${l.size}px`;
+        if (l.type === 'frame') {
+          l.frameH = Math.max(40, Math.min(900, resizeStartFrameH * ratio));
+          $('tpFrameH').value = String(Math.round(l.frameH));
+          $('tpFrameHVal').textContent = `${Math.round(l.frameH)} px`;
+        }
       }
       draw();
       return;
@@ -1024,7 +1407,8 @@
             radius: 0,
             flipX: false,
             flipY: false,
-            shadow: false
+            shadow: false,
+            filters: { bright: 100, contrast: 100, sat: 100, blur: 0 }
           };
           // Put first image at bottom if no image layer exists yet
           const hasImg = state.layers.some(l => l.type === 'image');
@@ -1071,7 +1455,7 @@
     const list = $('ieLayerList');
     list.innerHTML = '';
     if (!state.layers.length) {
-      list.innerHTML = '<div class="ie-empty">No layers yet. Add an image, text, or badge above.</div>';
+      list.innerHTML = '<div class="ie-empty">No layers yet. Add an image, text, badge, or shape above.</div>';
       return;
     }
     // Display top-most layer first
@@ -1080,13 +1464,13 @@
       const row = document.createElement('div');
       row.className = 'ie-layer-item' + (l.id === state.selectedId ? ' active' : '');
 
-      const ico = l.type === 'image' ? 'image' : (l.type === 'badge' ? 'sell' : 'title');
+      const ico = layerIcon(l.type);
       row.innerHTML = `
         <span class="ie-layer-thumb"><span class="ms sm">${ico}</span></span>
         <span class="ie-l-name"></span>
         <button type="button" class="btn btn-xs btn-ghost btn-icon" data-vis title="Toggle visibility"><span class="ms sm">${l.visible ? 'visibility' : 'visibility_off'}</span></button>
       `;
-      row.querySelector('.ie-l-name').textContent = l.type === 'image' ? l.name : (String(l.text || l.name).replace(/\n/g, ' '));
+      row.querySelector('.ie-l-name').textContent = (l.type === 'image' || !l.text) ? l.name : String(l.text).replace(/\n/g, ' ');
       row.onclick = (e) => {
         if (e.target.closest('[data-vis]')) {
           e.stopPropagation();
@@ -1106,12 +1490,15 @@
 
   function syncInspector() {
     const l = selectedLayer();
+    const textual = Boolean(l && TEXTUAL.has(l.type));
+    const vector = Boolean(l && (textual || SHAPES.has(l.type)));
     $('ieNoSel').hidden = Boolean(l);
     $('ieImgProps').hidden = !(l && l.type === 'image');
-    $('ieTextProps').hidden = !(l && (l.type === 'text' || l.type === 'badge'));
+    $('ieTextProps').hidden = !vector;
     if (!l) return;
 
     if (l.type === 'image') {
+      const f = ensureFilters(l);
       $('ipScale').value = String(Math.round((l.scale || 1) * 100));
       $('ipScaleVal').textContent = `${Math.round((l.scale || 1) * 100)}%`;
       $('ipRot').value = String(l.rot || 0);
@@ -1121,24 +1508,68 @@
       $('ipRad').value = String(l.radius || 0);
       $('ipRadVal').textContent = `${l.radius || 0} px`;
       $('ipShadow').checked = Boolean(l.shadow);
+      $('ipFBright').value = String(f.bright);
+      $('ipFBrightVal').textContent = `${f.bright}%`;
+      $('ipFContrast').value = String(f.contrast);
+      $('ipFContrastVal').textContent = `${f.contrast}%`;
+      $('ipFSat').value = String(f.sat);
+      $('ipFSatVal').textContent = `${f.sat}%`;
+      $('ipFBlur').value = String(f.blur);
+      $('ipFBlurVal').textContent = `${f.blur} px`;
     } else {
-      $('tpHeading').textContent = l.type === 'badge' ? 'Badge Properties' : 'Text Properties';
+      const headings = {
+        text: 'Text Properties',
+        badge: 'Badge Properties',
+        pill: 'Pill Badge',
+        arrow: 'Arrow',
+        glow: 'Glow Circle',
+        frame: 'Frame Border'
+      };
+      const secLabels = {
+        text: 'Outline',
+        badge: 'Background',
+        pill: 'Background',
+        arrow: 'Outline',
+        glow: 'Core',
+        frame: 'Border'
+      };
+      $('tpHeading').textContent = headings[l.type] || 'Layer';
+      $('tpTextWrap').hidden = !textual;
+      $('tpFontWrap').hidden = !textual;
+      $('tpBoxWrap').hidden = l.type !== 'text' && l.type !== 'badge';
+      $('tpFrameHWrap').hidden = l.type !== 'frame';
       $('tpText').value = l.text || '';
-      $('tpFont').value = l.font || "'Inter', sans-serif";
-      $('tpSize').value = String(l.size || 64);
+      const fontVal = safeFont(l.font);
+      if (![...$('tpFont').options].some(o => o.value === (l.font || fontVal))) {
+        $('tpFont').value = fontVal;
+      } else {
+        $('tpFont').value = l.font || fontVal;
+      }
+      const limit = sizeLimit(l.type);
+      $('tpSize').max = String(limit);
+      $('tpSize').value = String(Math.min(limit, l.size || 64));
       $('tpSizeVal').textContent = `${l.size || 64}px`;
       $('tpStroke').value = String(l.stroke || 0);
       $('tpStrokeVal').textContent = `${l.stroke || 0}px`;
-      $('tpFill').value = l.fill || '#ffffff';
-      $('tpFillHex').textContent = l.fill || '#ffffff';
-      $('tpStrokeCol').value = l.strokeCol || '#000000';
-      $('tpStrokeHex').textContent = l.strokeCol || '#000000';
+      const fill = normHex(l.fill, '#ffffff');
+      const strokeCol = normHex(l.strokeCol, '#000000');
+      l.fill = fill;
+      l.strokeCol = strokeCol;
+      $('tpFill').value = fill;
+      $('tpFillHex').textContent = fill;
+      $('tpStrokeCol').value = strokeCol;
+      $('tpStrokeHex').textContent = strokeCol;
       $('tpRot').value = String(l.rot || 0);
       $('tpRotVal').textContent = `${l.rot || 0}°`;
       $('tpOp').value = String(Math.round((l.opacity ?? 1) * 100));
       $('tpOpVal').textContent = `${Math.round((l.opacity ?? 1) * 100)}%`;
       $('tpShadow').checked = Boolean(l.shadow);
       $('tpBox').checked = Boolean(l.box);
+      if (l.type === 'frame') {
+        $('tpFrameH').value = String(Math.round(l.frameH || 220));
+        $('tpFrameHVal').textContent = `${Math.round(l.frameH || 220)} px`;
+      }
+      $('tpSecColorLbl').textContent = secLabels[l.type] || 'Outline / BG';
       document.querySelectorAll('#tpAlignSeg button').forEach(b => b.classList.toggle('active', b.dataset.align === (l.align || 'center')));
     }
   }
@@ -1157,7 +1588,13 @@
   function duplicateSelected() {
     const l = selectedLayer();
     if (!l) return;
-    const copy = { ...l, id: nextId++, x: Math.min(0.95, l.x + 0.04), y: Math.min(0.95, l.y + 0.04) };
+    const copy = {
+      ...l,
+      id: nextId++,
+      x: Math.min(0.95, l.x + 0.04),
+      y: Math.min(0.95, l.y + 0.04),
+      filters: l.filters ? { ...l.filters } : l.filters
+    };
     state.layers.push(copy);
     state.selectedId = copy.id;
     syncLayerList();
@@ -1210,11 +1647,9 @@
   };
 
   $('ieAddBadgeBtn').onclick = () => {
-    const layer = {
-      id: nextId++,
+    const layer = vecLayer({
       type: 'badge',
       name: 'Badge',
-      visible: true,
       x: 0.5,
       y: 0.25,
       text: 'NEW BADGE',
@@ -1223,18 +1658,67 @@
       stroke: 0,
       fill: '#000000',
       strokeCol: '#f59e0b',
-      rot: 0,
-      opacity: 1,
       align: 'center',
       shadow: false,
       box: true
-    };
+    });
     state.layers.push(layer);
     state.selectedId = layer.id;
     syncLayerList();
     syncInspector();
     draw();
   };
+
+  function addShapeLayer(kind) {
+    const map = {
+      arrow: { type: 'arrow', name: 'Arrow', x: 0.5, y: 0.5, size: 180, fill: '#f59e0b', stroke: 0, strokeCol: '#000000', shadow: true },
+      pill: { type: 'pill', name: 'Pill', x: 0.5, y: 0.28, text: 'NEW PILL', font: "'Inter', sans-serif", size: 28, fill: '#ffffff', strokeCol: '#4f5dff', box: true, shadow: false },
+      glow: { type: 'glow', name: 'Glow Circle', x: 0.5, y: 0.5, size: 420, fill: '#6366f1', strokeCol: '#ffffff', opacity: 0.85 },
+      frame: { type: 'frame', name: 'Frame Border', x: 0.5, y: 0.5, size: 540, frameH: 340, stroke: 8, fill: '#ffffff', strokeCol: '#ffffff', radius: 22 }
+    };
+    const spec = map[kind];
+    if (!spec) return;
+    const layer = vecLayer(spec);
+    state.layers.push(layer);
+    state.selectedId = layer.id;
+    syncLayerList();
+    syncInspector();
+    draw();
+  }
+  $('ieAddArrowBtn').onclick = () => addShapeLayer('arrow');
+  $('ieAddPillBtn').onclick = () => addShapeLayer('pill');
+  $('ieAddGlowBtn').onclick = () => addShapeLayer('glow');
+  $('ieAddFrameBtn').onclick = () => addShapeLayer('frame');
+
+  function applyTemplate(key) {
+    const tpl = TEMPLATES[key];
+    if (!tpl) return;
+    if (tpl.ratio && RATIOS[tpl.ratio]) {
+      state.ratio = tpl.ratio;
+      state.w = RATIOS[tpl.ratio].w;
+      state.h = RATIOS[tpl.ratio].h;
+      document.querySelectorAll('#ieRatioSeg button').forEach(x => x.classList.toggle('active', x.dataset.ratio === tpl.ratio));
+    }
+    state.transparent = Boolean(tpl.transparent);
+    $('bgTrans').checked = state.transparent;
+    $('bgStyleWrap').hidden = state.transparent;
+    if (tpl.bgC1) { state.bgC1 = tpl.bgC1; $('bgC1').value = tpl.bgC1; $('bgC1Hex').textContent = tpl.bgC1; }
+    if (tpl.bgC2) { state.bgC2 = tpl.bgC2; $('bgC2').value = tpl.bgC2; $('bgC2Hex').textContent = tpl.bgC2; }
+    state.vignette = clampNum(tpl.vignette ?? 0, 0, 100, 0);
+    $('adjVig').value = String(state.vignette);
+    $('adjVigVal').textContent = `${state.vignette}%`;
+    const keptImages = state.layers.filter(l => l.type === 'image');
+    state.layers = [...keptImages, ...(tpl.layers || []).map(l => vecLayer(l))];
+    state.selectedId = state.layers.length ? state.layers[state.layers.length - 1].id : null;
+    syncLayerList();
+    syncInspector();
+    updateDimsUI();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+    toast(`Loaded template: ${tpl.label}`);
+  }
+  document.querySelectorAll('#ieTemplates .ie-tpl').forEach(btn => {
+    btn.onclick = () => applyTemplate(btn.dataset.tpl);
+  });
 
   // Tabs
   document.querySelectorAll('#ieTabs button').forEach(btn => {
@@ -1296,6 +1780,22 @@
   $('ipOp').oninput = e => { const l = selectedLayer(); if (l) { l.opacity = Number(e.target.value) / 100; $('ipOpVal').textContent = `${e.target.value}%`; draw(); } };
   $('ipRad').oninput = e => { const l = selectedLayer(); if (l) { l.radius = Number(e.target.value); $('ipRadVal').textContent = `${e.target.value} px`; draw(); } };
   $('ipShadow').onchange = e => { const l = selectedLayer(); if (l) { l.shadow = e.target.checked; draw(); } };
+  [
+    ['ipFBright', 'bright', 'ipFBrightVal', '%'],
+    ['ipFContrast', 'contrast', 'ipFContrastVal', '%'],
+    ['ipFSat', 'sat', 'ipFSatVal', '%'],
+    ['ipFBlur', 'blur', 'ipFBlurVal', ' px']
+  ].forEach(([id, key, valId, unit]) => {
+    const el = $(id);
+    if (!el) return;
+    el.oninput = e => {
+      const l = selectedLayer();
+      if (!l || l.type !== 'image') return;
+      ensureFilters(l)[key] = Number(e.target.value);
+      $(valId).textContent = `${e.target.value}${unit}`;
+      draw();
+    };
+  });
 
   // Text / Badge Property Handlers
   $('tpDupBtn').onclick = duplicateSelected;
@@ -1320,6 +1820,7 @@
     };
   });
   $('tpSize').oninput = e => { const l = selectedLayer(); if (l) { l.size = Number(e.target.value); $('tpSizeVal').textContent = `${e.target.value}px`; draw(); } };
+  if ($('tpFrameH')) $('tpFrameH').oninput = e => { const l = selectedLayer(); if (l) { l.frameH = Number(e.target.value); $('tpFrameHVal').textContent = `${e.target.value} px`; draw(); } };
   $('tpStroke').oninput = e => { const l = selectedLayer(); if (l) { l.stroke = Number(e.target.value); $('tpStrokeVal').textContent = `${e.target.value}px`; draw(); } };
   $('tpFill').oninput = e => { const l = selectedLayer(); if (l) { l.fill = e.target.value; $('tpFillHex').textContent = e.target.value; draw(); } };
   $('tpStrokeCol').oninput = e => { const l = selectedLayer(); if (l) { l.strokeCol = e.target.value; $('tpStrokeHex').textContent = e.target.value; draw(); } };
@@ -1377,9 +1878,12 @@
     ['adjBright', 'bright', 'adjBrightVal', '%'],
     ['adjContrast', 'contrast', 'adjContrastVal', '%'],
     ['adjSat', 'sat', 'adjSatVal', '%'],
+    ['adjBlur', 'blur', 'adjBlurVal', ' px'],
     ['adjVig', 'vignette', 'adjVigVal', '%']
   ].forEach(([id, key, valId, unit]) => {
-    $(id).oninput = e => {
+    const el = $(id);
+    if (!el) return;
+    el.oninput = e => {
       state[key] = Number(e.target.value);
       $(valId).textContent = `${e.target.value}${unit}`;
       draw();
@@ -1467,6 +1971,90 @@
   syncInspector();
   updateDimsUI();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+
+  if (window.HeliumAI) {
+    window.HeliumAI.init('thumbnail', {
+      slug: '/image-editor',
+      apply(cfg) {
+        if (!cfg || typeof cfg !== 'object') return;
+        if (cfg.template && TEMPLATES[cfg.template]) applyTemplate(cfg.template);
+        const r = cfg.ratio || cfg.aspectRatio;
+        if (r && RATIOS[r]) {
+          state.ratio = r;
+          state.w = RATIOS[r].w;
+          state.h = RATIOS[r].h;
+          document.querySelectorAll('#ieRatioSeg button').forEach(x => x.classList.toggle('active', x.dataset.ratio === r));
+        }
+        if (typeof cfg.transparent === 'boolean' || typeof cfg.noBg === 'boolean') {
+          state.transparent = Boolean(cfg.transparent ?? cfg.noBg);
+          $('bgTrans').checked = state.transparent;
+          $('bgStyleWrap').hidden = state.transparent;
+        }
+        if (cfg.bgC1) { state.bgC1 = normHex(cfg.bgC1, state.bgC1); $('bgC1').value = state.bgC1; $('bgC1Hex').textContent = state.bgC1; }
+        if (cfg.bgC2) { state.bgC2 = normHex(cfg.bgC2, state.bgC2); $('bgC2').value = state.bgC2; $('bgC2Hex').textContent = state.bgC2; }
+        if (cfg.bright != null) { state.bright = clampNum(cfg.bright, 0, 200, 100); $('adjBright').value = String(state.bright); $('adjBrightVal').textContent = `${state.bright}%`; }
+        if (cfg.contrast != null) {
+          const cvVal = Number(cfg.contrast) <= 3 ? Math.round(Number(cfg.contrast) * 100) : Number(cfg.contrast);
+          state.contrast = clampNum(cvVal, 0, 200, 100);
+          $('adjContrast').value = String(state.contrast); $('adjContrastVal').textContent = `${state.contrast}%`;
+        }
+        if (cfg.sat != null) { state.sat = clampNum(cfg.sat, 0, 200, 100); $('adjSat').value = String(state.sat); $('adjSatVal').textContent = `${state.sat}%`; }
+        if (cfg.blur != null) { state.blur = clampNum(cfg.blur, 0, 24, 0); if ($('adjBlur')) { $('adjBlur').value = String(state.blur); $('adjBlurVal').textContent = `${state.blur} px`; } }
+        if (cfg.vignette != null) { state.vignette = clampNum(cfg.vignette, 0, 100, 0); $('adjVig').value = String(state.vignette); $('adjVigVal').textContent = `${state.vignette}%`; }
+        if (Array.isArray(cfg.layers) && cfg.layers.length) {
+          const keptImages = state.layers.filter(l => l.type === 'image');
+          const built = cfg.layers
+            .filter(l => l && VECTOR_TYPES.has(l.type))
+            .map(l => vecLayer({
+              ...l,
+              font: safeFont(l.font),
+              fill: normHex(l.fill, '#ffffff'),
+              strokeCol: normHex(l.strokeCol, '#000000')
+            }));
+          if (built.length) state.layers = [...keptImages, ...built];
+        } else {
+          const headline = cfg.title || cfg.titleText || cfg.headline;
+          if (typeof headline === 'string' && headline.trim()) {
+            const tl = state.layers.find(l => l.type === 'text');
+            if (tl) tl.text = headline;
+            else state.layers.push(vecLayer({ type: 'text', name: 'Headline', x: 0.5, y: 0.58, text: headline, font: "'Anton', sans-serif", size: 112, stroke: 10, shadow: true }));
+          }
+          const badge = cfg.badge || cfg.subtitle;
+          if (typeof badge === 'string' && badge.trim()) {
+            const bl = state.layers.find(l => l.type === 'badge' || l.type === 'pill');
+            if (bl) bl.text = badge;
+            else state.layers.push(vecLayer({ type: 'badge', name: 'Badge', x: 0.5, y: 0.28, text: badge, size: 28, fill: '#000000', strokeCol: '#f59e0b', box: true }));
+          }
+        }
+        state.selectedId = state.layers.length ? state.layers[state.layers.length - 1].id : null;
+        syncLayerList();
+        syncInspector();
+        updateDimsUI();
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+      },
+      capture() {
+        return {
+          ratio: state.ratio,
+          transparent: state.transparent,
+          bgC1: state.bgC1,
+          bgC2: state.bgC2,
+          bright: state.bright,
+          contrast: state.contrast,
+          sat: state.sat,
+          blur: state.blur,
+          vignette: state.vignette,
+          layers: state.layers.filter(l => l.type !== 'image').map(l => ({
+            type: l.type, name: l.name, x: Number(l.x.toFixed(3)), y: Number(l.y.toFixed(3)),
+            text: l.text, font: l.font, size: l.size, stroke: l.stroke, fill: l.fill, strokeCol: l.strokeCol,
+            rot: l.rot, opacity: l.opacity, align: l.align, shadow: l.shadow, box: l.box, frameH: l.frameH, radius: l.radius
+          }))
+        };
+      },
+      describe(s) {
+        return `Image Editor (${s.ratio}, ${s.transparent ? 'transparent PNG' : s.bgC1 + ' to ' + s.bgC2}, ${(s.layers || []).length} vector layers)`;
+      }
+    });
+  }
 })();
 </script>
 </body>

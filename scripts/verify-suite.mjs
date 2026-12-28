@@ -4,16 +4,20 @@ import path from 'node:path';
 const root = path.resolve(process.cwd(), 'heliumtools-pages');
 
 const expectedPages = [
-  'index.html', 'explore.html', 'captions.html', 'convert.html', 'audio-clean.html',
-  'silence-cut.html', 'waveform.html', 'trim-merge.html', 'reframe.html',
-  'speed.html', 'collage.html', 'progress-bar.html', 'timer.html',
-  'thumbnail.html', 'gif-maker.html', 'upscale.html', 'frame-grabber.html'
+  'index.html', 'explore.html', 'ai-studio.html',
+  'captions.html', 'convert.html', 'audio-clean.html',
+  'silence-cut.html', 'waveform.html', 'voice-fx.html', 'audio-mixer.html',
+  'trim-merge.html', 'reframe.html', 'speed.html', 'collage.html', 'color-grade.html',
+  'progress-bar.html', 'timer.html', 'thumbnail.html',
+  'mockup.html', 'social-card.html', 'lower-thirds.html', 'meme-maker.html',
+  'bg-remove.html', 'pixel-dither.html', 'qr-barcode.html',
+  'gif-maker.html', 'upscale.html', 'frame-grabber.html'
 ];
 
 const expectedAssets = [
-  'shared/studio.css', 'shared/shell.js', 'shared/ffmpeg-helper.js', 'shared/helium-wasm.js', 'shared/helium_dsp.wasm', 'shared/logo.png',
+  'shared/studio.css', 'shared/shell.js', 'shared/ai-bridge.js', 'shared/ffmpeg-helper.js', 'shared/helium-wasm.js', 'shared/helium_dsp.wasm', 'shared/logo.png',
   'shared/ai/chatgpt-icon-black.svg', 'shared/ai/chatgpt-icon-white.svg', 'shared/ai/claude-spark.svg', 'shared/ai/cursor-cube-light.svg', 'shared/ai/cursor-cube-dark.svg',
-  'robots.txt', 'sitemap.xml', 'llms.txt', '_headers',
+  'robots.txt', 'sitemap.xml', 'llms.txt', '_headers', '_redirects',
   '.well-known/ard.json', '.well-known/discord', 'demo.wav'
 ];
 
@@ -41,12 +45,15 @@ try {
 }
 
 // Validate shared JS files
-for (const jsRel of ['shared/shell.js', 'shared/ffmpeg-helper.js']) {
+for (const jsRel of ['shared/shell.js', 'shared/ai-bridge.js', 'shared/ffmpeg-helper.js']) {
   const full = path.join(root, jsRel);
   if (fs.existsSync(full)) {
     const code = fs.readFileSync(full, 'utf8');
     try { new Function(code); }
     catch (err) { fail(jsRel, `JS syntax error: ${err.message}`); }
+    if (/\bauto_awesome\b/i.test(code)) {
+      fail(jsRel, 'Forbidden auto_awesome AI sparkle icon detected');
+    }
     if (jsRel === 'shared/ffmpeg-helper.js' && !code.includes('allowCrossOriginModuleWorkers')) {
       fail(jsRel, 'Missing cross-origin module worker shim');
     }
@@ -70,13 +77,14 @@ for (const page of expectedPages) {
   if (!/<link\s+rel="canonical"/i.test(html)) pFail('Missing canonical URL');
   if (!/<link[^>]+rel="icon"/i.test(html)) pFail('Missing favicon link');
   if (/\blucide\b/i.test(html)) pFail('Forbidden Lucide reference detected');
+  if (/\bauto_awesome\b/i.test(html)) pFail('Forbidden auto_awesome AI sparkle icon detected');
   if (page !== 'captions.html' && /\u2014/.test(html)) pFail('Em dash (—) detected');
   if (!html.includes('./shared/studio.css')) pFail('Missing ./shared/studio.css');
   if (!html.includes('./shared/shell.js')) pFail('Missing ./shared/shell.js');
   if (page !== 'captions.html' && !/\bmountShell\s*\(/.test(html)) {
     pFail('Missing mountShell() call');
   }
-  if (page !== 'captions.html' && page !== 'index.html' && page !== 'explore.html' && !/class="[^"]*ht-workspace/.test(html)) {
+  if (page !== 'captions.html' && page !== 'index.html' && page !== 'explore.html' && page !== 'ai-studio.html' && !/class="[^"]*ht-workspace/.test(html)) {
     pFail('Missing .ht-workspace class (needed for collapsible right sidebar)');
   }
 

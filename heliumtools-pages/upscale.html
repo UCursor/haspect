@@ -4,16 +4,24 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="theme-color" content="#000000" />
-<title>AI Upscaler - Helium Tools</title>
-<meta name="description" content="Upscale images and videos locally with Swin2SR AI super-resolution (2x/4x), JPEG artifact repair, or instant Lanczos-3 + Contrast Adaptive Sharpening. Zero uploads." />
-<link rel="canonical" href="https://helium-tools.pages.dev/upscale.html" />
+<title>Free AI Image &amp; Video Upscaler No Upload (Swin2SR, Local WASM) - Helium Tools</title>
+<meta name="description" content="Upscale images and video up to 2x or 4x privately in your browser with Swin2SR AI super-resolution and Local WebAssembly Lanczos-3 + CAS sharpening. Free, open source, zero uploads." />
+<link rel="canonical" href="https://helium-tools.pages.dev/upscale" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Free AI Image &amp; Video Upscaler No Upload (Swin2SR, Local WASM) - Helium Tools" />
+<meta property="og:description" content="Upscale images and video up to 2x or 4x privately in your browser with Swin2SR AI super-resolution and Local WebAssembly Lanczos-3 + CAS sharpening. Free, open source, zero uploads." />
+<meta property="og:url" content="https://helium-tools.pages.dev/upscale" />
+<meta property="og:site_name" content="Helium Tools" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Free AI Image &amp; Video Upscaler No Upload (Swin2SR, Local WASM) - Helium Tools" />
+<meta name="twitter:description" content="Upscale images and video up to 2x or 4x privately in your browser with Swin2SR AI super-resolution and Local WebAssembly Lanczos-3 + CAS sharpening. Free, open source, zero uploads." />
 <link rel="icon" type="image/png" href="./shared/logo.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" /></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block" />
-<link rel="stylesheet" href="./shared/studio.css?v=20261227o" />
+<link rel="stylesheet" href="./shared/studio.css?v=20261228a" />
 <style>
   .up-head-row {
     display: flex;
@@ -198,9 +206,36 @@
     gap: 6px;
   }
   .up-actions-row .btn { flex: 1; }
+  .up-loupe {
+    position: absolute;
+    width: 184px;
+    height: 184px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.92);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+    pointer-events: none;
+    z-index: 6;
+    background: #000000;
+    display: block;
+  }
+  .up-loupe[hidden] { display: none; }
+  .up-stage.loupe-on { cursor: crosshair; }
+  .up-toggle-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 20px;
+    margin-top: 2px;
+  }
+  .up-toggle-row .uiv-switch,
+  .up-toggle-row .uiv-glass-check {
+    font-size: 12px;
+    color: var(--ink2);
+  }
 </style>
 </head>
 <body>
+<noscript><main style="max-width:720px;margin:48px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.6;"><h1>Free Local AI Image &amp; Video Upscaler</h1><p>Upscale images and video up to 2x or 4x privately in your browser with Swin2SR AI super-resolution and Local WebAssembly Lanczos-3 + CAS sharpening. Free, open source, zero uploads.</p><p><a href="https://helium-tools.pages.dev/explore">Browse all Helium Tools</a></p></main></noscript>
 <div id="ht-app">
   <section id="upDropCard" class="ht-card">
     <div id="upDrop" class="ht-drop" role="button" tabindex="0" aria-label="Drop an image or video to upscale">
@@ -242,6 +277,7 @@
 
         <div id="upStage" class="up-stage" aria-label="Before and after split comparison canvas">
           <canvas id="upCanvas"></canvas>
+          <canvas id="upLoupeCanvas" class="up-loupe" width="368" height="368" hidden aria-hidden="true"></canvas>
           <span class="up-tag left">Original</span>
           <span id="upModeTag" class="up-tag ai" hidden>AI Enhanced</span>
           <span id="upRightTag" class="up-tag right">Lanczos-3 + CAS</span>
@@ -348,6 +384,29 @@
         <input id="upDenoise" class="ht-range" type="range" min="0" max="100" step="1" value="12" />
       </div>
 
+      <div class="ht-field">
+        <div class="ht-label-row"><span>Micro-Grain Restore</span><span id="upGrainVal" class="tabular">15%</span></div>
+        <input id="upGrain" class="ht-range" type="range" min="0" max="60" step="1" value="15" aria-label="Micro-Grain Restore film grain amount" />
+        <div style="font-size:11px;line-height:1.45;color:var(--muted);margin-top:4px;">Adds a whisper of natural cinema grain after upscaling so AI results stop looking plastic. Set to 0% for a clean digital finish.</div>
+      </div>
+
+      <div class="ht-field">
+        <div class="ht-label-row"><span>Inspect &amp; Compare</span></div>
+        <div class="up-toggle-row">
+          <label class="uiv-switch" for="upLoupeToggle">
+            <input type="checkbox" id="upLoupeToggle" />
+            <span class="uiv-switch-slider"></span>
+            <span>Magnifier Loupe</span>
+          </label>
+          <label class="uiv-glass-check" for="upCompareToggle">
+            <input type="checkbox" id="upCompareToggle" checked />
+            <span class="uiv-glass-mark"></span>
+            <span>Compare split</span>
+          </label>
+        </div>
+        <div style="font-size:11px;line-height:1.45;color:var(--muted);margin-top:6px;">Hover the preview with the Loupe on to inspect magnified pixels side by side: original on the left, upscaled on the right.</div>
+      </div>
+
       <details class="up-adv">
         <summary>Advanced Options</summary>
         <div id="upTileField" class="ht-field">
@@ -398,7 +457,8 @@
   </div>
 </div>
 
-<script src="./shared/shell.js?v=20261227o"></script>
+<script src="./shared/shell.js?v=20261228a"></script>
+<script src="./shared/ai-bridge.js?v=20261227p"></script>
 <script src="./shared/helium-wasm.js?v=20261226e"></script>
 <script src="./shared/ffmpeg-helper.js?v=20261226b"></script>
 <script>
@@ -634,6 +694,9 @@
     resetBtn: $('upResetBtn'),
     stage: $('upStage'),
     canvas: $('upCanvas'),
+    loupeCanvas: $('upLoupeCanvas'),
+    loupeToggle: $('upLoupeToggle'),
+    compareToggle: $('upCompareToggle'),
     modeTag: $('upModeTag'),
     rightTag: $('upRightTag'),
     vidCtrl: $('upVidCtrl'),
@@ -665,6 +728,8 @@
     contrastVal: $('upContrastVal'),
     denoise: $('upDenoise'),
     denoiseVal: $('upDenoiseVal'),
+    grain: $('upGrain'),
+    grainVal: $('upGrainVal'),
     tileField: $('upTileField'),
     tileSize: $('upTileSize'),
     vib: $('upVib'),
@@ -696,6 +761,9 @@
     sharp: 55,
     contrast: 6,
     denoise: 12,
+    grain: 15,
+    loupe: false,
+    compare: true,
     vib: 4,
     blend: 100,
     zoom: 'fit',
@@ -777,10 +845,13 @@
     els.sharpVal.textContent = `${state.sharp}%`;
     els.contrastVal.textContent = `${state.contrast >= 0 ? '+' : ''}${state.contrast}%`;
     els.denoiseVal.textContent = `${state.denoise}%`;
+    if (els.grainVal) els.grainVal.textContent = `${state.grain}%`;
     els.vibVal.textContent = `${state.vib >= 0 ? '+' : ''}${state.vib}%`;
     els.blendVal.textContent = `${state.blend}%`;
     els.qualVal.textContent = `${els.qual.value}%`;
 
+    const leftTag = els.stage.querySelector('.up-tag.left');
+    if (leftTag) leftTag.hidden = !state.compare;
     const isAiActive = !state.isVideo && state.engine === 'ai' && state.hasAiResult;
     els.modeTag.hidden = !isAiActive;
     if (isAiActive) {
@@ -872,7 +943,7 @@
     sctx.drawImage(source, 0, 0, srcW, srcH);
     const src = sctx.getImageData(0, 0, srcW, srcH).data;
 
-    // Fast path: compiled Blood WebAssembly Lanczos-3 kernel!
+    // Fast path: compiled Local WebAssembly Lanczos-3 kernel!
     if (window.HeliumWasm && window.HeliumWasm.isReady()) {
       const wasmOut = window.HeliumWasm.resizeLanczos3(src, srcW, srcH, dstW, dstH);
       if (wasmOut) {
@@ -964,7 +1035,7 @@
       origData = octx.getImageData(0, 0, w, h).data;
     }
 
-    // Fast path: fused Blood WebAssembly bilateral denoise + CAS + contrast + vibrance + blend!
+    // Fast path: fused Local WebAssembly bilateral denoise + CAS + contrast + vibrance + blend!
     if (window.HeliumWasm && window.HeliumWasm.isReady()) {
       const ok = window.HeliumWasm.enhanceCAS(
         out, w, h, sharpPct, contrastPct, denoisePct, vibPct, origData, blendPct
@@ -1094,6 +1165,32 @@
     ctx.putImageData(imgData, 0, 0);
   }
 
+  // ---- Micro-Grain Restore: deterministic fine cinema grain so upscaled results do not look plastic ----
+  function applyMicroGrain(canvas, grainPct) {
+    const amt = Math.max(0, Math.min(60, Number(grainPct) || 0));
+    if (!canvas || !amt) return;
+    const w = canvas.width;
+    const h = canvas.height;
+    if (!w || !h) return;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const d = imgData.data;
+    const amp = (amt / 60) * 22;
+    for (let i = 0; i < d.length; i += 4) {
+      const px = (i / 4) % w;
+      const py = Math.floor((i / 4) / w);
+      let n1 = Math.sin(px * 127.1 + py * 311.7) * 43758.5453;
+      n1 -= Math.floor(n1);
+      let n2 = Math.sin(px * 269.5 + py * 183.3) * 28001.8384;
+      n2 -= Math.floor(n2);
+      const off = ((n1 + n2) * 0.5 - 0.5) * 2 * amp;
+      d[i] += off;
+      d[i + 1] += off;
+      d[i + 2] += off;
+    }
+    ctx.putImageData(imgData, 0, 0);
+  }
+
   function currentSource() {
     return state.isVideo ? state.video : state.img;
   }
@@ -1162,9 +1259,11 @@
       ectx.imageSmoothingQuality = 'high';
       ectx.drawImage(aiBaseCanvas, 0, 0, previewW, previewH);
       applyEnhancePipeline(previewEnhCanvas, Math.round(state.sharp * 0.35), state.contrast, 0, state.vib, src, state.blend);
+      applyMicroGrain(previewEnhCanvas, state.grain);
     } else {
       previewEnhCanvas = lanczosResizeCanvas(src, state.srcW, state.srcH, previewW, previewH);
       applyEnhancePipeline(previewEnhCanvas, state.sharp, state.contrast, state.denoise, state.vib, null, 100);
+      applyMicroGrain(previewEnhCanvas, state.grain);
     }
 
     updateMetrics();
@@ -1198,6 +1297,11 @@
     const splitX = Math.round(previewW * state.split);
 
     ctx.clearRect(0, 0, previewW, previewH);
+    if (!state.compare) {
+      ctx.drawImage(previewEnhCanvas, 0, 0);
+      applyZoomLayout();
+      return;
+    }
     ctx.save();
     ctx.beginPath();
     ctx.rect(0, 0, splitX, previewH);
@@ -1245,6 +1349,82 @@
   function schedulePreviewRebuild() {
     clearTimeout(renderTimer);
     renderTimer = setTimeout(rebuildPreviewBuffers, 50);
+  }
+
+  // ---- Magnifier Loupe: hover to inspect magnified original (left) vs upscaled (right) pixels ----
+  function hideLoupe() {
+    if (els.loupeCanvas) els.loupeCanvas.hidden = true;
+  }
+
+  function syncLoupeUi() {
+    els.stage.classList.toggle('loupe-on', !!state.loupe);
+    if (els.loupeToggle) els.loupeToggle.checked = !!state.loupe;
+    if (!state.loupe) hideLoupe();
+  }
+
+  function updateLoupe(e) {
+    if (!state.loupe || !previewW || !previewH || !previewOrigCanvas.width || !previewEnhCanvas.width) {
+      hideLoupe();
+      return;
+    }
+    const cRect = els.canvas.getBoundingClientRect();
+    const sRect = els.stage.getBoundingClientRect();
+    if (!cRect.width || !cRect.height) { hideLoupe(); return; }
+    const fx = (e.clientX - cRect.left) / cRect.width;
+    const fy = (e.clientY - cRect.top) / cRect.height;
+    if (fx < 0 || fx > 1 || fy < 0 || fy > 1) { hideLoupe(); return; }
+
+    const loupe = els.loupeCanvas;
+    const LW = loupe.width;
+    const LH = loupe.height;
+    const cropW = Math.min(previewW, Math.max(24, Math.round(previewW * 0.14)));
+    const cropH = Math.min(previewH, Math.max(24, Math.round(previewH * 0.14)));
+    let sx = Math.round(fx * previewW - cropW / 2);
+    let sy = Math.round(fy * previewH - cropH / 2);
+    sx = Math.max(0, Math.min(previewW - cropW, sx));
+    sy = Math.max(0, Math.min(previewH - cropH, sy));
+
+    const lctx = loupe.getContext('2d');
+    const halfW = LW / 2;
+    lctx.imageSmoothingEnabled = false;
+    lctx.clearRect(0, 0, LW, LH);
+    lctx.drawImage(previewOrigCanvas, sx, sy, cropW, cropH, 0, 0, halfW, LH);
+    lctx.drawImage(previewEnhCanvas, sx, sy, cropW, cropH, halfW, 0, halfW, LH);
+    lctx.fillStyle = '#ffffff';
+    lctx.fillRect(halfW - 1, 0, 2, LH);
+    lctx.font = '600 19px Inter, system-ui, sans-serif';
+    lctx.textAlign = 'center';
+    lctx.textBaseline = 'alphabetic';
+    for (const [txt, tx] of [['Original', halfW / 2], ['Upscaled', halfW + halfW / 2]]) {
+      const tw = lctx.measureText(txt).width + 20;
+      lctx.fillStyle = 'rgba(0,0,0,0.72)';
+      lctx.beginPath();
+      if (typeof lctx.roundRect === 'function') lctx.roundRect(tx - tw / 2, 10, tw, 30, 15);
+      else lctx.rect(tx - tw / 2, 10, tw, 30);
+      lctx.fill();
+      lctx.fillStyle = '#ffffff';
+      lctx.fillText(txt, tx, 32);
+    }
+    lctx.beginPath();
+    lctx.arc(halfW, LH / 2, 5, 0, Math.PI * 2);
+    lctx.fillStyle = '#ffffff';
+    lctx.fill();
+    lctx.lineWidth = 2;
+    lctx.strokeStyle = '#000000';
+    lctx.stroke();
+
+    loupe.hidden = false;
+    const loupeSize = 184;
+    const scrollX = els.stage.scrollLeft || 0;
+    const scrollY = els.stage.scrollTop || 0;
+    let left = e.clientX - sRect.left + scrollX + 18;
+    let top = e.clientY - sRect.top + scrollY - loupeSize - 18;
+    if (top < 8) top = e.clientY - sRect.top + scrollY + 18;
+    if (left + loupeSize > sRect.width - 8 + scrollX) left = e.clientX - sRect.left + scrollX - loupeSize - 18;
+    left = Math.max(8 + scrollX, Math.min(left, Math.max(8 + scrollX, sRect.width - loupeSize - 8 + scrollX)));
+    top = Math.max(8 + scrollY, top);
+    loupe.style.left = `${Math.round(left)}px`;
+    loupe.style.top = `${Math.round(top)}px`;
   }
 
   function setProgress(text, frac, showCancel = false) {
@@ -1373,6 +1553,7 @@
           const octx = outCanvas.getContext('2d');
           octx.drawImage(aiBaseCanvas, 0, 0);
           applyEnhancePipeline(outCanvas, Math.round(state.sharp * 0.35), state.contrast, 0, state.vib, state.img, state.blend);
+          applyMicroGrain(outCanvas, state.grain);
         } else {
           setProgress(`Upscaling with Lanczos-3 to ${target.w}x${target.h}...`, 0.3);
           await new Promise(r => setTimeout(r, 20));
@@ -1380,6 +1561,7 @@
           setProgress('Applying Contrast Adaptive Sharpening...', 0.7);
           await new Promise(r => setTimeout(r, 20));
           applyEnhancePipeline(outCanvas, state.sharp, state.contrast, state.denoise, state.vib, null, 100);
+          applyMicroGrain(outCanvas, state.grain);
         }
 
         const mime = fmt === 'png' ? 'image/png' : fmt === 'webp' ? 'image/webp' : 'image/jpeg';
@@ -1534,15 +1716,18 @@
   }
   els.stage.addEventListener('pointerdown', e => {
     if (e.target.closest('button') || state.zoom !== 'fit') return;
+    if (state.loupe) return;
     draggingSplit = true;
     els.stage.setPointerCapture(e.pointerId);
     updateSplitFromPointer(e);
   });
   els.stage.addEventListener('pointermove', e => {
+    if (state.loupe) { updateLoupe(e); return; }
     if (!draggingSplit) return;
     updateSplitFromPointer(e);
   });
   els.stage.addEventListener('pointerup', () => { draggingSplit = false; });
+  els.stage.addEventListener('pointerleave', () => { hideLoupe(); });
 
   // Events
   wireDropzone(els.drop, els.fileInput, files => loadFile(files[0]));
@@ -1552,6 +1737,9 @@
     state.sharp = 55;
     state.contrast = 6;
     state.denoise = 12;
+    state.grain = 15;
+    state.loupe = false;
+    state.compare = true;
     state.vib = 4;
     state.blend = 100;
     state.split = 0.5;
@@ -1559,6 +1747,10 @@
     els.sharp.value = '55';
     els.contrast.value = '6';
     els.denoise.value = '12';
+    els.grain.value = '15';
+    els.loupeToggle.checked = false;
+    els.compareToggle.checked = true;
+    syncLoupeUi();
     els.vib.value = '4';
     els.blendOrig.value = '100';
     els.splitRange.value = '50';
@@ -1612,10 +1804,20 @@
     drawSplit();
   };
 
+  els.loupeToggle.onchange = () => {
+    state.loupe = els.loupeToggle.checked;
+    syncLoupeUi();
+  };
+  els.compareToggle.onchange = () => {
+    state.compare = els.compareToggle.checked;
+    drawSplit();
+  };
+
   [
     [els.sharp, 'sharp'],
     [els.contrast, 'contrast'],
     [els.denoise, 'denoise'],
+    [els.grain, 'grain'],
     [els.vib, 'vib'],
     [els.blendOrig, 'blend']
   ].forEach(([el, key]) => {
@@ -1665,6 +1867,130 @@
       });
     }
   };
+
+  // ---- HeliumAI co-edit bridge: open /upscale?ai=<base64url> to pre-fill every setting ----
+  function aiNum(s, keys) {
+    if (!s) return null;
+    for (const k of keys) {
+      if (s[k] !== undefined && s[k] !== null && s[k] !== '' && !Number.isNaN(Number(s[k]))) return Number(s[k]);
+    }
+    return null;
+  }
+  function aiBoolVal(v) {
+    if (typeof v === 'boolean') return v;
+    if (typeof v === 'number') return v !== 0;
+    if (typeof v === 'string') return !['false', '0', 'off', 'no'].includes(v.trim().toLowerCase());
+    return Boolean(v);
+  }
+  function syncScaleButtonsAi() {
+    document.querySelectorAll('.up-scale-btn').forEach(b => b.classList.toggle('active', b.dataset.scale === state.scaleMode));
+  }
+  function applyAiUpscaleState(s) {
+    if (!s || typeof s !== 'object') return;
+    const engRaw = String(s.engine ?? s.mode ?? s.upscaleEngine ?? '').trim().toLowerCase();
+    if (engRaw) {
+      state.engine = (engRaw === 'ai' || engRaw === 'swin2sr' || engRaw === 'neural') ? 'ai' : 'classical';
+    }
+    const modelKey = s.aiModel ?? s.model ?? s.aiModelKey;
+    if (modelKey && AI_MODELS[String(modelKey)]) {
+      state.aiModelKey = String(modelKey);
+      els.aiModel.value = state.aiModelKey;
+      if (state.aiResultKey !== state.aiModelKey) state.hasAiResult = false;
+    }
+    const scaleRaw = s.scale ?? s.scaleMode ?? s.scaleTarget ?? s.upscaleScale;
+    if (scaleRaw !== undefined && scaleRaw !== null && scaleRaw !== '') {
+      const str = String(scaleRaw).trim().toLowerCase();
+      if (str === '1080p' || str === '4k') {
+        state.scaleMode = str;
+      } else {
+        const n = Number(str.replace(/x$/, ''));
+        if (n === 2 || n === 4) {
+          state.scaleMode = `${n}x`;
+          if (state.engine === 'ai' && !modelKey) {
+            const want = n === 4 ? 'realworld-4x' : 'lightweight-2x';
+            if (state.aiModelKey !== want) {
+              state.aiModelKey = want;
+              els.aiModel.value = want;
+              state.hasAiResult = false;
+            }
+          }
+        }
+      }
+    }
+    syncScaleButtonsAi();
+    const sharp = aiNum(s, ['sharpen', 'sharp', 'sharpness', 'sharpenStrength']);
+    if (sharp !== null) { state.sharp = Math.max(0, Math.min(100, sharp)); els.sharp.value = String(Math.round(state.sharp)); }
+    const contrast = aiNum(s, ['contrast', 'clarity']);
+    if (contrast !== null) { state.contrast = Math.max(-20, Math.min(40, contrast)); els.contrast.value = String(Math.round(state.contrast)); }
+    const denoise = aiNum(s, ['denoise', 'denoiseSmoothing']);
+    if (denoise !== null) { state.denoise = Math.max(0, Math.min(100, denoise)); els.denoise.value = String(Math.round(state.denoise)); }
+    const grain = aiNum(s, ['grain', 'filmGrain', 'microGrain', 'grainRestore', 'filmGrainRestore', 'microGrainRestore']);
+    if (grain !== null) { state.grain = Math.max(0, Math.min(60, grain)); els.grain.value = String(Math.round(state.grain)); }
+    const vib = aiNum(s, ['vibrance', 'vib', 'saturation']);
+    if (vib !== null) { state.vib = Math.max(-30, Math.min(40, vib)); els.vib.value = String(Math.round(state.vib)); }
+    const blend = aiNum(s, ['blend', 'blendOrig']);
+    if (blend !== null) { state.blend = Math.max(30, Math.min(100, blend)); els.blendOrig.value = String(Math.round(state.blend)); }
+    const cmp = s.compare ?? s.compareMode ?? s.splitEnabled;
+    if (cmp !== undefined && cmp !== null) state.compare = aiBoolVal(cmp);
+    const loupe = s.loupe ?? s.magnifier ?? s.loupeZoom ?? s.magnifierLoupe;
+    if (loupe !== undefined && loupe !== null) state.loupe = aiBoolVal(loupe);
+    const split = aiNum(s, ['split', 'splitPosition']);
+    if (split !== null) {
+      state.split = Math.max(0, Math.min(1, split > 1 ? split / 100 : split));
+      els.splitRange.value = String(Math.round(state.split * 100));
+      els.splitVal.textContent = `${Math.round(state.split * 100)}%`;
+    }
+    if (s.zoom !== undefined && s.zoom !== null && s.zoom !== '') {
+      const z = String(s.zoom).trim().toLowerCase().replace('%', '');
+      if (z === 'fit') state.zoom = 'fit';
+      else if (z === '100' || z === '1') state.zoom = '1';
+      else if (z === '200' || z === '2') state.zoom = '2';
+    }
+    if (s.format && Array.from(els.format.options).some(o => o.value === s.format)) {
+      els.format.value = s.format;
+      syncFormatUi();
+    }
+    syncEngineUi();
+    syncScaleButtonsAi();
+    syncLoupeUi();
+    if (els.compareToggle) els.compareToggle.checked = state.compare;
+    applyZoomLayout();
+    document.querySelectorAll('.up-zoom-btn').forEach(b => b.classList.toggle('active', b.dataset.zoom === String(state.zoom)));
+    updateMetrics();
+    if (state.srcW) schedulePreviewRebuild();
+  }
+  if (window.HeliumAI) {
+    window.HeliumAI.init('upscale', {
+      apply: applyAiUpscaleState,
+      capture: () => ({
+        scale: state.scaleMode,
+        scaleMode: state.scaleMode,
+        engine: state.engine === 'ai' ? 'ai' : 'wasm',
+        aiModel: state.aiModelKey,
+        sharpen: state.sharp,
+        contrast: state.contrast,
+        denoise: state.denoise,
+        grain: state.grain,
+        filmGrain: state.grain,
+        vibrance: state.vib,
+        blend: state.blend,
+        compare: state.compare,
+        loupe: state.loupe,
+        split: Math.round(state.split * 100),
+        zoom: state.zoom,
+        format: els.format.value || ''
+      }),
+      describe: (s) => {
+        const scale = s.scale ?? s.scaleMode ?? state.scaleMode;
+        const engine = s.engine ?? s.mode ?? (state.engine === 'ai' ? 'ai' : 'wasm');
+        const sharp = s.sharpen ?? s.sharp ?? state.sharp;
+        const denoise = s.denoise ?? state.denoise;
+        const grain = s.grain ?? s.filmGrain ?? s.microGrain ?? state.grain;
+        const compare = (s.compare ?? s.compareMode) === undefined ? state.compare : aiBoolVal(s.compare ?? s.compareMode);
+        return `Upscale ${scale}, ${engine} engine, sharpen ${sharp}%, denoise ${denoise}%, grain ${grain}%, compare ${compare ? 'on' : 'off'}`;
+      }
+    });
+  }
 
   window.addEventListener('beforeunload', () => {
     stopAiWorker();

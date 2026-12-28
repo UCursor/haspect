@@ -6,14 +6,22 @@
 <meta name="theme-color" content="#000000" />
 <title>Waveform &amp; Extract - Helium Tools</title>
 <meta name="description" content="Extract crisp WAV, MP3, or M4A audio from any video or render reactive audio visualizer videos privately in your browser." />
-<link rel="canonical" href="https://helium-tools.pages.dev/waveform.html" />
+<link rel="canonical" href="https://helium-tools.pages.dev/waveform" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Waveform &amp; Extract - Helium Tools" />
+<meta property="og:description" content="Extract crisp WAV, MP3, or M4A audio from any video or render reactive audio visualizer videos privately in your browser." />
+<meta property="og:url" content="https://helium-tools.pages.dev/waveform" />
+<meta property="og:site_name" content="Helium Tools" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Waveform &amp; Extract - Helium Tools" />
+<meta name="twitter:description" content="Extract crisp WAV, MP3, or M4A audio from any video or render reactive audio visualizer videos privately in your browser." />
 <link rel="icon" type="image/png" href="./shared/logo.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" /></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block" />
-<link rel="stylesheet" href="./shared/studio.css?v=20261227o" />
+<link rel="stylesheet" href="./shared/studio.css?v=20261228a" />
 <style>
   .wf-mode-bar {
     display: flex;
@@ -107,17 +115,18 @@
     background: var(--line);
     margin: 12px 0;
   }
-  .wf-check {
+  .wf-switch-stack {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 12px;
-    color: var(--ink2);
-    cursor: pointer;
-    user-select: none;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
     margin-bottom: 10px;
   }
-  .wf-check input { accent-color: #ffffff; cursor: pointer; }
+  .wf-switch-stack .uiv-switch,
+  .wf-switch-stack .uiv-glass-check {
+    font-size: 12px;
+    color: var(--ink2);
+  }
   .wf-info-box {
     display: flex;
     align-items: flex-start;
@@ -176,6 +185,7 @@
 </style>
 </head>
 <body>
+<noscript><main style="max-width:720px;margin:48px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.6;"><h1>Waveform &amp; Extract</h1><p>Extract crisp WAV, MP3, or M4A audio from any video or render reactive audio visualizer videos privately in your browser.</p><p><a href="https://helium-tools.pages.dev/explore">Browse all Helium Tools</a></p></main></noscript>
 <div id="ht-app">
   <div class="wf-mode-bar">
     <div class="ht-seg wf-mode-seg" role="tablist" aria-label="Tool mode">
@@ -329,6 +339,10 @@
           <option value="mirror">Mirror Spectrum</option>
           <option value="circle">Circular Ring</option>
           <option value="wave">Smooth Wave</option>
+          <option value="radial">Circular Radial Spectrum</option>
+          <option value="studio">Mirrored Studio Bars</option>
+          <option value="ribbon">Neon Ribbon Wave</option>
+          <option value="matrix">Retro LED VU Matrix</option>
         </select>
       </div>
 
@@ -406,15 +420,23 @@
         <input id="wfArtist" class="ht-input" type="text" placeholder="Creator name" maxlength="50" />
       </div>
 
-      <label class="wf-check">
-        <span>No BG (Transparent Alpha WebM)</span>
-        <input id="wfNoBg" type="checkbox" />
-      </label>
-
-      <label class="wf-check">
-        <span>Show Progress Line</span>
-        <input id="wfShowProg" type="checkbox" checked />
-      </label>
+      <div class="wf-switch-stack">
+        <label class="uiv-switch">
+          <input id="wfNoBg" type="checkbox" />
+          <span class="uiv-switch-slider"></span>
+          <span>Transparent alpha WebM</span>
+        </label>
+        <label class="uiv-switch">
+          <input id="wfShowProg" type="checkbox" checked />
+          <span class="uiv-switch-slider"></span>
+          <span>Show Progress Line</span>
+        </label>
+        <label class="uiv-glass-check">
+          <input id="wfMirror" type="checkbox" />
+          <span class="uiv-glass-mark"></span>
+          <span>Mirror spectrum</span>
+        </label>
+      </div>
 
       <div class="wf-divider"></div>
 
@@ -437,7 +459,8 @@
   </div>
 </div>
 
-<script src="./shared/shell.js?v=20261227o"></script>
+<script src="./shared/shell.js?v=20261228a"></script>
+<script src="./shared/ai-bridge.js?v=20261227p"></script>
 <script src="./shared/ffmpeg-helper.js?v=20261226b"></script>
 <script>
 (() => {
@@ -823,17 +846,18 @@
     const count = Math.max(24, Math.min(96, state.barCount || 64));
     const decay = Math.max(0.4, Math.min(0.95, state.smoothing || 0.84));
     const vals = new Float32Array(count);
+    const mirrorFlag = Boolean(document.getElementById('wfMirror')?.checked);
     if (freqData) {
       for (let i = 0; i < count; i++) {
-        // Log-ish mapping for musical frequency spread
-        const idx = Math.floor(Math.pow(i / count, 1.5) * (freqData.length * 0.72));
+        const srcIdx = mirrorFlag ? Math.abs(i - (count - 1) / 2) / ((count - 1) / 2) : (i / count);
+        const idx = Math.floor(Math.pow(srcIdx, 1.5) * (freqData.length * 0.72));
         const raw = freqData[idx] / 255;
         smoothBars[i] = Math.max(raw, smoothBars[i] * decay);
         vals[i] = smoothBars[i];
       }
     } else {
       for (let i = 0; i < count; i++) {
-        const x = i / count;
+        const x = mirrorFlag ? 1 - Math.abs((i / (count - 1)) * 2 - 1) : (i / count);
         vals[i] = 0.12 + 0.18 * Math.sin(x * Math.PI) * (0.65 + 0.35 * Math.cos(i * 0.7));
       }
     }
@@ -943,6 +967,109 @@
         }
       }
       ctx.stroke();
+    } else if (style === 'radial') {
+      const cx = w / 2;
+      const baseR = minDim * 0.16;
+      const maxLen = minDim * 0.18;
+      // Inner pulsing halo
+      const avg = vals.reduce((a, b) => a + b, 0) / count;
+      const halo = ctx.createRadialGradient(cx, cy, baseR * 0.3, cx, cy, baseR + maxLen * (0.6 + avg));
+      halo.addColorStop(0, hexToRgba(fg, 0.28));
+      halo.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(cx, cy, baseR + maxLen * 1.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = fg;
+      ctx.lineCap = 'round';
+      ctx.lineWidth = Math.max(2.5, minDim * 0.0065);
+      for (let i = 0; i < count; i++) {
+        const ang = (i / count) * Math.PI * 2 - Math.PI / 2;
+        const len = 10 + vals[i] * maxLen;
+        ctx.globalAlpha = 0.4 + vals[i] * 0.6;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(ang) * (baseR - len * 0.18), cy + Math.sin(ang) * (baseR - len * 0.18));
+        ctx.lineTo(cx + Math.cos(ang) * (baseR + len), cy + Math.sin(ang) * (baseR + len));
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      ctx.beginPath();
+      ctx.arc(cx, cy, baseR * (0.86 + avg * 0.16), 0, Math.PI * 2);
+      ctx.strokeStyle = hexToRgba(fg, 0.65);
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    } else if (style === 'studio') {
+      const gap = Math.max(2, Math.round(spanW / count * 0.22));
+      const bw = Math.max(3, (spanW - gap * (count - 1)) / count);
+      const maxH = minDim * 0.25;
+      for (let i = 0; i < count; i++) {
+        const bh = Math.max(4, vals[i] * maxH);
+        const x = padX + i * (bw + gap);
+        const gradBar = ctx.createLinearGradient(0, cy - bh, 0, cy + bh);
+        gradBar.addColorStop(0, fg);
+        gradBar.addColorStop(0.5, hexToRgba(fg, 0.72));
+        gradBar.addColorStop(1, fg);
+        ctx.fillStyle = gradBar;
+        ctx.beginPath();
+        ctx.roundRect(x, cy - bh, bw, bh * 2, Math.min(bw / 2, 4));
+        ctx.fill();
+        // Peak cap dot
+        ctx.fillStyle = '#ffffff';
+        ctx.globalAlpha = 0.85;
+        ctx.fillRect(x, cy - bh - 5, bw, 2.5);
+        ctx.globalAlpha = 1;
+      }
+    } else if (style === 'ribbon') {
+      const maxAmp = minDim * 0.23;
+      const layers = [
+        { mul: 1.0, alpha: 0.95, lw: Math.max(3.5, minDim * 0.007), phase: 0 },
+        { mul: 0.72, alpha: 0.45, lw: Math.max(2, minDim * 0.0045), phase: 0.6 },
+        { mul: 0.46, alpha: 0.22, lw: Math.max(1.5, minDim * 0.003), phase: 1.25 }
+      ];
+      for (const lyr of layers) {
+        ctx.beginPath();
+        ctx.strokeStyle = hexToRgba(fg, lyr.alpha);
+        ctx.lineWidth = lyr.lw;
+        for (let i = 0; i < count; i++) {
+          const t = i / (count - 1);
+          const x = padX + t * spanW;
+          const env = Math.sin(t * Math.PI);
+          const wave = Math.sin(t * Math.PI * 6 + lyr.phase + pos * 4) * (0.25 + vals[i] * 0.95);
+          const y = cy + wave * maxAmp * lyr.mul * env;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+    } else if (style === 'matrix') {
+      const cols = Math.min(48, Math.max(16, Math.round(count * 0.65)));
+      const rows = 14;
+      const gapX = Math.max(4, Math.round(spanW / cols * 0.24));
+      const cellW = Math.max(5, (spanW - gapX * (cols - 1)) / cols);
+      const totalH = minDim * 0.44;
+      const gapY = 4;
+      const cellH = Math.max(4, (totalH - gapY * (rows - 1)) / rows);
+      const topY = cy - totalH * 0.5;
+      for (let c = 0; c < cols; c++) {
+        const vIdx = Math.min(count - 1, Math.floor((c / cols) * count));
+        const lit = Math.round(vals[vIdx] * rows);
+        const x = padX + c * (cellW + gapX);
+        for (let r = 0; r < rows; r++) {
+          const y = topY + (rows - 1 - r) * (cellH + gapY);
+          const isLit = r < lit;
+          if (isLit) {
+            ctx.fillStyle = r >= rows - 2 ? '#ef4444' : (r >= rows - 5 ? '#f59e0b' : fg);
+            ctx.globalAlpha = 0.94;
+          } else {
+            ctx.fillStyle = hexToRgba(fg, 0.12);
+            ctx.globalAlpha = 1;
+          }
+          ctx.beginPath();
+          ctx.roundRect(x, y, cellW, cellH, 2.5);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
     }
 
     // Text overlay (reset shadow so typography stays crisp)
@@ -1327,6 +1454,89 @@
   window.addEventListener('resize', () => {
     if (state.file && state.mode === 'extract') drawExtractWaveform();
   });
+
+  const wfMirrorEl = document.getElementById('wfMirror');
+  if (wfMirrorEl) {
+    wfMirrorEl.onchange = () => {
+      if (!state.playing) drawVisualizerFrame(null, null, currentPos());
+    };
+  }
+
+  if (window.HeliumAI) {
+    window.HeliumAI.init('waveform', {
+      slug: '/waveform',
+      apply(cfg) {
+        if (!cfg || typeof cfg !== 'object') return;
+        if (cfg.mode === 'extract' || cfg.mode === 'visual') setMode(cfg.mode);
+        const stAlias = { circular: 'radial', spectrum: 'studio', neon: 'ribbon', led: 'matrix' };
+        const st = stAlias[cfg.style] || cfg.style;
+        if (st && [...els.style.options].some(o => o.value === st)) {
+          els.style.value = st;
+          els.visStylePill.textContent = els.style.options[els.style.selectedIndex].text;
+        }
+        if (cfg.aspect && ASPECTS[cfg.aspect]) {
+          state.aspect = cfg.aspect;
+          document.querySelectorAll('.wf-aspect-btn').forEach(b => b.classList.toggle('active', b.dataset.aspect === cfg.aspect));
+          const { w, h } = ASPECTS[state.aspect];
+          els.visResPill.textContent = `${w} × ${h}`;
+        }
+        const fg = cfg.fg || cfg.color;
+        if (typeof fg === 'string' && /^#[0-9a-f]{6}$/i.test(fg)) {
+          els.fgColor.value = fg;
+          els.fgHex.textContent = fg.toUpperCase();
+        }
+        if (typeof cfg.bg === 'string' && /^#[0-9a-f]{6}$/i.test(cfg.bg)) {
+          els.bgColor.value = cfg.bg;
+          els.bgHex.textContent = cfg.bg.toUpperCase();
+        }
+        if (cfg.bgStyle) applyBgStyle(cfg.bgStyle);
+        if (typeof cfg.transparent === 'boolean' || typeof cfg.noBg === 'boolean') {
+          applyBgStyle((cfg.transparent ?? cfg.noBg) ? 'transparent' : 'obsidian');
+        }
+        if (typeof cfg.title === 'string') els.title.value = cfg.title;
+        if (typeof cfg.artist === 'string') els.artist.value = cfg.artist;
+        if (typeof cfg.mirror === 'boolean' && wfMirrorEl) wfMirrorEl.checked = cfg.mirror;
+        if (typeof cfg.showProg === 'boolean') els.showProg.checked = cfg.showProg;
+        if (cfg.barCount != null && isFinite(Number(cfg.barCount))) {
+          state.barCount = Math.max(24, Math.min(96, Math.round(Number(cfg.barCount))));
+          if (els.barCountRange) els.barCountRange.value = String(state.barCount);
+          if (els.barCountVal) els.barCountVal.textContent = `${state.barCount} bars`;
+        }
+        if (cfg.glow != null && isFinite(Number(cfg.glow))) {
+          state.glow = Math.max(0, Math.min(100, Math.round(Number(cfg.glow))));
+          if (els.glowRange) els.glowRange.value = String(state.glow);
+          if (els.glowVal) els.glowVal.textContent = `${state.glow}%`;
+        }
+        if (cfg.smoothing != null && isFinite(Number(cfg.smoothing))) {
+          state.smoothing = Math.max(0.4, Math.min(0.95, Number(cfg.smoothing)));
+          if (els.smoothRange) els.smoothRange.value = String(state.smoothing);
+          if (els.smoothVal) els.smoothVal.textContent = state.smoothing.toFixed(2);
+        }
+        if (!state.playing) drawVisualizerFrame(null, null, currentPos());
+      },
+      capture() {
+        return {
+          mode: state.mode,
+          style: els.style.value,
+          aspect: state.aspect,
+          color: els.fgColor.value,
+          bg: els.bgColor.value,
+          bgStyle: state.bgStyle,
+          transparent: state.bgStyle === 'transparent',
+          title: els.title.value,
+          artist: els.artist.value,
+          barCount: state.barCount,
+          glow: state.glow,
+          smoothing: state.smoothing,
+          mirror: Boolean(wfMirrorEl?.checked),
+          showProg: Boolean(els.showProg.checked)
+        };
+      },
+      describe(s) {
+        return `Waveform Visualizer (${s.style}, ${s.aspect}, ${s.barCount} bars, color ${s.color}, bg ${s.transparent ? 'transparent' : s.bgStyle})`;
+      }
+    });
+  }
 })();
 </script>
 </body>

@@ -4,16 +4,24 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="theme-color" content="#000000" />
-<title>Audio Cleaner - Helium Tools</title>
-<meta name="description" content="Clean, denoise, EQ, compress, and normalize voice audio or video tracks privately in your browser with real-time A/B playback." />
-<link rel="canonical" href="https://helium-tools.pages.dev/audio-clean.html" />
+<title>Free Audio Denoiser &amp; -14 LUFS Normalizer in Browser (No Upload) - Helium Tools</title>
+<meta name="description" content="Clean background noise, hiss, and rumble from voice recordings in your browser with a free audio denoiser, EQ, compressor, and -14 LUFS loudness normalizer. Zero uploads." />
+<link rel="canonical" href="https://helium-tools.pages.dev/audio-clean" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Free Audio Denoiser &amp; -14 LUFS Normalizer in Browser (No Upload) - Helium Tools" />
+<meta property="og:description" content="Clean background noise, hiss, and rumble from voice recordings in your browser with a free audio denoiser, EQ, compressor, and -14 LUFS loudness normalizer. Zero uploads." />
+<meta property="og:url" content="https://helium-tools.pages.dev/audio-clean" />
+<meta property="og:site_name" content="Helium Tools" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Free Audio Denoiser &amp; -14 LUFS Normalizer in Browser (No Upload) - Helium Tools" />
+<meta name="twitter:description" content="Clean background noise, hiss, and rumble from voice recordings in your browser with a free audio denoiser, EQ, compressor, and -14 LUFS loudness normalizer. Zero uploads." />
 <link rel="icon" type="image/png" href="./shared/logo.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" /></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block" />
-<link rel="stylesheet" href="./shared/studio.css?v=20261227o" />
+<link rel="stylesheet" href="./shared/studio.css?v=20261228a" />
 <style>
   .ac-head-row {
     display: flex;
@@ -261,6 +269,7 @@
 </style>
 </head>
 <body>
+<noscript><main style="max-width:720px;margin:48px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.6;"><h1>Free Local Audio Cleaner</h1><p>Clean background noise, hiss, and rumble from voice recordings in your browser with a free audio denoiser, EQ, compressor, and -14 LUFS loudness normalizer. Zero uploads.</p><p><a href="https://helium-tools.pages.dev/explore">Browse all Helium Tools</a></p></main></noscript>
 <div id="ht-app">
   <section id="acDropCard" class="ht-card">
     <div id="acDrop" class="ht-drop" role="button" tabindex="0" aria-label="Drop an audio or video file to clean">
@@ -299,6 +308,7 @@
             <button id="acPlayBtn" type="button" class="btn btn-primary"><span id="acPlayIcon" class="ms sm">play_arrow</span><span id="acPlayLabel">Play</span></button>
             <button id="acStopBtn" type="button" class="btn btn-icon" title="Stop & return to start" aria-label="Stop"><span class="ms sm">stop</span></button>
             <span id="acTimeReadout" class="tabular" style="font-size:12px;color:var(--ink2);min-width:110px;">0:00.0 / 0:00.0</span>
+            <div id="acEq" class="uiv-eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
           </div>
           <div class="ht-seg ac-ab" role="tablist" aria-label="A/B audio comparison">
             <button id="acModeOrig" type="button" role="tab" aria-selected="false">Original (A)</button>
@@ -388,6 +398,18 @@
           <strong>Crisp Commentary</strong>
           <span>Clear highs & gated</span>
         </button>
+        <button type="button" class="ac-preset-btn" data-preset="studio-broadcast">
+          <strong>Studio Broadcast</strong>
+          <span>Radio-ready, -14 LUFS</span>
+        </button>
+        <button type="button" class="ac-preset-btn" data-preset="asmr">
+          <strong>ASMR Whisper</strong>
+          <span>Intimate, dark & smooth</span>
+        </button>
+        <button type="button" class="ac-preset-btn" data-preset="vinyl">
+          <strong>Warm Vinyl Voice</strong>
+          <span>Mellow highs, round low</span>
+        </button>
       </div>
 
       <div class="ht-field">
@@ -396,8 +418,18 @@
       </div>
 
       <div class="ht-field">
-        <div class="ht-label-row"><span>Voice Presence EQ (3 kHz)</span><span id="acEqVal" class="tabular">+3.5 dB</span></div>
+        <div class="ht-label-row"><span>Low Shelf EQ (180 Hz)</span><span id="acLowVal" class="tabular">+0.0 dB</span></div>
+        <input id="acLow" class="ht-range" type="range" min="-6" max="6" step="0.5" value="0" />
+      </div>
+
+      <div class="ht-field">
+        <div class="ht-label-row"><span>Mid Presence EQ (3 kHz)</span><span id="acEqVal" class="tabular">+3.5 dB</span></div>
         <input id="acEq" class="ht-range" type="range" min="-6" max="10" step="0.5" value="3.5" />
+      </div>
+
+      <div class="ht-field">
+        <div class="ht-label-row"><span>High Shelf EQ (9 kHz)</span><span id="acHighVal" class="tabular">+0.0 dB</span></div>
+        <input id="acHigh" class="ht-range" type="range" min="-6" max="6" step="0.5" value="0" />
       </div>
 
       <div class="ht-field">
@@ -425,9 +457,15 @@
 
       <div class="ac-divider"></div>
 
-      <label class="ac-check">
+      <label class="uiv-switch" style="display:flex;justify-content:space-between;width:100%;margin-bottom:10px;">
         <span>Loudness Normalization</span>
         <input id="acNormOn" type="checkbox" checked />
+        <span class="uiv-switch-slider"></span>
+      </label>
+      <label class="uiv-glass-check" style="margin-bottom:10px;">
+        <input id="acBypassOn" type="checkbox" />
+        <span class="uiv-glass-mark"></span>
+        <span>Bypass processing (Original)</span>
       </label>
       <div class="ac-lufs-row">
         <div class="ht-label-row"><span>Target Loudness Preset</span><span id="acLufsLbl" class="tabular">Peak only</span></div>
@@ -464,7 +502,8 @@
   </div>
 </div>
 
-<script src="./shared/shell.js?v=20261227o"></script>
+<script src="./shared/shell.js?v=20261228a"></script>
+<script src="./shared/ai-bridge.js?v=20261227p"></script>
 <script src="./shared/ffmpeg-helper.js?v=20261226b"></script>
 <script>
 (() => {
@@ -480,23 +519,35 @@
   const PRESETS = {
     podcast: {
       label: 'Podcast Voice',
-      hpf: 90, eq: 3.5, deEss: 3.0, lp: 16500, comp: 55, gate: -44, normOn: true, norm: -1.0
+      hpf: 90, low: 0, eq: 3.5, high: 0, deEss: 3.0, lp: 16500, comp: 55, gate: -44, normOn: true, norm: -1.0
     },
     phone: {
       label: 'Phone Fix',
-      hpf: 135, eq: 5.0, deEss: 6.5, lp: 10500, comp: 72, gate: -38, normOn: true, norm: -1.0
+      hpf: 135, low: 0, eq: 5.0, high: -1.0, deEss: 6.5, lp: 10500, comp: 72, gate: -38, normOn: true, norm: -1.0
     },
     broadcast: {
       label: 'Broadcast Warm',
-      hpf: 68, eq: 2.0, deEss: 4.0, lp: 14500, comp: 68, gate: -48, normOn: true, norm: -0.8
+      hpf: 68, low: 1.0, eq: 2.0, high: 0.5, deEss: 4.0, lp: 14500, comp: 68, gate: -48, normOn: true, norm: -0.8
     },
     commentary: {
       label: 'Crisp Commentary',
-      hpf: 100, eq: 4.5, deEss: 2.5, lp: 18500, comp: 60, gate: -40, normOn: true, norm: -1.0
+      hpf: 100, low: 0, eq: 4.5, high: 1.5, deEss: 2.5, lp: 18500, comp: 60, gate: -40, normOn: true, norm: -1.0
+    },
+    'studio-broadcast': {
+      label: 'Studio Broadcast',
+      hpf: 60, low: 2.5, eq: 2.5, high: 1.5, deEss: 3.5, lp: 18000, comp: 70, gate: -50, normOn: true, norm: -1.0, lufs: -14
+    },
+    asmr: {
+      label: 'ASMR Whisper',
+      hpf: 80, low: 1.5, eq: 1.0, high: -2.0, deEss: 5.0, lp: 9000, comp: 35, gate: -52, normOn: true, norm: -1.5, lufs: -16
+    },
+    vinyl: {
+      label: 'Warm Vinyl Voice',
+      hpf: 70, low: 3.0, eq: 1.5, high: -3.0, deEss: 4.0, lp: 11000, comp: 45, gate: -46, normOn: true, norm: -0.8, lufs: -16
     },
     flat: {
       label: 'Flat / Bypass',
-      hpf: 40, eq: 0, deEss: 0, lp: 20000, comp: 0, gate: -80, normOn: false, norm: -1.0
+      hpf: 40, low: 0, eq: 0, high: 0, deEss: 0, lp: 20000, comp: 0, gate: -80, normOn: false, norm: -1.0
     }
   };
 
@@ -540,8 +591,13 @@
     activePresetLbl: document.getElementById('acActivePresetLbl'),
     hpf: document.getElementById('acHpf'),
     hpfVal: document.getElementById('acHpfVal'),
+    low: document.getElementById('acLow'),
+    lowVal: document.getElementById('acLowVal'),
     eq: document.getElementById('acEq'),
     eqVal: document.getElementById('acEqVal'),
+    high: document.getElementById('acHigh'),
+    highVal: document.getElementById('acHighVal'),
+    bypassOn: document.getElementById('acBypassOn'),
     deEss: document.getElementById('acDeEss'),
     deEssVal: document.getElementById('acDeEssVal'),
     lp: document.getElementById('acLp'),
@@ -574,6 +630,7 @@
     startedAt: 0,
     busy: false,
     gateEnvGain: 1,
+    presetKey: 'podcast',
     params: { ...PRESETS.podcast }
   };
 
@@ -582,7 +639,9 @@
   let dryGain = null;
   let wetGain = null;
   let hpfNode = null;
+  let lowNode = null;
   let eqNode = null;
+  let highNode = null;
   let deEssNode = null;
   let lpNode = null;
   let compNode = null;
@@ -632,7 +691,9 @@
   function syncLabels() {
     const p = state.params;
     els.hpfVal.textContent = `${p.hpf} Hz`;
+    if (els.lowVal) els.lowVal.textContent = `${Number(p.low || 0) >= 0 ? '+' : ''}${Number(p.low || 0).toFixed(1)} dB`;
     els.eqVal.textContent = `${p.eq >= 0 ? '+' : ''}${Number(p.eq).toFixed(1)} dB`;
+    if (els.highVal) els.highVal.textContent = `${Number(p.high || 0) >= 0 ? '+' : ''}${Number(p.high || 0).toFixed(1)} dB`;
     els.deEssVal.textContent = `-${Number(p.deEss).toFixed(1)} dB`;
     els.lpVal.textContent = p.lp >= 19900 ? 'Off (20 kHz)' : `${(p.lp / 1000).toFixed(1)} kHz`;
     const comp = getCompSettings(p.comp);
@@ -754,6 +815,22 @@
       } else if (type === 'peaking') {
         b0 = 1 + alpha * A; b1 = -2 * cosW0; b2 = 1 - alpha * A;
         a0 = 1 + alpha / A; a1 = -2 * cosW0; a2 = 1 - alpha / A;
+      } else if (type === 'lowshelf') {
+        const sqA = Math.sqrt(A);
+        b0 = A * ((A + 1) - (A - 1) * cosW0 + 2 * sqA * alpha);
+        b1 = 2 * A * ((A - 1) - (A + 1) * cosW0);
+        b2 = A * ((A + 1) - (A - 1) * cosW0 - 2 * sqA * alpha);
+        a0 = (A + 1) + (A - 1) * cosW0 + 2 * sqA * alpha;
+        a1 = -2 * ((A - 1) + (A + 1) * cosW0);
+        a2 = (A + 1) + (A - 1) * cosW0 - 2 * sqA * alpha;
+      } else if (type === 'highshelf') {
+        const sqA = Math.sqrt(A);
+        b0 = A * ((A + 1) + (A - 1) * cosW0 + 2 * sqA * alpha);
+        b1 = -2 * A * ((A - 1) + (A + 1) * cosW0);
+        b2 = A * ((A + 1) + (A - 1) * cosW0 - 2 * sqA * alpha);
+        a0 = (A + 1) - (A - 1) * cosW0 + 2 * sqA * alpha;
+        a1 = 2 * ((A - 1) - (A + 1) * cosW0);
+        a2 = (A + 1) - (A - 1) * cosW0 - 2 * sqA * alpha;
       }
       const w1 = (2 * Math.PI * f) / sr;
       const c1 = Math.cos(w1), s1 = Math.sin(w1);
@@ -774,7 +851,9 @@
       const f = minF * Math.pow(maxF / minF, i / steps);
       let db = 0;
       db += biquadDb('highpass', p.hpf, 0.707, 0, f);
+      db += biquadDb('lowshelf', 180, 0.707, p.low || 0, f);
       db += biquadDb('peaking', 3000, 1.1, p.eq, f);
+      db += biquadDb('highshelf', 9000, 0.707, p.high || 0, f);
       db += biquadDb('peaking', 6500, 2.4, -p.deEss, f);
       if (p.lp < 19900) db += biquadDb('lowpass', p.lp, 0.707, 0, f);
       const x = xOfF(f);
@@ -801,7 +880,9 @@
     const now = audioCtx.currentTime;
     const p = state.params;
     hpfNode.frequency.setTargetAtTime(p.hpf, now, 0.02);
+    if (lowNode) lowNode.gain.setTargetAtTime(p.low || 0, now, 0.02);
     eqNode.gain.setTargetAtTime(p.eq, now, 0.02);
+    if (highNode) highNode.gain.setTargetAtTime(p.high || 0, now, 0.02);
     deEssNode.gain.setTargetAtTime(-p.deEss, now, 0.02);
     lpNode.frequency.setTargetAtTime(p.lp, now, 0.02);
     const comp = getCompSettings(p.comp);
@@ -824,6 +905,7 @@
     els.modeEnh.setAttribute('aria-selected', String(enh));
     els.waveBadge.textContent = enh ? 'Enhanced' : 'Original';
     els.waveBadge.classList.toggle('enh', enh);
+    if (els.bypassOn) els.bypassOn.checked = !enh;
     applyGraphParams();
     drawWaveform();
   }
@@ -976,6 +1058,8 @@
     state.playing = false;
     els.playIcon.textContent = 'play_arrow';
     els.playLabel.textContent = 'Play';
+    const eqStop = document.getElementById('acEq');
+    if (eqStop) eqStop.classList.remove('is-on');
     cancelAnimationFrame(rafId);
     els.liveBar.style.width = '0%';
     els.liveDb.textContent = '-∞ dB';
@@ -1000,6 +1084,11 @@
     hpfNode.type = 'highpass';
     hpfNode.Q.value = 0.707;
 
+    lowNode = ctx.createBiquadFilter();
+    lowNode.type = 'lowshelf';
+    lowNode.frequency.value = 180;
+    lowNode.Q.value = 0.707;
+
     eqNode = ctx.createBiquadFilter();
     eqNode.type = 'peaking';
     eqNode.frequency.value = 3000;
@@ -1009,6 +1098,11 @@
     deEssNode.type = 'peaking';
     deEssNode.frequency.value = 6500;
     deEssNode.Q.value = 2.4;
+
+    highNode = ctx.createBiquadFilter();
+    highNode.type = 'highshelf';
+    highNode.frequency.value = 9000;
+    highNode.Q.value = 0.707;
 
     lpNode = ctx.createBiquadFilter();
     lpNode.type = 'lowpass';
@@ -1030,9 +1124,11 @@
 
     // Wet (Enhanced) path
     sourceNode.connect(hpfNode);
-    hpfNode.connect(eqNode);
+    hpfNode.connect(lowNode);
+    lowNode.connect(eqNode);
     eqNode.connect(deEssNode);
-    deEssNode.connect(lpNode);
+    deEssNode.connect(highNode);
+    highNode.connect(lpNode);
     lpNode.connect(meterPreNode);
     lpNode.connect(gateNode);
     gateNode.connect(compNode);
@@ -1047,6 +1143,8 @@
     state.playing = true;
     els.playIcon.textContent = 'pause';
     els.playLabel.textContent = 'Pause';
+    const eqPlay = document.getElementById('acEq');
+    if (eqPlay) eqPlay.classList.add('is-on');
 
     sourceNode.onended = () => {
       if (state.playing) {
@@ -1109,8 +1207,14 @@
     const p = PRESETS[key];
     if (!p) return;
     state.params = { ...p };
+    state.params.low = p.low || 0;
+    state.params.high = p.high || 0;
+    state.presetKey = key;
+    state.targetLufs = p.lufs != null ? p.lufs : null;
     els.hpf.value = p.hpf;
+    if (els.low) els.low.value = state.params.low;
     els.eq.value = p.eq;
+    if (els.high) els.high.value = state.params.high;
     els.deEss.value = p.deEss;
     els.lp.value = p.lp;
     els.comp.value = p.comp;
@@ -1127,6 +1231,7 @@
   }
 
   function markCustomPreset() {
+    state.presetKey = 'custom';
     els.activePresetLbl.textContent = 'Custom';
     document.querySelectorAll('.ac-preset-btn').forEach(b => b.classList.remove('active'));
   }
@@ -1165,6 +1270,12 @@
     hpf.frequency.value = p.hpf;
     hpf.Q.value = 0.707;
 
+    const lowShelf = offline.createBiquadFilter();
+    lowShelf.type = 'lowshelf';
+    lowShelf.frequency.value = 180;
+    lowShelf.Q.value = 0.707;
+    lowShelf.gain.value = p.low || 0;
+
     const eq = offline.createBiquadFilter();
     eq.type = 'peaking';
     eq.frequency.value = 3000;
@@ -1176,6 +1287,12 @@
     deEss.frequency.value = 6500;
     deEss.Q.value = 2.4;
     deEss.gain.value = -p.deEss;
+
+    const highShelf = offline.createBiquadFilter();
+    highShelf.type = 'highshelf';
+    highShelf.frequency.value = 9000;
+    highShelf.Q.value = 0.707;
+    highShelf.gain.value = p.high || 0;
 
     const lp = offline.createBiquadFilter();
     lp.type = 'lowpass';
@@ -1191,9 +1308,11 @@
     comp.release.value = cs.release;
 
     sNode.connect(hpf);
-    hpf.connect(eq);
+    hpf.connect(lowShelf);
+    lowShelf.connect(eq);
     eq.connect(deEss);
-    deEss.connect(lp);
+    deEss.connect(highShelf);
+    highShelf.connect(lp);
     lp.connect(comp);
     comp.connect(offline.destination);
     sNode.start(0);
@@ -1469,7 +1588,9 @@
     });
   }
   bindRange(els.hpf, 'hpf');
+  if (els.low) bindRange(els.low, 'low');
   bindRange(els.eq, 'eq');
+  if (els.high) bindRange(els.high, 'high');
   bindRange(els.deEss, 'deEss');
   bindRange(els.lp, 'lp');
   bindRange(els.comp, 'comp');
@@ -1482,6 +1603,9 @@
     applyGraphParams();
     drawWaveform();
   };
+  if (els.bypassOn) {
+    els.bypassOn.onchange = () => setMode(els.bypassOn.checked ? 'original' : 'enhanced');
+  }
   if (els.lufsSeg) {
     els.lufsSeg.querySelectorAll('button').forEach(btn => {
       btn.onclick = () => {
@@ -1540,6 +1664,97 @@
       const t = Math.min(state.buffer.duration, currentTimePos() + 5);
       state.offset = t;
       if (state.playing) startPlayback(t); else drawWaveform();
+    }
+  });
+
+  window.HeliumAI && HeliumAI.init('audio-clean', {
+    slug: '/audio-clean',
+    capture() {
+      const p = state.params;
+      const denoise = p.gate <= -79 ? 0 : Math.round(((Math.max(-80, Math.min(-18, p.gate)) + 80) / 62) * 100);
+      return {
+        preset: state.presetKey || 'custom',
+        hpf: Number(p.hpf),
+        low: Number(p.low || 0), lowEq: Number(p.low || 0),
+        eq: Number(p.eq), mid: Number(p.eq), midEq: Number(p.eq),
+        high: Number(p.high || 0), highEq: Number(p.high || 0),
+        deEss: Number(p.deEss), deess: Number(p.deEss),
+        lp: Number(p.lp),
+        denoise, gate: Number(p.gate),
+        comp: Number(p.comp), compression: Number(p.comp),
+        lufs: state.targetLufs, targetLufs: state.targetLufs,
+        normOn: Boolean(p.normOn), normalize: Boolean(p.normOn),
+        norm: Number(p.norm), ceiling: Number(p.norm),
+        bypass: state.mode === 'original',
+        mode: state.mode
+      };
+    },
+    apply(s) {
+      if (!s || typeof s !== 'object') return;
+      const clampNum = (v, lo, hi) => Math.max(lo, Math.min(hi, Number(v)));
+      const has = k => s[k] != null && Number.isFinite(Number(s[k]));
+      let touched = false;
+      const presetRaw = s.preset || s.presetId || s.masteringPreset;
+      if (presetRaw != null) {
+        let key = String(presetRaw).trim();
+        if (!PRESETS[key]) {
+          const slug = key.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+          const alias = { 'studiobroadcast': 'studio-broadcast', 'warm-vinyl': 'vinyl', 'warmvinylvoice': 'vinyl', 'asmrwhisper': 'asmr', 'broadcast-warm': 'broadcast' };
+          key = alias[slug.replace(/-/g, '')] || slug;
+          if (!PRESETS[key]) {
+            const byLabel = Object.keys(PRESETS).find(k => PRESETS[k].label.toLowerCase() === String(presetRaw).trim().toLowerCase());
+            if (byLabel) key = byLabel;
+          }
+        }
+        if (PRESETS[key]) applyPreset(key);
+      }
+      const p = state.params;
+      if (has('hpf')) { p.hpf = clampNum(s.hpf, 40, 180); touched = true; }
+      if (has('low') || has('lowEq') || has('lowShelf')) { p.low = clampNum(s.low != null ? s.low : (s.lowEq != null ? s.lowEq : s.lowShelf), -6, 6); touched = true; }
+      if (has('eq') || has('mid') || has('midEq') || has('presenceEq') || has('presence')) { p.eq = clampNum(s.eq != null ? s.eq : (s.mid != null ? s.mid : (s.midEq != null ? s.midEq : (s.presenceEq != null ? s.presenceEq : s.presence))), -6, 10); touched = true; }
+      if (has('high') || has('highEq') || has('highShelf')) { p.high = clampNum(s.high != null ? s.high : (s.highEq != null ? s.highEq : s.highShelf), -6, 6); touched = true; }
+      if (has('deEss') || has('deess') || has('deEsser')) { p.deEss = clampNum(s.deEss != null ? s.deEss : (s.deess != null ? s.deess : s.deEsser), 0, 12); touched = true; }
+      if (has('lp') || has('lowpass') || has('cutoff')) { p.lp = clampNum(s.lp != null ? s.lp : (s.lowpass != null ? s.lowpass : s.cutoff), 6000, 20000); touched = true; }
+      if (has('gate')) { p.gate = clampNum(s.gate, -80, -18); touched = true; }
+      else if (has('denoise') || has('noiseReduction')) { const d = clampNum(s.denoise != null ? s.denoise : s.noiseReduction, 0, 100); p.gate = d <= 0 ? -80 : Math.round(-80 + (d / 100) * 62); touched = true; }
+      if (has('comp') || has('compression')) { p.comp = clampNum(s.comp != null ? s.comp : s.compression, 0, 100); touched = true; }
+      if (s.lufs !== undefined || s.targetLufs !== undefined) {
+        const lv = s.lufs !== undefined ? s.lufs : s.targetLufs;
+        state.targetLufs = lv == null || lv === '' || lv === 'peak' ? null : clampNum(lv, -40, -8);
+        if (state.targetLufs != null) p.normOn = true;
+        touched = true;
+      }
+      if (has('norm') || has('ceiling') || has('targetPeak')) { p.norm = clampNum(s.norm != null ? s.norm : (s.ceiling != null ? s.ceiling : s.targetPeak), -6, -0.2); touched = true; }
+      if (s.normOn != null || s.normalize != null || s.normalization != null) { p.normOn = Boolean(s.normOn != null ? s.normOn : (s.normalize != null ? s.normalize : s.normalization)); touched = true; }
+      if (touched) markCustomPreset();
+      els.hpf.value = p.hpf;
+      if (els.low) els.low.value = p.low || 0;
+      els.eq.value = p.eq;
+      if (els.high) els.high.value = p.high || 0;
+      els.deEss.value = p.deEss;
+      els.lp.value = p.lp;
+      els.comp.value = p.comp;
+      els.gate.value = p.gate;
+      els.normOn.checked = Boolean(p.normOn);
+      els.norm.value = p.norm;
+      if (s.bypass != null) setMode(s.bypass ? 'original' : 'enhanced');
+      else if (s.mode === 'original' || s.mode === 'enhanced') setMode(s.mode);
+      syncLabels();
+      applyGraphParams();
+      drawWaveform();
+    },
+    describe(s) {
+      if (!s || typeof s !== 'object') return 'Audio Clean preset';
+      const presetName = s.preset ? (PRESETS[s.preset] ? PRESETS[s.preset].label : String(s.preset)) : 'Custom';
+      const parts = [`Preset: ${presetName}`];
+      if (s.low != null || s.lowEq != null) parts.push(`Low ${Number(s.low != null ? s.low : s.lowEq).toFixed(1)} dB`);
+      if (s.eq != null || s.mid != null || s.midEq != null) parts.push(`Mid ${Number(s.eq != null ? s.eq : (s.mid != null ? s.mid : s.midEq)).toFixed(1)} dB`);
+      if (s.high != null || s.highEq != null) parts.push(`High ${Number(s.high != null ? s.high : s.highEq).toFixed(1)} dB`);
+      if (s.gate != null || s.denoise != null) parts.push(`Gate ${s.gate != null ? Number(s.gate) : Math.round(-80 + (Number(s.denoise) / 100) * 62)} dB`);
+      if (s.comp != null) parts.push(`Comp ${Number(s.comp)}`);
+      if (s.lufs != null || s.targetLufs != null) parts.push(`Target ${s.lufs != null ? s.lufs : s.targetLufs} LUFS`);
+      if (s.bypass != null) parts.push(s.bypass ? 'Bypass on' : 'Enhanced');
+      return parts.join(' | ');
     }
   });
 

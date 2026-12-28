@@ -4,9 +4,17 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="theme-color" content="#000000" />
-<title>Convert &amp; Shrink - Helium Tools</title>
-<meta name="description" content="Convert and shrink video, audio, and images locally in your browser. MP4, WebM, MP3, WAV, OGG, M4A, WebP, PNG, and JPG with quality controls, resize, and target size calculator." />
-<link rel="canonical" href="https://helium-tools.pages.dev/convert.html" />
+<title>Compress Video to Target MB Online Free (Browser FFmpeg) - Helium Tools</title>
+<meta name="description" content="Convert video, audio, and image formats or compress any video to an exact target MB file size free in your browser using FFmpeg.wasm. Zero uploads, no watermarks." />
+<link rel="canonical" href="https://helium-tools.pages.dev/convert" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Compress Video to Target MB Online Free (Browser FFmpeg) - Helium Tools" />
+<meta property="og:description" content="Convert video, audio, and image formats or compress any video to an exact target MB file size free in your browser using FFmpeg.wasm. Zero uploads, no watermarks." />
+<meta property="og:url" content="https://helium-tools.pages.dev/convert" />
+<meta property="og:site_name" content="Helium Tools" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Compress Video to Target MB Online Free (Browser FFmpeg) - Helium Tools" />
+<meta name="twitter:description" content="Convert video, audio, and image formats or compress any video to an exact target MB file size free in your browser using FFmpeg.wasm. Zero uploads, no watermarks." />
 <link rel="icon" type="image/png" href="./shared/logo.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,7 +23,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" /></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block" />
-<link rel="stylesheet" href="./shared/studio.css?v=20261227o" />
+<link rel="stylesheet" href="./shared/studio.css?v=20261228a" />
 <style>
   .cv-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
   .cv-side { position: sticky; top: 66px; min-width: 0; }
@@ -66,6 +74,8 @@
   .cv-field-hint { font-size: 11px; color: var(--muted); line-height: 1.45; }
   .cv-check { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--ink2); cursor: pointer; user-select: none; }
   .cv-check input { width: 15px; height: 15px; accent-color: #ffffff; cursor: pointer; }
+  .cv-preset-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+  .cv-preset-btn.active { background: #ffffff; color: #000000; border-color: #ffffff; }
   .cv-target-row { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
   .cv-target-row .ht-input { width: 118px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
   .cv-unit { color: var(--muted); font-size: 12px; font-weight: 500; }
@@ -90,6 +100,7 @@
 </style>
 </head>
 <body>
+<noscript><main style="max-width:720px;margin:48px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.6;"><h1>Convert &amp; Compress Video to Target MB</h1><p>Convert video, audio, and image formats or compress any video to an exact target MB file size free in your browser using FFmpeg.wasm. Zero uploads, no watermarks.</p><p><a href="https://helium-tools.pages.dev/explore">Browse all Helium Tools</a></p></main></noscript>
 <div id="ht-app">
   <!-- Dropzone (initial state) -->
   <div id="dropCard" class="ht-card">
@@ -235,10 +246,23 @@
           <div class="cv-field-hint" id="resHint">Matches the source resolution.</div>
         </div>
 
+        <div class="ht-field" id="presetField">
+          <div class="ht-label-row"><span>Platform size presets</span><span class="tabular" id="presetHint">One click</span></div>
+          <div class="cv-preset-strip" id="presetStrip" role="group" aria-label="One-click platform size presets">
+            <button type="button" class="btn btn-xs cv-preset-btn" data-preset="discord">Discord 8 MB</button>
+            <button type="button" class="btn btn-xs cv-preset-btn" data-preset="discord-nitro">Discord Nitro 25 MB</button>
+            <button type="button" class="btn btn-xs cv-preset-btn" data-preset="whatsapp">WhatsApp 16 MB</button>
+            <button type="button" class="btn btn-xs cv-preset-btn" data-preset="x-twitter">X / Twitter 50 MB</button>
+            <button type="button" class="btn btn-xs cv-preset-btn" data-preset="web-hero-webp">Web Hero WebP</button>
+          </div>
+          <div class="cv-field-hint">Applies format, target size, and quality instantly. Web Hero WebP needs an image file.</div>
+        </div>
+
         <div class="ht-field" id="targetField" hidden>
-          <label class="cv-check">
-            <span>Target file size (MB)</span>
+          <label class="uiv-switch" style="justify-content:space-between;width:100%;">
             <input type="checkbox" id="targetToggle" />
+            <span class="uiv-switch-slider"></span>
+            <span style="margin-left:auto;">Target file size (MB)</span>
           </label>
           <div class="cv-target-row">
             <input id="targetMb" class="ht-input" type="number" min="0.5" max="500" step="0.5" value="10" inputmode="decimal" aria-label="Target file size in MB" disabled />
@@ -248,9 +272,10 @@
         </div>
 
         <div class="ht-field" id="muteField" hidden>
-          <label class="cv-check">
-            <span>Mute audio track</span>
+          <label class="uiv-switch" style="justify-content:space-between;width:100%;">
             <input type="checkbox" id="muteToggle" />
+            <span class="uiv-switch-slider"></span>
+            <span style="margin-left:auto;">Mute audio track</span>
           </label>
         </div>
 
@@ -279,7 +304,8 @@
   </div>
 </div>
 
-<script src="./shared/shell.js?v=20261227o"></script>
+<script src="./shared/shell.js?v=20261228a"></script>
+<script src="./shared/ai-bridge.js?v=20261227p"></script>
 <script src="./shared/ffmpeg-helper.js?v=20261226b"></script>
 <script>
 (() => {
@@ -369,7 +395,8 @@
     resolution: 'original',
     targetOn: false,
     targetMb: 10,
-    mute: false
+    mute: false,
+    platformPreset: ''
   });
 
   const state = {
@@ -449,8 +476,12 @@
   const progPct = $('progPct');
   const progFill = $('progFill');
   const errBox = $('errBox');
+  const presetStrip = $('presetStrip');
+  const presetHint = $('presetHint');
+  const presetBtns = presetStrip ? Array.from(presetStrip.querySelectorAll('[data-preset]')) : [];
 
   let progHideTimer = 0;
+  let pendingAiState = null;
 
   // ---------- Progress & error helpers ----------
   function setProgress(pct, label) {
@@ -713,6 +744,71 @@
       computeTargetPlan() !== null;
   }
 
+  // ---------- One-click platform presets ----------
+  const PLATFORM_PRESETS = {
+    'discord':        { label: 'Discord 8 MB',        targetMb: 8,  videoFmt: 'mp4', audioFmt: 'mp3', imageFmt: 'webp' },
+    'discord-nitro':  { label: 'Discord Nitro 25 MB', targetMb: 25, videoFmt: 'mp4', audioFmt: 'mp3', imageFmt: 'webp' },
+    'whatsapp':       { label: 'WhatsApp 16 MB',      targetMb: 16, videoFmt: 'mp4', audioFmt: 'mp3', imageFmt: 'webp' },
+    'x-twitter':      { label: 'X / Twitter 50 MB',   targetMb: 50, videoFmt: 'mp4', audioFmt: 'mp3', imageFmt: 'webp' },
+    'web-hero-webp':  { label: 'Web Hero WebP',       targetMb: 0,  videoFmt: '',    audioFmt: '',    imageFmt: 'webp' }
+  };
+  function normalizePresetId(raw) {
+    const v = String(raw == null ? '' : raw).toLowerCase().trim().replace(/\s+/g, '-');
+    if (!v || v === 'custom' || v === 'none') return '';
+    if (PLATFORM_PRESETS[v]) return v;
+    if (v.includes('nitro')) return 'discord-nitro';
+    if (v.includes('discord')) return 'discord';
+    if (v.includes('whatsapp')) return 'whatsapp';
+    if (v.includes('twitter') || v === 'x' || v.includes('x-twitter')) return 'x-twitter';
+    if (v.includes('webp') || v.includes('web-hero') || v.includes('hero')) return 'web-hero-webp';
+    return '';
+  }
+  function syncPresetUI() {
+    const active = state.settings.platformPreset || '';
+    presetBtns.forEach(b => b.classList.toggle('active', b.dataset.preset === active));
+    if (presetHint) presetHint.textContent = active && PLATFORM_PRESETS[active] ? PLATFORM_PRESETS[active].label : 'One click';
+  }
+  function applyPlatformPreset(rawId, opts) {
+    const id = normalizePresetId(rawId);
+    if (!id || state.busy) return false;
+    const preset = PLATFORM_PRESETS[id];
+    const s = state.settings;
+    s.platformPreset = id;
+    if (id === 'web-hero-webp') {
+      s.targetOn = false;
+      s.imageQuality = 82;
+      s.maxWidth = 1920;
+      if (state.kind === 'image') state.fmt = 'webp';
+      else if (state.kind && opts && opts.announce) HeliumShell.toast('Web Hero WebP works with image files - load an image to use it.', true);
+    } else {
+      s.targetMb = preset.targetMb;
+      s.targetOn = state.kind === 'video' || state.kind === 'audio';
+      s.imageQuality = 82;
+      s.crf = 30;
+      s.audioKbps = 192;
+      s.maxWidth = 1280;
+      if (state.kind === 'video') state.fmt = preset.videoFmt;
+      else if (state.kind === 'audio') state.fmt = preset.audioFmt;
+      else if (state.kind === 'image') state.fmt = preset.imageFmt;
+    }
+    if (state.kind && state.fmt) {
+      syncFormatUI();
+      if (state.kind === 'image') runImageConvert();
+      else invalidateForEdit();
+    } else {
+      targetToggle.checked = Boolean(s.targetOn);
+      targetMb.value = String(s.targetMb);
+      muteToggle.checked = Boolean(s.mute);
+      syncPresetUI();
+      pendingAiState = { ...(pendingAiState || {}), platformPreset: id };
+    }
+    if (opts && opts.announce) HeliumShell.toast(`Preset applied: ${preset.label}`);
+    return true;
+  }
+  function clearPlatformPreset() {
+    if (state.settings.platformPreset) state.settings.platformPreset = '';
+  }
+
   // ---------- UI sync ----------
   function renderFormatSeg() {
     fmtSeg.innerHTML = '';
@@ -849,6 +945,7 @@
   function updateButtons() {
     const kind = state.kind, fmt = state.fmt, busy = state.busy;
     const isImage = kind === 'image', isVideo = kind === 'video', isAudio = kind === 'audio';
+    presetBtns.forEach(b => { b.disabled = busy; });
     fmtSeg.querySelectorAll('button').forEach(b => { b.disabled = busy; });
     resSegBtns.forEach(b => { b.disabled = busy; });
     resizeSelect.disabled = busy;
@@ -889,7 +986,15 @@
       qualityRange.min = '64'; qualityRange.max = '320'; qualityRange.step = '32';
       qualityRange.value = String(state.settings.audioKbps);
     }
-    resizeSelect.value = String(state.settings.maxWidth);
+    const mwStr = String(state.settings.maxWidth || 0);
+    if (!Array.from(resizeSelect.options).some(o => o.value === mwStr)) {
+      const opt = document.createElement('option');
+      opt.value = mwStr;
+      opt.textContent = mwStr === '0' ? 'Original (no resize)' : `${mwStr} px`;
+      resizeSelect.appendChild(opt);
+    }
+    resizeSelect.value = mwStr;
+    syncPresetUI();
     resSegBtns.forEach(b => b.classList.toggle('active', b.dataset.res === state.settings.resolution));
     targetToggle.checked = Boolean(state.settings.targetOn);
     targetMb.value = String(state.settings.targetMb);
@@ -1012,6 +1117,7 @@
 
   function setFormat(id) {
     if (state.busy || !FORMATS[state.kind] || !FORMATS[state.kind].includes(id) || id === state.fmt) return;
+    clearPlatformPreset();
     state.fmt = id;
     syncFormatUI();
     if (state.kind === 'image') {
@@ -1109,6 +1215,7 @@
       previewImg.src = state.origUrl;
       previewImg.alt = `${file.name} preview`;
       setupForFile();
+      if (pendingAiState) { const p = pendingAiState; pendingAiState = null; applyAiState(p, { fromLoad: true, deferImage: true }); }
       updateMetaPills();
       dropCard.hidden = true;
       workspace.hidden = false;
@@ -1119,6 +1226,7 @@
 
     state.origUrl = URL.createObjectURL(file);
     setupForFile();
+    if (pendingAiState) { const p = pendingAiState; pendingAiState = null; applyAiState(p, { fromLoad: true }); }
     updateMetaPills();
     dropCard.hidden = true;
     workspace.hidden = false;
@@ -1148,6 +1256,8 @@
     if (state.kind === 'video') state.settings.crf = v;
     else if (state.kind === 'audio') state.settings.audioKbps = v;
     else state.settings.imageQuality = v;
+    clearPlatformPreset();
+    syncPresetUI();
     updateControlLabels();
     updateBitrateHint();
     updateTargetLine();
@@ -1158,6 +1268,8 @@
   resizeSelect.addEventListener('change', () => {
     if (state.busy || state.kind !== 'image') return;
     state.settings.maxWidth = Number(resizeSelect.value) || 0;
+    clearPlatformPreset();
+    syncPresetUI();
     updateControlLabels();
     updateTargetLine();
     scheduleImageConvert(20);
@@ -1167,6 +1279,8 @@
     btn.addEventListener('click', () => {
       if (state.busy || state.kind !== 'video') return;
       state.settings.resolution = btn.dataset.res;
+      clearPlatformPreset();
+      syncPresetUI();
       resSegBtns.forEach(b => b.classList.toggle('active', b === btn));
       updateResHint();
       updateTargetLine();
@@ -1177,6 +1291,8 @@
   targetToggle.addEventListener('change', () => {
     if (state.busy) return;
     state.settings.targetOn = targetToggle.checked;
+    clearPlatformPreset();
+    syncPresetUI();
     updateControlLabels();
     updateBitrateHint();
     updateTargetLine();
@@ -1188,6 +1304,8 @@
     if (state.busy) return;
     const v = Number(targetMb.value);
     state.settings.targetMb = Number.isFinite(v) ? v : 0;
+    clearPlatformPreset();
+    syncPresetUI();
     updateControlLabels();
     updateBitrateHint();
     updateTargetLine();
@@ -1201,6 +1319,8 @@
     const v = clamp(Number.isFinite(raw) && raw > 0 ? raw : 10, 0.5, 500);
     targetMb.value = String(Math.round(v * 10) / 10);
     state.settings.targetMb = Number(targetMb.value);
+    clearPlatformPreset();
+    syncPresetUI();
     updateControlLabels();
     updateBitrateHint();
     updateTargetLine();
@@ -1251,9 +1371,9 @@
       }
       args.push('-movflags', '+faststart', '-f', 'mp4', outName);
     } else if (fmt === 'webm') {
-      // VP8 (libvpx) + Vorbis: in this single-threaded ffmpeg.wasm core the VP9
-      // encoder always traps ("memory access out of bounds") and libopus traps on
-      // 44.1 kHz stereo input, while VP8 + libvorbis encode every input reliably.
+      // VP8 (libvpx) + Vorbis: in this single-threaded ffmpeg.wasm core the
+      // higher profile encoder always traps ("memory access out of bounds"),
+      // while VP8 + libvorbis encode every input reliably.
       args.push('-c:v', 'libvpx', '-deadline', 'good', '-cpu-used', '5', '-pix_fmt', 'yuv420p');
       if (needScale) args.push('-vf', `scale=${dims.w}:${dims.h}:flags=lanczos`);
       if (targetPlan) args.push('-b:v', `${targetPlan.videoKbps}k`);
@@ -1404,8 +1524,105 @@
     }
   }
 
+  // ---------- HeliumAI bidirectional co-editing ----------
+  function applyAiState(obj, opts) {
+    if (!obj || typeof obj !== 'object') return;
+    if (state.busy && !(opts && opts.fromLoad)) { pendingAiState = { ...(pendingAiState || {}), ...obj }; return; }
+    const s = state.settings;
+    const pick = (...keys) => { for (const k of keys) if (obj[k] !== undefined && obj[k] !== null && obj[k] !== '') return obj[k]; return undefined; };
+    const presetId = normalizePresetId(pick('platformPreset', 'preset', 'platform'));
+    let fmtNorm = '';
+    const fmtRaw = pick('format', 'fmt', 'outputFormat', 'output');
+    if (fmtRaw !== undefined) fmtNorm = String(fmtRaw).toLowerCase().trim().replace(/^\./, '').replace(/^image\//, '');
+    if (fmtNorm === 'jpeg') fmtNorm = 'jpg';
+    if (presetId) applyPlatformPreset(presetId, {});
+    if (fmtNorm && FORMAT_META[fmtNorm]) {
+      if (!state.kind) pendingAiState = { ...(pendingAiState || {}), format: fmtNorm };
+      else if ((FORMATS[state.kind] || []).includes(fmtNorm)) state.fmt = fmtNorm;
+    }
+    const crfRaw = pick('crf');
+    if (crfRaw !== undefined && Number.isFinite(Number(crfRaw))) s.crf = clamp(Math.round(Number(crfRaw)), 18, 38);
+    const iqRaw = pick('imageQuality', 'imagequality');
+    if (iqRaw !== undefined && Number.isFinite(Number(iqRaw))) s.imageQuality = clamp(Math.round(Number(iqRaw)), 10, 100);
+    const akRaw = pick('audioKbps', 'audioBitrate', 'audioQuality');
+    if (akRaw !== undefined && Number.isFinite(Number(akRaw))) s.audioKbps = clamp(Math.max(64, Math.round(Number(akRaw) / 32) * 32), 64, 320);
+    const qRaw = pick('quality');
+    if (qRaw !== undefined && Number.isFinite(Number(qRaw))) {
+      const q = Math.round(Number(qRaw));
+      if (state.kind === 'image') s.imageQuality = clamp(q, 10, 100);
+      else if (state.kind === 'audio') s.audioKbps = clamp(Math.max(64, Math.round(q / 32) * 32), 64, 320);
+      else if (state.kind === 'video') s.crf = clamp(q, 18, 38);
+      else { s.imageQuality = clamp(q, 10, 100); s.crf = clamp(q, 18, 38); }
+    }
+    const resRaw = pick('resolution', 'res');
+    if (resRaw !== undefined) {
+      const r = String(resRaw).toLowerCase().replace(/p$/, '').trim();
+      if (r === 'original' || r === '0' || r === '') s.resolution = 'original';
+      else if (r === '1080' || r === '720' || r === '480') s.resolution = r;
+    }
+    const mwRaw = pick('maxWidth', 'width', 'maxwidth');
+    if (mwRaw !== undefined && Number.isFinite(Number(mwRaw))) s.maxWidth = clamp(Math.round(Number(mwRaw)), 0, 7680);
+    const tmRaw = pick('targetMb', 'targetMB', 'targetSize', 'target');
+    const tOnRaw = pick('targetOn');
+    if (tmRaw !== undefined && Number.isFinite(Number(tmRaw)) && Number(tmRaw) > 0) {
+      s.targetMb = clamp(Number(tmRaw), 0.5, 500);
+      if (tOnRaw === undefined) s.targetOn = state.kind === 'video' || state.kind === 'audio' || s.targetOn;
+    }
+    if (tOnRaw !== undefined) s.targetOn = tOnRaw === true || tOnRaw === 'true' || tOnRaw === 1 || tOnRaw === '1';
+    const muteRaw = pick('mute', 'muted', 'silent');
+    if (muteRaw !== undefined) s.mute = muteRaw === true || muteRaw === 'true' || muteRaw === 1 || muteRaw === '1';
+    if (presetId && (fmtNorm || tmRaw !== undefined)) s.platformPreset = '';
+    targetToggle.checked = Boolean(s.targetOn);
+    targetMb.value = String(s.targetMb);
+    muteToggle.checked = Boolean(s.mute);
+    if (state.kind && state.fmt) {
+      syncFormatUI();
+      if (state.kind === 'image' && state.image && !(opts && opts.deferImage)) runImageConvert();
+      else if (state.kind !== 'image') invalidateForEdit();
+    } else {
+      pendingAiState = { ...(pendingAiState || {}), ...obj };
+      syncPresetUI();
+      updateButtons();
+    }
+  }
+  function captureAiState() {
+    const s = state.settings;
+    return {
+      tool: 'convert',
+      kind: state.kind || '',
+      format: state.fmt || '',
+      quality: state.kind === 'image' ? s.imageQuality : state.kind === 'audio' ? s.audioKbps : s.crf,
+      crf: s.crf,
+      imageQuality: s.imageQuality,
+      audioKbps: s.audioKbps,
+      targetOn: Boolean(s.targetOn),
+      targetMb: s.targetMb,
+      resolution: s.resolution,
+      maxWidth: s.maxWidth,
+      mute: Boolean(s.mute),
+      platformPreset: s.platformPreset || ''
+    };
+  }
+  function describeAiState(st) {
+    const c = st && typeof st === 'object' && (st.format || st.crf !== undefined) ? st : captureAiState();
+    const parts = [];
+    parts.push(c.format ? `Convert to ${String(c.format).toUpperCase()}` : 'Convert settings');
+    if (c.platformPreset && PLATFORM_PRESETS[c.platformPreset]) parts.push(PLATFORM_PRESETS[c.platformPreset].label);
+    if (c.targetOn) parts.push(`target ${c.targetMb} MB`);
+    else if (c.kind === 'video') parts.push(`CRF ${c.crf}`);
+    else if (c.kind === 'audio') parts.push(`${c.audioKbps} kbps`);
+    else if (c.kind === 'image') parts.push(`quality ${c.imageQuality}%`);
+    if (c.kind === 'video' && c.resolution && c.resolution !== 'original') parts.push(`${c.resolution}p`);
+    if (c.kind === 'image' && c.maxWidth) parts.push(`max ${c.maxWidth}px`);
+    if (c.mute) parts.push('muted');
+    return parts.join(', ');
+  }
+
+  presetBtns.forEach(b => b.addEventListener('click', () => applyPlatformPreset(b.dataset.preset, { announce: true })));
+
   // Initial state
   updateButtons();
+  if (window.HeliumAI) HeliumAI.init('convert', { apply: applyAiState, capture: captureAiState, describe: describeAiState });
 })();
 </script>
 </body>

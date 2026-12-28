@@ -6,14 +6,22 @@
 <meta name="theme-color" content="#000000" />
 <title>Frame Grabber - Helium Tools</title>
 <meta name="description" content="Capture full-resolution video frames or generate burst contact sheets privately in your browser. Zero uploads, PNG/JPG/WebP export." />
-<link rel="canonical" href="https://helium-tools.pages.dev/frame-grabber.html" />
+<link rel="canonical" href="https://helium-tools.pages.dev/frame-grabber" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Frame Grabber - Helium Tools" />
+<meta property="og:description" content="Capture full-resolution video frames or generate burst contact sheets privately in your browser. Zero uploads, PNG/JPG/WebP export." />
+<meta property="og:url" content="https://helium-tools.pages.dev/frame-grabber" />
+<meta property="og:site_name" content="Helium Tools" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Frame Grabber - Helium Tools" />
+<meta name="twitter:description" content="Capture full-resolution video frames or generate burst contact sheets privately in your browser. Zero uploads, PNG/JPG/WebP export." />
 <link rel="icon" type="image/png" href="./shared/logo.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" /></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block" />
-<link rel="stylesheet" href="./shared/studio.css?v=20261227o" />
+<link rel="stylesheet" href="./shared/studio.css?v=20261228a" />
 <style>
   .fg-stage-head {
     display: flex;
@@ -159,6 +167,7 @@
     height: 24px;
     border-radius: 6px;
   }
+  .fg-burnin-hint { font-size: 11px; color: var(--muted); line-height: 1.45; margin-top: 6px; font-family: var(--font-mono); }
   .fg-filename {
     padding: 7px 9px;
     border-radius: var(--r-sm);
@@ -174,6 +183,7 @@
 </style>
 </head>
 <body>
+<noscript><main style="max-width:720px;margin:48px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.6;"><h1>Frame Grabber</h1><p>Capture full-resolution video frames or generate burst contact sheets privately in your browser. Zero uploads, PNG/JPG/WebP export.</p><p><a href="https://helium-tools.pages.dev/explore">Browse all Helium Tools</a></p></main></noscript>
 <div id="ht-app">
   <!-- Dropzone (initial state) -->
   <div id="dropCard" class="ht-card">
@@ -285,6 +295,15 @@
         </div>
 
         <div class="ht-field">
+          <label class="uiv-switch" style="justify-content:space-between;width:100%;">
+            <input type="checkbox" id="burnInToggle" />
+            <span class="uiv-switch-slider"></span>
+            <span style="margin-left:auto;">Timestamp burn-in</span>
+          </label>
+          <div class="fg-burnin-hint" id="burnInHint">Off - clean frames. On stamps timecode bottom-right.</div>
+        </div>
+
+        <div class="ht-field">
           <div class="ht-label-row"><span>Step FPS reference</span><span class="tabular" id="fpsInfo">30 fps</span></div>
           <select id="fpsSelect" class="ht-select">
             <option value="23.976">23.976 fps (Cinema)</option>
@@ -325,11 +344,12 @@
         </div>
 
         <div class="ht-field">
-          <div class="ht-label-row"><span>Frames in grid</span></div>
-          <div class="ht-seg" id="burstSeg">
-            <button type="button" data-count="4">4 (2×2)</button>
-            <button type="button" class="active" data-count="6">6 (3×2)</button>
-            <button type="button" data-count="9">9 (3×3)</button>
+          <div class="ht-label-row"><span>Contact sheet grid</span><span class="tabular" id="gridHint">3x3</span></div>
+          <div class="ht-seg" id="gridSeg" role="group" aria-label="Contact sheet grid preset">
+            <button type="button" data-cols="2" data-rows="2">2x2</button>
+            <button type="button" class="active" data-cols="3" data-rows="3">3x3</button>
+            <button type="button" data-cols="4" data-rows="4">4x4</button>
+            <button type="button" data-cols="4" data-rows="2">4x2</button>
           </div>
         </div>
 
@@ -382,7 +402,8 @@
   </div>
 </div>
 
-<script src="./shared/shell.js?v=20261227o"></script>
+<script src="./shared/shell.js?v=20261228a"></script>
+<script src="./shared/ai-bridge.js?v=20261227p"></script>
 <script>
 (() => {
   'use strict';
@@ -425,6 +446,9 @@
   const sheetMeta = $('sheetMeta');
   const dlSheetBtn = $('dlSheetBtn');
   const dlBurstFramesBtn = $('dlBurstFramesBtn');
+  const burnInToggle = $('burnInToggle');
+  const burnInHint = $('burnInHint');
+  const gridHint = $('gridHint');
   const galleryCard = $('galleryCard');
   const galleryTitle = $('galleryTitle');
   const galleryGrid = $('galleryGrid');
@@ -433,7 +457,11 @@
   let baseName = 'frame';
   let mime = 'image/png';
   let ext = 'png';
-  let burstCount = 6;
+  let burstCols = 3;
+  let burstRows = 3;
+  let burstCount = 9;
+  let timestampBurnIn = false;
+  let pendingAiTime = null;
   let burstBg = '#000000';
   let currentView = 'video';
   let busyBurst = false;
@@ -453,6 +481,87 @@
     return hrs > 0
       ? `${hrs}:${String(mins).padStart(2, '0')}:${secStr}`
       : `${mins}:${secStr}`;
+  }
+
+  function fmtStamp(sec) {
+    const s = Math.max(0, Number(sec) || 0);
+    const totalMs = Math.round(s * 1000);
+    const ms = totalMs % 1000;
+    const totalSec = Math.floor(totalMs / 1000);
+    const secInt = totalSec % 60;
+    const mins = Math.floor(totalSec / 60);
+    const pad2 = n => String(n).padStart(2, '0');
+    return `${pad2(mins)}:${pad2(secInt)}.${String(ms).padStart(3, '0')}`;
+  }
+
+  function drawTimecode(ctx, x, y, w, h, sec) {
+    if (!ctx || !w || !h) return;
+    const label = fmtStamp(sec);
+    const fs = Math.max(13, Math.round(Math.min(w * 0.03, h * 0.1)));
+    ctx.save();
+    ctx.font = `600 ${fs}px 'JetBrains Mono', ui-monospace, monospace`;
+    const tw = ctx.measureText(label).width;
+    const padX = Math.round(fs * 0.55);
+    const bh = Math.round(fs * 1.7);
+    const margin = Math.max(8, Math.round(fs * 0.55));
+    const bx = x + w - tw - padX * 2 - margin;
+    const by = y + h - bh - margin;
+    ctx.fillStyle = 'rgba(0,0,0,0.74)';
+    ctx.beginPath();
+    if (typeof ctx.roundRect === 'function') ctx.roundRect(bx, by, tw + padX * 2, bh, Math.round(fs * 0.35));
+    else ctx.rect(bx, by, tw + padX * 2, bh);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, bx + padX, by + bh / 2 + 0.5);
+    ctx.restore();
+  }
+
+  function syncGridUI() {
+    document.querySelectorAll('#gridSeg button').forEach(b => {
+      b.classList.toggle('active', Number(b.dataset.cols) === burstCols && Number(b.dataset.rows) === burstRows);
+    });
+    if (gridHint) gridHint.textContent = `${burstCols}x${burstRows}`;
+  }
+  function setGrid(cols, rows) {
+    const c = Math.max(1, Math.min(8, Math.round(Number(cols) || burstCols)));
+    const r = Math.max(1, Math.min(8, Math.round(Number(rows) || burstRows)));
+    burstCols = c;
+    burstRows = r;
+    burstCount = c * r;
+    syncGridUI();
+  }
+  function setBurnIn(on) {
+    timestampBurnIn = Boolean(on);
+    if (burnInToggle) burnInToggle.checked = timestampBurnIn;
+    if (burnInHint) {
+      burnInHint.textContent = timestampBurnIn
+        ? `On - stamps ${fmtStamp(videoEl.currentTime || 0)} bottom-right on stills and sheets.`
+        : 'Off - clean frames. On stamps timecode bottom-right.';
+    }
+  }
+  function setQualityPct(q) {
+    const v = Math.max(40, Math.min(100, Math.round(Number(q) || 92)));
+    qualityRange.value = String(v);
+    qualityVal.textContent = `${v}%`;
+  }
+  function setCaptureFormat(fmtRaw, extRaw) {
+    let f = String(fmtRaw || '').toLowerCase().trim();
+    let e = String(extRaw || '').toLowerCase().trim();
+    if (f === 'jpg' || f === 'jpeg' || f === 'image/jpg') { f = 'image/jpeg'; e = 'jpg'; }
+    else if (f === 'png') { f = 'image/png'; e = 'png'; }
+    else if (f === 'webp') { f = 'image/webp'; e = 'webp'; }
+    if (e === 'jpeg') e = 'jpg';
+    let btn = null;
+    document.querySelectorAll('#fmtSeg button').forEach(b => { if (b.dataset.fmt === f || b.dataset.ext === e) btn = b; });
+    if (!btn) return false;
+    document.querySelectorAll('#fmtSeg button').forEach(x => x.classList.remove('active'));
+    btn.classList.add('active');
+    mime = btn.dataset.fmt;
+    ext = btn.dataset.ext;
+    qualityField.hidden = mime === 'image/png';
+    updateReadout();
+    return true;
   }
 
   function fmtStampFile(sec) {
@@ -531,6 +640,11 @@
     metaDur.textContent = HeliumShell.fmtTime(dur);
     if (dur > 0) videoEl.currentTime = Math.min(0.1, dur * 0.05);
     updateReadout();
+    if (pendingAiTime != null && dur > 0) {
+      const t = pendingAiTime;
+      pendingAiTime = null;
+      seekTo(t);
+    }
   });
 
   videoEl.addEventListener('timeupdate', updateReadout);
@@ -573,6 +687,7 @@
     offCanvas.width = w;
     offCanvas.height = h;
     offCtx.drawImage(videoEl, 0, 0, w, h);
+    if (timestampBurnIn) drawTimecode(offCtx, 0, 0, w, h, videoEl.currentTime || 0);
     return new Promise(resolve => {
       offCanvas.toBlob(blob => resolve(blob ? { blob, w, h } : null), targetMime, targetMime === 'image/png' ? undefined : quality);
     });
@@ -655,9 +770,9 @@
     busyBurst = true;
     videoEl.pause();
     const prevTime = videoEl.currentTime;
-    const count = burstCount;
-    const cols = count === 4 ? 2 : 3;
-    const rows = Math.ceil(count / cols);
+    const cols = burstCols;
+    const rows = burstRows;
+    const count = cols * rows;
     const vw = videoEl.videoWidth;
     const vh = videoEl.videoHeight;
     const dur = videoEl.duration;
@@ -724,6 +839,8 @@
           sCtx.fillText(label, bx + padX, by + bh / 2 + 0.5);
         }
 
+        if (timestampBurnIn) drawTimecode(sCtx, x, y, cellW, cellH, t);
+
         // Save full-res individual frame blob for batch download
         const cap = await captureCanvasBlob();
         if (cap) {
@@ -760,14 +877,7 @@
   });
 
   document.querySelectorAll('#fmtSeg button').forEach(b => {
-    b.onclick = () => {
-      document.querySelectorAll('#fmtSeg button').forEach(x => x.classList.remove('active'));
-      b.classList.add('active');
-      mime = b.dataset.fmt;
-      ext = b.dataset.ext;
-      qualityField.hidden = mime === 'image/png';
-      updateReadout();
-    };
+    b.onclick = () => setCaptureFormat(b.dataset.fmt, b.dataset.ext);
   });
 
   qualityRange.oninput = () => { qualityVal.textContent = `${qualityRange.value}%`; };
@@ -777,13 +887,12 @@
     updateReadout();
   };
 
-  document.querySelectorAll('#burstSeg button').forEach(b => {
-    b.onclick = () => {
-      document.querySelectorAll('#burstSeg button').forEach(x => x.classList.remove('active'));
-      b.classList.add('active');
-      burstCount = Number(b.dataset.count) || 6;
-    };
+  document.querySelectorAll('#gridSeg button').forEach(b => {
+    b.onclick = () => setGrid(Number(b.dataset.cols), Number(b.dataset.rows));
   });
+
+  if (burnInToggle) burnInToggle.onchange = () => setBurnIn(burnInToggle.checked);
+  syncGridUI();
 
   document.querySelectorAll('.fg-swatch').forEach(s => {
     s.onclick = () => {
@@ -862,6 +971,78 @@
       downloadCurrentFrame();
     }
   });
+
+  // ---------- HeliumAI bidirectional co-editing ----------
+  function parseBoolFg(v) { return v === true || v === 'true' || v === 1 || v === '1' || v === 'on'; }
+  function applyAiState(obj) {
+    if (!obj || typeof obj !== 'object') return;
+    const pick = (...keys) => { for (const k of keys) if (obj[k] !== undefined && obj[k] !== null && obj[k] !== '') return obj[k]; return undefined; };
+    const fmtRaw = pick('format', 'fmt', 'ext', 'mime', 'fileFormat');
+    if (fmtRaw !== undefined) setCaptureFormat(fmtRaw, '');
+    const qRaw = pick('quality', 'qualityPct', 'jpegQuality');
+    if (qRaw !== undefined && Number.isFinite(Number(qRaw))) {
+      let q = Number(qRaw);
+      if (q <= 1) q = q * 100;
+      setQualityPct(q);
+    }
+    const gridRaw = pick('grid', 'layout', 'gridPreset');
+    const colsRaw = pick('cols', 'columns', 'col');
+    const rowsRaw = pick('rows', 'row');
+    if (gridRaw !== undefined) {
+      const m = String(gridRaw).toLowerCase().replace('×', 'x').match(/(\d+)\s*x\s*(\d+)/);
+      if (m) setGrid(Number(m[1]), Number(m[2]));
+    } else if (colsRaw !== undefined || rowsRaw !== undefined) {
+      setGrid(colsRaw !== undefined ? Number(colsRaw) : burstCols, rowsRaw !== undefined ? Number(rowsRaw) : burstRows);
+    } else {
+      const cntRaw = pick('count', 'frames', 'frameCount');
+      if (cntRaw !== undefined && Number.isFinite(Number(cntRaw)) && Number(cntRaw) > 0) {
+        const n = Math.round(Number(cntRaw));
+        const cols = Math.ceil(Math.sqrt(n));
+        setGrid(cols, Math.ceil(n / cols));
+      }
+    }
+    const burnRaw = pick('timestampBurnIn', 'burnIn', 'burn-in', 'timecodeBurnIn');
+    if (burnRaw !== undefined) setBurnIn(parseBoolFg(burnRaw));
+    const viewRaw = pick('view');
+    if (viewRaw === 'sheet' || viewRaw === 'video') setView(viewRaw);
+    const timeRaw = pick('time', 'seek', 'currentTime', 'timestamp', 't');
+    if (timeRaw !== undefined) {
+      const t = typeof timeRaw === 'string' ? parseTimestamp(timeRaw) : Number(timeRaw);
+      if (Number.isFinite(t)) {
+        if (videoEl.duration > 0) seekTo(t);
+        else pendingAiTime = t;
+      }
+    }
+    updateReadout();
+  }
+  function captureAiState() {
+    const t = Number(videoEl.currentTime) || 0;
+    return {
+      tool: 'frame-grabber',
+      format: ext,
+      mime: mime,
+      quality: Number(qualityRange.value) || 92,
+      grid: `${burstCols}x${burstRows}`,
+      cols: burstCols,
+      rows: burstRows,
+      count: burstCount,
+      timestampBurnIn: Boolean(timestampBurnIn),
+      time: Math.round(t * 1000) / 1000,
+      view: currentView
+    };
+  }
+  function describeAiState(st) {
+    const c = st && typeof st === 'object' && st.format ? st : captureAiState();
+    const parts = [];
+    parts.push(`${String(c.format || 'png').toUpperCase()} frames`);
+    if (String(c.format || '').toLowerCase() !== 'png') parts.push(`quality ${c.quality}%`);
+    parts.push(`grid ${c.cols}x${c.rows}`);
+    parts.push(c.timestampBurnIn ? 'timestamp burn-in on' : 'timestamp burn-in off');
+    parts.push(`at ${fmtStamp(c.time || 0)}`);
+    return parts.join(', ');
+  }
+
+  if (window.HeliumAI) HeliumAI.init('frame-grabber', { apply: applyAiState, capture: captureAiState, describe: describeAiState });
 })();
 </script>
 </body>

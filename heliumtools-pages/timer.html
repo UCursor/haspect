@@ -4,16 +4,24 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="theme-color" content="#000000" />
-<title>Countdown, Count-Up &amp; Counter Studio - Helium Tools</title>
-<meta name="description" content="Build and export ultra-clean countdowns, stopwatches, and animated numeric counters with multi-layer canvas editing, custom fonts, transparent WebM VP9 alpha, chroma key, and Web Audio cues. 100% local in your browser." />
-<link rel="canonical" href="https://helium-tools.pages.dev/timer.html" />
+<title>Countdown Timer &amp; Counter Overlay (Transparent WebM Export) - Helium Tools</title>
+<meta name="description" content="Create countdown timers, stopwatches, and animated numeric counters in your browser and export transparent alpha WebM overlays for Premiere, DaVinci Resolve, and OBS. Free, no upload." />
+<link rel="canonical" href="https://helium-tools.pages.dev/timer" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Countdown Timer &amp; Counter Overlay (Transparent WebM Export) - Helium Tools" />
+<meta property="og:description" content="Create countdown timers, stopwatches, and animated numeric counters in your browser and export transparent alpha WebM overlays for Premiere, DaVinci Resolve, and OBS. Free, no upload." />
+<meta property="og:url" content="https://helium-tools.pages.dev/timer" />
+<meta property="og:site_name" content="Helium Tools" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Countdown Timer &amp; Counter Overlay (Transparent WebM Export) - Helium Tools" />
+<meta name="twitter:description" content="Create countdown timers, stopwatches, and animated numeric counters in your browser and export transparent alpha WebM overlays for Premiere, DaVinci Resolve, and OBS. Free, no upload." />
 <link rel="icon" type="image/png" href="./shared/logo.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Bricolage+Grotesque:wght@500;600;700;800&family=Cairo:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&family=Outfit:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Bricolage+Grotesque:wght@500;600;700;800&family=Cairo:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&family=Outfit:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@600;700;800&display=swap" /></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Bricolage+Grotesque:wght@500;600;700;800&family=Cairo:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&family=Outfit:wght@500;600;700;800&family=Playfair+Display:wght@600;700&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Bricolage+Grotesque:wght@500;600;700;800&family=Cairo:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&family=Outfit:wght@500;600;700;800&family=Playfair+Display:wght@600;700&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@600;700;800&display=swap" /></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block" />
-<link rel="stylesheet" href="./shared/studio.css?v=20261227o" />
+<link rel="stylesheet" href="./shared/studio.css?v=20261228a" />
 <style>
   .tm-workspace {
     display: grid;
@@ -526,6 +534,52 @@
     clip: rect(0, 0, 0, 0);
   }
 
+  .tm-looks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .tm-look {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 9px;
+    border-radius: var(--r-md);
+    border: 1px solid var(--line);
+    background: var(--ctrl);
+    color: var(--ink2);
+    cursor: pointer;
+    text-align: left;
+    min-width: 0;
+  }
+  .tm-look:hover { border-color: var(--line2); color: var(--ink); }
+  .tm-look.active {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: #ffffff;
+    color: var(--ink);
+  }
+  .tm-look-sw {
+    width: 34px;
+    height: 22px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    flex-shrink: 0;
+  }
+  .tm-look b { display: block; font-size: 11.5px; font-weight: 700; }
+  .tm-look .tm-look-desc {
+    display: block;
+    font-size: 10px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tm-pane .uiv-switch,
+  .tm-pane .uiv-glass-check {
+    font-size: 12px;
+    color: var(--ink2);
+  }
+
   @media (max-width: 1080px) {
     .tm-workspace { grid-template-columns: minmax(0, 1fr); }
     .tm-inspector { position: static; max-height: none; overflow: visible; }
@@ -541,6 +595,7 @@
 </style>
 </head>
 <body>
+<noscript><main style="max-width:720px;margin:48px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.6;"><h1>Timer &amp; Counter Studio</h1><p>Create countdown timers, stopwatches, and animated numeric counters in your browser and export transparent alpha WebM overlays for Premiere, DaVinci Resolve, and OBS. Free, no upload.</p><p><a href="https://helium-tools.pages.dev/explore">Browse all Helium Tools</a></p></main></noscript>
 <div id="ht-app">
   <div class="ht-workspace tm-workspace">
     <!-- Left Preview Stage -->
@@ -657,10 +712,7 @@
             <button type="button" class="tm-preset" data-cd="300">05:00</button>
             <button type="button" class="tm-preset" data-cd="600">10:00</button>
           </div>
-          <label class="tm-check">
-            <span>Show fractional seconds (.00)</span>
-            <input type="checkbox" id="cdShowMs" />
-          </label>
+          <label class="uiv-switch"><input type="checkbox" id="cdShowMs" /><span class="uiv-switch-slider"></span><span>Show fractional seconds (.00)</span></label>
         </div>
 
         <!-- Count-Up Controls -->
@@ -684,10 +736,7 @@
             <button type="button" class="tm-preset" data-cu="300">05:00</button>
             <button type="button" class="tm-preset" data-cu="600">10:00</button>
           </div>
-          <label class="tm-check">
-            <span>Show milliseconds (.00)</span>
-            <input type="checkbox" id="cuShowMs" />
-          </label>
+          <label class="uiv-switch"><input type="checkbox" id="cuShowMs" /><span class="uiv-switch-slider"></span><span>Show milliseconds (.00)</span></label>
         </div>
 
         <!-- Numeric Counter Controls -->
@@ -741,10 +790,7 @@
               <option value="expoSnap" selected>Expo Snap</option>
             </select>
           </div>
-          <label class="tm-check">
-            <span>Thousands comma separator (1,000)</span>
-            <input type="checkbox" id="cntCommas" checked />
-          </label>
+          <label class="uiv-glass-check"><input type="checkbox" id="cntCommas" checked /><span class="uiv-glass-mark"></span><span>Thousands comma separator (1,000)</span></label>
         </div>
 
         <!-- Finish Behavior -->
@@ -772,9 +818,9 @@
               <option value="pulse">Deep Pulse</option>
             </select>
           </div>
-          <label class="tm-check"><span>Tick every second</span><input type="checkbox" id="sndTick" /></label>
-          <label class="tm-check"><span>Final 3-second cue</span><input type="checkbox" id="sndLast3" checked /></label>
-          <label class="tm-check"><span>Finish chime</span><input type="checkbox" id="sndFinish" checked /></label>
+          <label class="uiv-glass-check"><input type="checkbox" id="sndTick" /><span class="uiv-glass-mark"></span><span>Tick every second</span></label>
+          <label class="uiv-switch"><input type="checkbox" id="sndLast3" checked /><span class="uiv-switch-slider"></span><span>Final 3-second cue</span></label>
+          <label class="uiv-glass-check"><input type="checkbox" id="sndFinish" checked /><span class="uiv-glass-mark"></span><span>Finish chime</span></label>
           <div class="ht-field tm-field-inline">
             <div class="ht-label-row"><span>Volume</span><span class="tabular" id="volVal">45%</span></div>
             <input id="volRange" class="ht-range" type="range" min="5" max="100" value="45" />
@@ -784,6 +830,44 @@
 
       <!-- Tab: Style -->
       <div class="tm-pane" data-pane="style" hidden>
+        <div class="tm-section">
+          <div class="tm-sec-title"><span>One-Click Looks</span><span>Full combo</span></div>
+          <div class="tm-looks" id="lookGrid">
+            <button type="button" class="tm-look" data-look="broadcastRed">
+              <span class="tm-look-sw" style="background:linear-gradient(90deg,#111111,#ef4444)"></span>
+              <span><b>Broadcast Red</b><span class="tm-look-desc">ON AIR bar, Inter</span></span>
+            </button>
+            <button type="button" class="tm-look" data-look="neonCyber">
+              <span class="tm-look-sw" style="background:linear-gradient(90deg,#22d3ee,#e879f9)"></span>
+              <span><b>Neon Cyber</b><span class="tm-look-desc">Glow frame, mono digits</span></span>
+            </button>
+            <button type="button" class="tm-look" data-look="glassPill">
+              <span class="tm-look-sw" style="background:linear-gradient(135deg,#334155,#7dd3fc)"></span>
+              <span><b>Glass Pill</b><span class="tm-look-desc">Frosted capsule, alpha</span></span>
+            </button>
+            <button type="button" class="tm-look" data-look="editorialSerif">
+              <span class="tm-look-sw" style="background:linear-gradient(90deg,#121110,#c8a96a)"></span>
+              <span><b>Editorial Serif</b><span class="tm-look-desc">Playfair, gold rules</span></span>
+            </button>
+            <button type="button" class="tm-look" data-look="retroFlip">
+              <span class="tm-look-sw" style="background:linear-gradient(90deg,#3a2410,#f59e0b)"></span>
+              <span><b>Retro Flip</b><span class="tm-look-desc">Sepia cards, Bebas</span></span>
+            </button>
+            <button type="button" class="tm-look" data-look="oledMinimal">
+              <span class="tm-look-sw" style="background:linear-gradient(90deg,#000000,#f59e0b)"></span>
+              <span><b>OLED Minimal</b><span class="tm-look-desc">Clean hairline focus</span></span>
+            </button>
+            <button type="button" class="tm-look" data-look="studioGlass">
+              <span class="tm-look-sw" style="background:linear-gradient(90deg,#101012,#a5b4fc)"></span>
+              <span><b>Studio Glass</b><span class="tm-look-desc">Frosted dark capsule</span></span>
+            </button>
+            <button type="button" class="tm-look" data-look="scoreBug">
+              <span class="tm-look-sw" style="background:linear-gradient(90deg,#052e16,#22c55e)"></span>
+              <span><b>Score Bug</b><span class="tm-look-desc">Compact broadcast bug</span></span>
+            </button>
+          </div>
+        </div>
+
         <div class="tm-section">
           <div class="tm-sec-title"><span>Visual Style Preset</span></div>
           <div class="tm-styles" id="styleGrid">
@@ -805,6 +889,24 @@
             <button type="button" class="tm-style-btn" data-style="pill">
               <strong>Editorial Pill</strong><span>Broadcast status bar</span>
             </button>
+            <button type="button" class="tm-style-btn" data-style="broadcast">
+              <strong>Broadcast Red</strong><span>ON AIR lower-third bar</span>
+            </button>
+            <button type="button" class="tm-style-btn" data-style="neon">
+              <strong>Neon Cyber</strong><span>Glowing tech frame</span>
+            </button>
+            <button type="button" class="tm-style-btn" data-style="retro">
+              <strong>Retro Flip</strong><span>Sepia split-flap cards</span>
+            </button>
+            <button type="button" class="tm-style-btn" data-style="glasspill">
+              <strong>Glass Pill</strong><span>Frosted centered capsule</span>
+            </button>
+            <button type="button" class="tm-style-btn" data-style="editorial">
+              <strong>Editorial Serif</strong><span>Ruled fine-art numerals</span>
+            </button>
+            <button type="button" class="tm-style-btn" data-style="scorebug">
+              <strong>Score Bug</strong><span>Compact broadcast bug</span>
+            </button>
           </div>
         </div>
 
@@ -821,6 +923,7 @@
             <div class="ht-field tm-field-inline">
               <div class="ht-label-row"><span>Weight</span></div>
               <select id="mainWeight" class="ht-select">
+                <option value="400">400 Regular</option>
                 <option value="500">500 Medium</option>
                 <option value="600">600 SemiBold</option>
                 <option value="700">700 Bold</option>
@@ -891,10 +994,7 @@
 
         <div class="tm-section">
           <div class="tm-sec-title"><span>Card Backdrop</span></div>
-          <label class="tm-check">
-            <span>Show container card behind timer</span>
-            <input type="checkbox" id="cardEnabled" />
-          </label>
+          <label class="uiv-switch"><input type="checkbox" id="cardEnabled" /><span class="uiv-switch-slider"></span><span>Show container card behind timer</span></label>
           <div class="ht-row">
             <div class="ht-field tm-field-inline">
               <div class="ht-label-row"><span>Opacity</span><span class="tabular" id="cardOpVal">55%</span></div>
@@ -905,10 +1005,7 @@
               <input id="cardRadRange" class="ht-range" type="range" min="0" max="80" value="28" />
             </div>
           </div>
-          <label class="tm-check">
-            <span>Hairline frost border</span>
-            <input type="checkbox" id="cardBorder" checked />
-          </label>
+          <label class="uiv-glass-check"><input type="checkbox" id="cardBorder" checked /><span class="uiv-glass-mark"></span><span>Hairline frost border</span></label>
         </div>
 
         <div class="tm-section">
@@ -1085,7 +1182,8 @@
   </div>
 </div>
 
-<script src="./shared/shell.js?v=20261227o"></script>
+<script src="./shared/shell.js?v=20261228a"></script>
+<script src="./shared/ai-bridge.js?v=20261227p"></script>
 <script src="./shared/ffmpeg-helper.js?v=20261226b"></script>
 <script>
 (() => {
@@ -1093,8 +1191,8 @@
 
   HeliumShell.mountShell({
     activeId: 'timer',
-    title: 'Countdown & Counter Studio',
-    subtitle: 'Countdowns, stopwatches, numeric counters & alpha overlays'
+    title: 'Timer & Counter Studio',
+    subtitle: 'Countdowns, stopwatches & alpha overlays'
   });
 
   const $ = id => document.getElementById(id);
@@ -1107,7 +1205,13 @@
     ring: 'Neon Ring',
     flip: 'Split Flap',
     brutal: 'Brutal Frame',
-    pill: 'Editorial Pill'
+    pill: 'Editorial Pill',
+    broadcast: 'Broadcast Red',
+    neon: 'Neon Cyber',
+    retro: 'Retro Flip',
+    glasspill: 'Glass Pill',
+    editorial: 'Editorial Serif',
+    scorebug: 'Score Bug'
   };
 
   const MODE_NAMES = {
@@ -1124,7 +1228,8 @@
     { label: 'Bebas Neue', value: "'Bebas Neue', sans-serif" },
     { label: 'Outfit', value: "'Outfit', sans-serif" },
     { label: 'Syne', value: "'Syne', sans-serif" },
-    { label: 'Cairo', value: "'Cairo', sans-serif" }
+    { label: 'Cairo', value: "'Cairo', sans-serif" },
+    { label: 'Playfair Display', value: "'Playfair Display', serif" }
   ];
   const customFonts = [];
 
@@ -1877,6 +1982,261 @@
       drawStyledMainText(mainText, pw / 2 - 58 * s, 2 * s, fitted.size, mainColor, s, 'right');
       setLetterSpacing(0);
       bounds = { id: 'main', x: cx - (pw / 2) * pop, y: cy - (ph / 2) * pop, w: pw * pop, h: ph * pop };
+    } else if (state.style === 'broadcast') {
+      const baseSz = (showEnd ? 104 : (mainText.length > 9 ? 88 : mainText.length > 6 ? 104 : 138)) * s;
+      const fitted = fitFontSize(mainText, baseSz, Math.min(W * 0.62, 620 * s), state.fontWeight, state.font, spacingPx);
+      const pw = Math.min(W * 0.9, Math.max(620 * s, fitted.width + 330 * s));
+      const ph = Math.max(168 * s, fitted.size * 1.62);
+      const rad = Math.max(8 * s, state.cardRadius * s * 0.4);
+      ctx.fillStyle = '#0a0a0a';
+      drawRoundedRect(-pw / 2, -ph / 2, pw, ph, rad);
+      ctx.fill();
+      ctx.strokeStyle = state.accent;
+      ctx.lineWidth = Math.max(2, 3 * s);
+      drawRoundedRect(-pw / 2, -ph / 2, pw, ph, rad);
+      ctx.stroke();
+      const blockW = Math.min(190 * s, pw * 0.26);
+      const stripH = Math.max(8, 12 * s);
+      ctx.save();
+      drawRoundedRect(-pw / 2, -ph / 2, pw, ph, rad);
+      ctx.clip();
+      ctx.fillStyle = state.accent;
+      ctx.fillRect(-pw / 2, -ph / 2, blockW, ph);
+      ctx.globalAlpha = 0.92;
+      ctx.fillRect(-pw / 2, ph / 2 - stripH, pw * remainingFrac, stripH);
+      ctx.globalAlpha = 1;
+      ctx.restore();
+      const tag = state.mode === 'countdown' ? 'ON AIR' : state.mode === 'countup' ? 'ELAPSED' : 'TOTAL';
+      ctx.save();
+      ctx.font = `800 ${Math.round(Math.max(20 * s, blockW * 0.2))}px 'Inter', sans-serif`;
+      setLetterSpacing(2 * s);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(tag, -pw / 2 + blockW / 2, 2 * s);
+      ctx.restore();
+      drawStyledMainText(mainText, pw / 2 - 40 * s, 2 * s, fitted.size, mainColor, s, 'right');
+      setLetterSpacing(0);
+      bounds = { id: 'main', x: cx - (pw / 2) * pop, y: cy - (ph / 2) * pop, w: pw * pop, h: ph * pop };
+    } else if (state.style === 'neon') {
+      const baseSz = (showEnd ? 128 : (mainText.length > 9 ? 96 : mainText.length > 6 ? 118 : 164)) * s;
+      const fitted = fitFontSize(mainText, baseSz, Math.min(W * 0.72, 760 * s), state.fontWeight, state.font, spacingPx);
+      const pw = Math.min(W * 0.9, Math.max(680 * s, fitted.width + 220 * s));
+      const ph = Math.max(230 * s, fitted.size * 1.7);
+      const rad = Math.max(16 * s, state.cardRadius * s * 0.6);
+      ctx.save();
+      drawRoundedRect(-pw / 2, -ph / 2, pw, ph, rad);
+      ctx.clip();
+      ctx.fillStyle = 'rgba(255,255,255,0.04)';
+      for (let ly = -ph / 2 + 12 * s; ly < ph / 2 - 8 * s; ly += 14 * s) {
+        ctx.fillRect(-pw / 2, ly, pw, Math.max(1.5, 2 * s));
+      }
+      ctx.restore();
+      ctx.save();
+      if (!isChroma) {
+        ctx.shadowColor = state.accent;
+        ctx.shadowBlur = Math.max(18, state.glowRadius || 36) * s;
+      }
+      ctx.strokeStyle = state.accent;
+      ctx.lineWidth = Math.max(2.5, 4 * s);
+      drawRoundedRect(-pw / 2, -ph / 2, pw, ph, rad);
+      ctx.stroke();
+      ctx.stroke();
+      ctx.restore();
+      const tickLen = 38 * s;
+      const tickInset = 14 * s;
+      ctx.strokeStyle = state.primary;
+      ctx.lineWidth = Math.max(2, 3 * s);
+      const cornerAt = (x0, y0, dx, dy) => {
+        ctx.beginPath();
+        ctx.moveTo(x0 + dx * tickLen, y0);
+        ctx.lineTo(x0, y0);
+        ctx.lineTo(x0, y0 + dy * tickLen);
+        ctx.stroke();
+      };
+      cornerAt(-pw / 2 + tickInset, -ph / 2 + tickInset, 1, 1);
+      cornerAt(pw / 2 - tickInset, -ph / 2 + tickInset, -1, 1);
+      cornerAt(-pw / 2 + tickInset, ph / 2 - tickInset, 1, -1);
+      cornerAt(pw / 2 - tickInset, ph / 2 - tickInset, -1, -1);
+      const trackW = pw * 0.52;
+      const trackY = ph / 2 - 30 * s;
+      ctx.fillStyle = 'rgba(255,255,255,0.14)';
+      drawRoundedRect(-trackW / 2, trackY, trackW, Math.max(3, 5 * s), 99);
+      ctx.fill();
+      ctx.fillStyle = state.accent;
+      drawRoundedRect(-trackW / 2, trackY, trackW * remainingFrac, Math.max(3, 5 * s), 99);
+      ctx.fill();
+      drawStyledMainText(mainText, 0, -6 * s, fitted.size, mainColor, s);
+      setLetterSpacing(0);
+      bounds = { id: 'main', x: cx - (pw / 2) * pop, y: cy - (ph / 2) * pop, w: pw * pop, h: ph * pop };
+    } else if (state.style === 'retro') {
+      if (showEnd) {
+        const cw = Math.min(W * 0.8, Math.max(420 * s, mainText.length * 102 * s));
+        const ch = 236 * s;
+        ctx.fillStyle = '#2a1d12';
+        ctx.strokeStyle = '#d8b98a';
+        ctx.lineWidth = Math.max(3, 4 * s);
+        drawRoundedRect(-cw / 2, -ch / 2, cw, ch, Math.max(14 * s, state.cardRadius * s));
+        ctx.fill();
+        ctx.stroke();
+        const fitted = fitFontSize(mainText, 126 * s, cw * 0.86, state.fontWeight, state.font, spacingPx);
+        drawStyledMainText(mainText, 0, 4 * s, fitted.size, state.accent, s);
+        setLetterSpacing(0);
+        bounds = { id: 'main', x: cx - (cw / 2) * pop, y: cy - (ch / 2) * pop, w: cw * pop, h: ch * pop };
+      } else {
+        const chars = mainText.split('');
+        const unitCardW = Math.min(138 * s, (W * 0.84) / Math.max(chars.length, 4));
+        const cardW = Math.max(92 * s, unitCardW * 0.94);
+        const cardH = Math.min(220 * s, cardW * 1.64);
+        const sepW = cardW * 0.34;
+        const gap = Math.max(6 * s, cardW * 0.1);
+        let totalW = 0;
+        for (const ch of chars) totalW += (ch === ':' || ch === '.' || ch === ',') ? sepW : cardW;
+        totalW += gap * (chars.length - 1);
+        let curX = -totalW / 2;
+        const flipProg = Math.min(1, Math.max(0, (t - lastFlipAt) / 0.22));
+        for (let i = 0; i < chars.length; i++) {
+          const ch = chars[i];
+          if (ch === ':' || ch === '.' || ch === ',') {
+            ctx.font = `${state.fontWeight} ${Math.round(cardW * 0.92)}px ${state.font}`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = state.accent;
+            ctx.fillText(ch, curX + sepW / 2, ch === ':' ? -6 * s : cardH * 0.22);
+            curX += sepW + gap;
+            continue;
+          }
+          const cardX = curX;
+          const cardY = -cardH / 2;
+          const changed = flipPrevChars[i] !== undefined && flipPrevChars[i] !== ch && flipProg < 1;
+          ctx.fillStyle = '#2b1d11';
+          drawRoundedRect(cardX, cardY, cardW, cardH, Math.min(18 * s, cardW * 0.14));
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(216,185,138,0.55)';
+          ctx.lineWidth = Math.max(1.5, 2 * s);
+          ctx.stroke();
+          ctx.save();
+          drawRoundedRect(cardX, cardY, cardW, cardH / 2, Math.min(18 * s, cardW * 0.14));
+          ctx.clip();
+          ctx.fillStyle = 'rgba(245,217,168,0.07)';
+          ctx.fillRect(cardX, cardY, cardW, cardH / 2);
+          ctx.restore();
+          ctx.save();
+          ctx.translate(cardX + cardW / 2, 0);
+          if (changed) ctx.scale(1, 0.55 + 0.45 * Math.sin(flipProg * Math.PI * 0.5));
+          ctx.font = `${state.fontWeight} ${Math.round(cardW * 1.12)}px ${state.font}`;
+          drawStyledMainText(ch, 0, 4 * s, Math.round(cardW * 1.12), state.primary, s);
+          ctx.restore();
+          ctx.fillStyle = '#170f07';
+          ctx.fillRect(cardX + 1, -1.5 * s, cardW - 2, Math.max(2.5, 3 * s));
+          curX += cardW + gap;
+        }
+        bounds = { id: 'main', x: cx - (totalW / 2) * pop, y: cy - (cardH / 2) * pop, w: totalW * pop, h: cardH * pop };
+      }
+    } else if (state.style === 'glasspill') {
+      const baseSz = (showEnd ? 96 : (mainText.length > 9 ? 80 : mainText.length > 6 ? 92 : 114)) * s;
+      const fitted = fitFontSize(mainText, baseSz, Math.min(W * 0.76, 720 * s), state.fontWeight, state.font, spacingPx);
+      const pw = Math.min(W * 0.9, Math.max(560 * s, fitted.width + 260 * s));
+      const ph = Math.max(168 * s, fitted.size * 1.7);
+      const grad = ctx.createLinearGradient(0, -ph / 2, 0, ph / 2);
+      grad.addColorStop(0, 'rgba(255,255,255,0.16)');
+      grad.addColorStop(1, 'rgba(255,255,255,0.05)');
+      ctx.fillStyle = grad;
+      drawRoundedRect(-pw / 2, -ph / 2, pw, ph, ph / 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.38)';
+      ctx.lineWidth = Math.max(2, 2.5 * s);
+      drawRoundedRect(-pw / 2, -ph / 2, pw, ph, ph / 2);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+      ctx.lineWidth = Math.max(1, 1.5 * s);
+      ctx.beginPath();
+      ctx.moveTo(-pw * 0.32, -ph / 2 + 10 * s);
+      ctx.lineTo(pw * 0.32, -ph / 2 + 10 * s);
+      ctx.stroke();
+      const trackW = pw * 0.44;
+      const trackY = ph / 2 - 24 * s;
+      ctx.fillStyle = 'rgba(255,255,255,0.16)';
+      drawRoundedRect(-trackW / 2, trackY, trackW, Math.max(3, 5 * s), 99);
+      ctx.fill();
+      ctx.fillStyle = state.accent;
+      drawRoundedRect(-trackW / 2, trackY, trackW * remainingFrac, Math.max(3, 5 * s), 99);
+      ctx.fill();
+      drawStyledMainText(mainText, 0, -4 * s, fitted.size, mainColor, s);
+      setLetterSpacing(0);
+      bounds = { id: 'main', x: cx - (pw / 2) * pop, y: cy - (ph / 2) * pop, w: pw * pop, h: ph * pop };
+    } else if (state.style === 'editorial') {
+      const baseSz = (showEnd ? 124 : (mainText.length > 9 ? 100 : mainText.length > 6 ? 124 : 172)) * s;
+      const fitted = fitFontSize(mainText, baseSz, Math.min(W * 0.82, 900 * s), state.fontWeight, state.font, spacingPx);
+      const ruleW = Math.min(W * 0.84, fitted.width + 180 * s);
+      const ruleOff = fitted.size * 0.74;
+      ctx.strokeStyle = state.accent;
+      ctx.globalAlpha = 0.85;
+      ctx.lineWidth = Math.max(1.5, 2 * s);
+      ctx.beginPath();
+      ctx.moveTo(-ruleW / 2, -ruleOff);
+      ctx.lineTo(ruleW / 2, -ruleOff);
+      ctx.moveTo(-ruleW / 2, ruleOff);
+      ctx.lineTo(ruleW / 2, ruleOff);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = state.accent;
+      for (const dx of [-ruleW / 2, ruleW / 2]) {
+        for (const dy of [-ruleOff, ruleOff]) {
+          ctx.save();
+          ctx.translate(dx, dy);
+          ctx.rotate(Math.PI / 4);
+          ctx.fillRect(-5 * s, -5 * s, 10 * s, 10 * s);
+          ctx.restore();
+        }
+      }
+      const tag = state.mode === 'countdown' ? 'COUNTDOWN' : state.mode === 'countup' ? 'ELAPSED TIME' : 'TOTAL COUNT';
+      ctx.save();
+      ctx.font = `600 ${Math.round(20 * s)}px 'Inter', sans-serif`;
+      setLetterSpacing(6 * s);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = state.accent;
+      ctx.fillText(tag, 0, -ruleOff - 28 * s);
+      ctx.restore();
+      setLetterSpacing(spacingPx);
+      drawStyledMainText(mainText, 0, 6 * s, fitted.size, mainColor, s);
+      setLetterSpacing(0);
+      bounds = { id: 'main', x: cx - (ruleW / 2) * pop, y: cy - (fitted.size * 1.05) * pop, w: ruleW * pop, h: fitted.size * 2.1 * pop };
+    } else if (state.style === 'scorebug') {
+      const baseSz = (showEnd ? 72 : (mainText.length > 9 ? 60 : mainText.length > 6 ? 72 : 94)) * s;
+      const fitted = fitFontSize(mainText, baseSz, Math.min(W * 0.52, 560 * s), state.fontWeight, state.font, spacingPx);
+      const pw = Math.min(W * 0.72, Math.max(460 * s, fitted.width + 210 * s));
+      const ph = Math.max(132 * s, fitted.size * 1.6);
+      const rad = Math.max(8 * s, 10 * s);
+      ctx.fillStyle = 'rgba(7,7,7,0.92)';
+      drawRoundedRect(-pw / 2, -ph / 2, pw, ph, rad);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = Math.max(1.5, 2 * s);
+      drawRoundedRect(-pw / 2, -ph / 2, pw, ph, rad);
+      ctx.stroke();
+      ctx.fillStyle = state.accent;
+      ctx.fillRect(-pw / 2, -ph / 2 + 10 * s, Math.max(6, 10 * s), ph - 20 * s);
+      const tag = state.mode === 'countdown' ? 'TIMER' : state.mode === 'countup' ? 'ELAPSED' : 'COUNT';
+      ctx.save();
+      ctx.font = `700 ${Math.round(20 * s)}px 'Inter', sans-serif`;
+      setLetterSpacing(4 * s);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = state.accent;
+      ctx.fillText(tag, -pw / 2 + 44 * s, -ph / 2 + 32 * s);
+      ctx.restore();
+      const barX = -pw / 2 + 44 * s;
+      const barW = pw - 80 * s;
+      const barY = ph / 2 - 20 * s;
+      ctx.fillStyle = 'rgba(255,255,255,0.15)';
+      ctx.fillRect(barX, barY, barW, Math.max(3, 5 * s));
+      ctx.fillStyle = state.accent;
+      ctx.fillRect(barX, barY, barW * remainingFrac, Math.max(3, 5 * s));
+      drawStyledMainText(mainText, pw / 2 - 36 * s, 10 * s, fitted.size, mainColor, s, 'right');
+      setLetterSpacing(0);
+      bounds = { id: 'main', x: cx - (pw / 2) * pop, y: cy - (ph / 2) * pop, w: pw * pop, h: ph * pop };
     }
 
     ctx.restore();
@@ -2598,12 +2958,12 @@
             <option value="drain" ${l.fillMode === 'drain' ? 'selected' : ''}>Drain down (100% -&gt; 0)</option>
           </select>
         </div>
-        <label class="tm-check"><span>Link color to Accent</span><input type="checkbox" id="lpProgUseAcc" ${l.useAccent ? 'checked' : ''} /></label>
+        <label class="uiv-glass-check"><input type="checkbox" id="lpProgUseAcc" ${l.useAccent ? 'checked' : ''} /><span class="uiv-glass-mark"></span><span>Link color to Accent</span></label>
         <div class="tm-color-pick" id="lpProgColWrap" ${l.useAccent ? 'hidden' : ''}>
           <input id="lpProgCol" type="color" value="${l.color}" />
           <span id="lpProgColHex">${l.color}</span>
         </div>
-        <label class="tm-check"><span>Rounded ends</span><input type="checkbox" id="lpProgRound" ${l.rounded ? 'checked' : ''} /></label>
+        <label class="uiv-switch"><input type="checkbox" id="lpProgRound" ${l.rounded ? 'checked' : ''} /><span class="uiv-switch-slider"></span><span>Rounded ends</span></label>
       `;
       bindPosButtons(l);
       wrap.querySelectorAll('#lpProgShape button').forEach(b => {
@@ -2680,13 +3040,13 @@
           <button type="button" class="${l.align === 'center' ? 'active' : ''}" data-al="center">Center</button>
           <button type="button" class="${l.align === 'right' ? 'active' : ''}" data-al="right">Right</button>
         </div>
-        <label class="tm-check"><span>Uppercase</span><input type="checkbox" id="lpUpper" ${l.uppercase ? 'checked' : ''} /></label>
-        <label class="tm-check"><span>Glow / Shadow</span><input type="checkbox" id="lpGlowEn" ${l.glowEnabled ? 'checked' : ''} /></label>
+        <label class="uiv-glass-check"><input type="checkbox" id="lpUpper" ${l.uppercase ? 'checked' : ''} /><span class="uiv-glass-mark"></span><span>Uppercase</span></label>
+        <label class="uiv-switch"><input type="checkbox" id="lpGlowEn" ${l.glowEnabled ? 'checked' : ''} /><span class="uiv-switch-slider"></span><span>Glow / Shadow</span></label>
         <div class="ht-field tm-field-inline" id="lpGlowWrap" ${l.glowEnabled ? '' : 'hidden'}>
           <div class="ht-label-row"><span>Glow Radius</span><span class="tabular" id="lpGlowRVal">${l.glowRadius}px</span></div>
           <input id="lpGlowR" class="ht-range" type="range" min="0" max="60" value="${l.glowRadius}" />
         </div>
-        <label class="tm-check"><span>Pill / Box Background</span><input type="checkbox" id="lpBgEn" ${l.bgEnabled ? 'checked' : ''} /></label>
+        <label class="uiv-switch"><input type="checkbox" id="lpBgEn" ${l.bgEnabled ? 'checked' : ''} /><span class="uiv-switch-slider"></span><span>Pill / Box Background</span></label>
         <div id="lpBgWrap" style="display:flex;flex-direction:column;gap:8px;" ${l.bgEnabled ? '' : 'hidden'}>
           <div class="ht-row">
             <div class="tm-color-pick">
@@ -2712,7 +3072,7 @@
               <input id="lpRad" class="ht-range" type="range" min="0" max="80" value="${l.borderRadius}" />
             </div>
           </div>
-          <label class="tm-check"><span>1px hairline border</span><input type="checkbox" id="lpBorderEn" ${l.borderEnabled ? 'checked' : ''} /></label>
+          <label class="uiv-glass-check"><input type="checkbox" id="lpBorderEn" ${l.borderEnabled ? 'checked' : ''} /><span class="uiv-glass-mark"></span><span>1px hairline border</span></label>
         </div>
       `;
       bindPosButtons(l);
@@ -2814,9 +3174,9 @@
             <input id="lpBSp" class="ht-range" type="range" min="0" max="16" value="${l.letterSpacing}" />
           </div>
         </div>
-        <label class="tm-check"><span>Animated pulsing dot</span><input type="checkbox" id="lpBPulse" ${l.pulseDot ? 'checked' : ''} /></label>
-        <label class="tm-check"><span>Uppercase</span><input type="checkbox" id="lpBUpper" ${l.uppercase ? 'checked' : ''} /></label>
-        <label class="tm-check"><span>Dot glow</span><input type="checkbox" id="lpBGlow" ${l.glowEnabled ? 'checked' : ''} /></label>
+        <label class="uiv-switch"><input type="checkbox" id="lpBPulse" ${l.pulseDot ? 'checked' : ''} /><span class="uiv-switch-slider"></span><span>Animated pulsing dot</span></label>
+        <label class="uiv-glass-check"><input type="checkbox" id="lpBUpper" ${l.uppercase ? 'checked' : ''} /><span class="uiv-glass-mark"></span><span>Uppercase</span></label>
+        <label class="uiv-glass-check"><input type="checkbox" id="lpBGlow" ${l.glowEnabled ? 'checked' : ''} /><span class="uiv-glass-mark"></span><span>Dot glow</span></label>
       `;
       bindPosButtons(l);
       populateFontSelect($('lpBFont'), l.font);
@@ -3170,24 +3530,429 @@
   };
 
   // Visual Style Presets
+  function applyTimerStyleSideEffects(style) {
+    const p = getLayer('progress');
+    if (!p) return;
+    if (style === 'ring') {
+      p.shape = 'ring'; p.x = 0.5; p.y = 0.5; p.radius = 290; p.thickness = 16; p.glow = 24;
+    } else if (style === 'oled') {
+      p.shape = 'bar'; p.x = 0.5; p.y = 0.67; p.width = 680; p.thickness = 6; p.glow = 0;
+    } else if (style === 'glass') {
+      p.shape = 'bar'; p.x = 0.5; p.y = 0.72; p.width = 560; p.thickness = 6; p.glow = 12;
+    } else if (style === 'broadcast') {
+      p.shape = 'bar'; p.x = 0.5; p.y = 0.72; p.width = 760; p.thickness = 10; p.glow = 6;
+    } else if (style === 'neon') {
+      p.shape = 'bar'; p.x = 0.5; p.y = 0.72; p.width = 720; p.thickness = 8; p.glow = 30;
+    } else if (style === 'retro') {
+      p.shape = 'bar'; p.x = 0.5; p.y = 0.72; p.width = 640; p.thickness = 14; p.glow = 4;
+    } else if (style === 'glasspill') {
+      p.shape = 'bar'; p.x = 0.5; p.y = 0.7; p.width = 600; p.thickness = 8; p.glow = 10;
+    } else if (style === 'editorial') {
+      p.shape = 'bar'; p.x = 0.5; p.y = 0.7; p.width = 620; p.thickness = 4; p.glow = 0;
+    } else if (style === 'scorebug') {
+      p.shape = 'bar'; p.x = 0.5; p.y = 0.78; p.width = 520; p.thickness = 8; p.glow = 8;
+    } else if (style === 'pill' || style === 'flip' || style === 'brutal') {
+      p.shape = 'bar'; p.x = 0.5; p.y = 0.72; p.width = 640; p.thickness = 8; p.glow = 10;
+    }
+  }
+
   document.querySelectorAll('#styleGrid .tm-style-btn').forEach(btn => {
     btn.onclick = () => {
       document.querySelectorAll('#styleGrid .tm-style-btn').forEach(x => x.classList.remove('active'));
       btn.classList.add('active');
       state.style = btn.dataset.style;
-      const p = getLayer('progress');
-      if (state.style === 'ring' && p) {
-        p.shape = 'ring'; p.x = 0.5; p.y = 0.5; p.radius = 290; p.thickness = 16; p.glow = 24;
-      } else if (state.style === 'oled' && p) {
-        p.shape = 'bar'; p.x = 0.5; p.y = 0.67; p.width = 680; p.thickness = 6; p.glow = 0;
-      } else if (state.style === 'glass' && p) {
-        p.shape = 'bar'; p.x = 0.5; p.y = 0.72; p.width = 560; p.thickness = 6; p.glow = 12;
-      }
+      document.querySelectorAll('#lookGrid .tm-look').forEach(x => x.classList.remove('active'));
+      applyTimerStyleSideEffects(state.style);
       syncBadges();
       if (selectedId === 'progress') renderLayerProps();
       renderFrame(elapsed);
     };
   });
+
+  // One-click looks (full combos: style + colors + background + font + FX)
+  const TIMER_LOOKS = {
+    broadcastRed: { style: 'broadcast', primary: '#ffffff', accent: '#ef4444', bgMode: 'black', font: "'Inter', sans-serif", fontWeight: '800', glowRadius: 0, glowIntensity: 0.6, strokeWidth: 0, scale: 1, digitSpacing: 0 },
+    neonCyber: { style: 'neon', primary: '#e6fbff', accent: '#22d3ee', bgMode: 'gradient', gradA: '#020617', gradB: '#2b1055', gradAngle: 135, gradType: 'linear', font: "'JetBrains Mono', monospace", fontWeight: '700', glowRadius: 42, glowIntensity: 0.9, strokeWidth: 0, scale: 1, digitSpacing: 2 },
+    glassPill: { style: 'glasspill', primary: '#ffffff', accent: '#7dd3fc', bgMode: 'transparent', font: "'Outfit', sans-serif", fontWeight: '700', glowRadius: 14, glowIntensity: 0.4, strokeWidth: 0, scale: 1, digitSpacing: 0 },
+    editorialSerif: { style: 'editorial', primary: '#f3ead8', accent: '#c8a96a', bgMode: 'solid', solidBg: '#121110', font: "'Playfair Display', serif", fontWeight: '700', glowRadius: 0, glowIntensity: 0.6, strokeWidth: 0, scale: 1, digitSpacing: 1 },
+    retroFlip: { style: 'retro', primary: '#f5d9a8', accent: '#f59e0b', bgMode: 'gradient', gradA: '#1c1206', gradB: '#3a2410', gradAngle: 150, gradType: 'linear', font: "'Bebas Neue', sans-serif", fontWeight: '400', glowRadius: 0, glowIntensity: 0.6, strokeWidth: 0, scale: 1, digitSpacing: 3 },
+    oledMinimal: { style: 'oled', primary: '#ffffff', accent: '#f59e0b', bgMode: 'black', font: "'Bricolage Grotesque', sans-serif", fontWeight: '800', glowRadius: 0, glowIntensity: 0.6, strokeWidth: 0, scale: 1, digitSpacing: 0 },
+    studioGlass: { style: 'glass', primary: '#ffffff', accent: '#a5b4fc', bgMode: 'black', font: "'Space Grotesk', sans-serif", fontWeight: '700', glowRadius: 8, glowIntensity: 0.5, strokeWidth: 0, scale: 1, digitSpacing: 0 },
+    scoreBug: { style: 'scorebug', primary: '#ffffff', accent: '#22c55e', bgMode: 'black', font: "'Space Grotesk', sans-serif", fontWeight: '700', glowRadius: 6, glowIntensity: 0.5, strokeWidth: 0, scale: 1, digitSpacing: 1 }
+  };
+
+  function applyTimerLook(name) {
+    const look = TIMER_LOOKS[name];
+    if (!look) return;
+    Object.assign(state, look);
+    applyTimerStyleSideEffects(state.style);
+    syncTimerUI();
+    document.querySelectorAll('#lookGrid .tm-look').forEach(b => b.classList.toggle('active', b.dataset.look === name));
+    resetPlayback();
+  }
+
+  document.querySelectorAll('#lookGrid .tm-look').forEach(btn => {
+    btn.onclick = () => applyTimerLook(btn.dataset.look);
+  });
+
+  // Push current state into every inspector control (used by looks and AI apply)
+  function syncTimerUI() {
+    if (selectedId && !getLayer(selectedId)) selectedId = null;
+    document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+    $('modeCountdownPane').hidden = state.mode !== 'countdown';
+    $('modeCountupPane').hidden = state.mode !== 'countup';
+    $('modeCounterPane').hidden = state.mode !== 'counter';
+    const cdH = Math.floor(state.cdDurationSec / 3600);
+    const cdM = Math.floor((state.cdDurationSec % 3600) / 60);
+    const cdS = Math.round(state.cdDurationSec % 60);
+    $('cdHr').value = String(cdH);
+    $('cdMin').value = String(cdM);
+    $('cdSec').value = String(cdS);
+    $('cdSummary').textContent = fmtHMS(state.cdDurationSec);
+    $('cdShowMs').checked = Boolean(state.cdShowMs);
+    const setHMS = (pre, sec) => {
+      const v = Math.max(0, Math.round(sec || 0));
+      $(`${pre}Hr`).value = String(Math.floor(v / 3600));
+      $(`${pre}Min`).value = String(Math.floor((v % 3600) / 60));
+      $(`${pre}Sec`).value = String(v % 60);
+    };
+    setHMS('cuStart', state.cuStartSec);
+    setHMS('cuEnd', state.cuEndSec);
+    $('cuSummary').textContent = fmtHMS(Math.abs(state.cuEndSec - state.cuStartSec));
+    $('cuShowMs').checked = Boolean(state.cuShowMs);
+    $('cntStart').value = String(state.cntStart);
+    $('cntEnd').value = String(state.cntEnd);
+    $('cntPrefix').value = state.cntPrefix || '';
+    $('cntSuffix').value = state.cntSuffix || '';
+    $('cntDur').value = String(state.cntDurationSec);
+    $('cntDecimals').value = String(state.cntDecimals);
+    $('cntEase').value = state.cntEase;
+    $('cntCommas').checked = Boolean(state.cntCommas);
+    $('endText').value = state.endText || '';
+    $('holdRange').value = String(state.holdSec);
+    $('holdVal').textContent = `${Number(state.holdSec).toFixed(1)}s`;
+    $('sndPreset').value = state.sndPreset;
+    $('sndTick').checked = Boolean(state.sndTick);
+    $('sndLast3').checked = Boolean(state.sndLast3);
+    $('sndFinish').checked = Boolean(state.sndFinish);
+    const volPct = Math.round(state.volume * 100);
+    $('volRange').value = String(volPct);
+    $('volVal').textContent = `${volPct}%`;
+    document.querySelectorAll('#styleGrid .tm-style-btn').forEach(b => b.classList.toggle('active', b.dataset.style === state.style));
+    populateFontSelect($('fontSelect'), state.font);
+    $('mainWeight').value = String(state.fontWeight);
+    $('spacingRange').value = String(state.digitSpacing);
+    $('spacingVal').textContent = `${state.digitSpacing}px`;
+    const scalePct = Math.round(state.scale * 100);
+    $('scaleRange').value = String(scalePct);
+    $('scaleVal').textContent = `${scalePct}%`;
+    $('primaryColor').value = state.primary;
+    $('primaryHex').textContent = state.primary;
+    $('accentColor').value = state.accent;
+    $('accentHex').textContent = state.accent;
+    $('strokeWRange').value = String(state.strokeWidth);
+    $('strokeWVal').textContent = `${state.strokeWidth}px`;
+    $('strokeColor').value = state.strokeColor;
+    $('strokeHex').textContent = state.strokeColor;
+    $('glowRRange').value = String(state.glowRadius);
+    $('glowRVal').textContent = `${state.glowRadius}px`;
+    const glowPct = Math.round(state.glowIntensity * 100);
+    $('glowIRange').value = String(glowPct);
+    $('glowIVal').textContent = `${glowPct}%`;
+    $('cardEnabled').checked = Boolean(state.cardEnabled);
+    const cardOpPct = Math.round(state.cardOpacity * 100);
+    $('cardOpRange').value = String(cardOpPct);
+    $('cardOpVal').textContent = `${cardOpPct}%`;
+    $('cardRadRange').value = String(state.cardRadius);
+    $('cardRadVal').textContent = `${state.cardRadius}px`;
+    $('cardBorder').checked = Boolean(state.cardBorder);
+    document.querySelectorAll('#bgGrid .tm-bg-btn').forEach(b => b.classList.toggle('active', b.dataset.bg === state.bgMode));
+    document.querySelectorAll('#chromaSeg button').forEach(b => b.classList.toggle('active', b.dataset.chroma === state.chromaColor));
+    $('solidBgColor').value = state.solidBg;
+    $('solidBgHex').textContent = state.solidBg;
+    document.querySelectorAll('#gradTypeSeg button').forEach(b => b.classList.toggle('active', b.dataset.gtype === state.gradType));
+    $('gradColorA').value = state.gradA;
+    $('gradHexA').textContent = state.gradA;
+    $('gradColorB').value = state.gradB;
+    $('gradHexB').textContent = state.gradB;
+    $('gradAngleRange').value = String(state.gradAngle);
+    $('gradAngleVal').textContent = `${state.gradAngle}deg`;
+    $('bgBlurRange').value = String(state.bgBlur);
+    $('bgBlurVal').textContent = `${state.bgBlur}px`;
+    const dimPct = Math.round(state.bgDim * 100);
+    $('bgDimRange').value = String(dimPct);
+    $('bgDimVal').textContent = `${dimPct}%`;
+    if (canvas.width !== state.width || canvas.height !== state.height) {
+      canvas.width = state.width;
+      canvas.height = state.height;
+    }
+    const resKey = `${state.width}x${state.height}`;
+    if ([...$('resSelect').options].some(o => o.value === resKey)) $('resSelect').value = resKey;
+    document.querySelectorAll('#fpsSeg button').forEach(b => b.classList.toggle('active', Number(b.dataset.fps) === state.fps));
+    $('fmtSelect').value = state.fmtPref;
+    renderLayerList();
+    renderLayerProps();
+    syncSelectionUI();
+    updateBgUI();
+    updateReadouts();
+  }
+
+  // Helium AI co-edit bridge
+  function fontValueFromAI(v) {
+    if (typeof v !== 'string' || !v.trim()) return null;
+    const t = v.trim().toLowerCase();
+    for (const f of BUILTIN_FONTS) {
+      if (f.value.toLowerCase() === t || f.label.toLowerCase() === t || t.includes(f.label.toLowerCase())) return f.value;
+    }
+    for (const f of BUILTIN_FONTS) {
+      if (t.includes(f.label.split(' ')[0].toLowerCase())) return f.value;
+    }
+    return null;
+  }
+
+  const LAYER_KEYS = ['name', 'visible', 'x', 'y', 'text', 'font', 'fontSize', 'fontWeight', 'letterSpacing', 'color', 'opacity', 'uppercase', 'align', 'bgEnabled', 'bgColor', 'bgOpacity', 'padX', 'padY', 'borderRadius', 'borderEnabled', 'borderColor', 'glowEnabled', 'glowRadius', 'dotColor', 'pulseDot', 'pillStyle', 'shape', 'width', 'radius', 'thickness', 'trackOpacity', 'useAccent', 'glow', 'rounded', 'fillMode'];
+  function pickLayer(raw) {
+    const out = {};
+    for (const k of LAYER_KEYS) {
+      if (raw[k] !== undefined) out[k] = raw[k];
+    }
+    return out;
+  }
+
+  function applyTimerAI(s) {
+    if (!s || typeof s !== 'object') return;
+    const str = v => (typeof v === 'string' ? v : null);
+    const num = v => {
+      const n = Number(v);
+      return v !== undefined && v !== null && v !== '' && isFinite(n) ? n : null;
+    };
+    const bool = v => (typeof v === 'boolean' ? v : null);
+    const modeRaw = str(s.mode);
+    if (modeRaw) {
+      const m = modeRaw.toLowerCase().replace(/[^a-z]/g, '');
+      if (m === 'countup' || m === 'stopwatch') state.mode = 'countup';
+      else if (m === 'counter' || m === 'count') state.mode = 'counter';
+      else if (m === 'countdown') state.mode = 'countdown';
+    }
+    const styleRaw = str(s.style);
+    if (styleRaw) {
+      const hit = Object.keys(STYLE_NAMES).find(k => k === styleRaw.toLowerCase())
+        || Object.keys(STYLE_NAMES).find(k => STYLE_NAMES[k].toLowerCase().includes(styleRaw.toLowerCase()));
+      if (hit) state.style = hit;
+    }
+    const dur = num(s.durationSec ?? s.duration ?? s.dur);
+    const from = num(s.from ?? s.start ?? s.fromSec);
+    const to = num(s.to ?? s.end ?? s.toSec);
+    if (state.mode === 'countdown') {
+      if (dur !== null) state.cdDurationSec = Math.max(1, dur);
+      else if (to !== null) state.cdDurationSec = Math.max(1, to);
+    } else if (state.mode === 'countup') {
+      if (from !== null) state.cuStartSec = Math.max(0, from);
+      if (to !== null) state.cuEndSec = Math.max(0, to);
+      else if (dur !== null) state.cuEndSec = state.cuStartSec + dur;
+    } else if (state.mode === 'counter') {
+      if (from !== null) state.cntStart = from;
+      if (to !== null) state.cntEnd = to;
+      if (dur !== null) state.cntDurationSec = Math.max(0.5, Math.min(120, dur));
+    }
+    const cdDur = num(s.cdDurationSec);
+    if (cdDur !== null) state.cdDurationSec = Math.max(1, cdDur);
+    const cuS = num(s.cuStartSec);
+    if (cuS !== null) state.cuStartSec = Math.max(0, cuS);
+    const cuE = num(s.cuEndSec);
+    if (cuE !== null) state.cuEndSec = Math.max(0, cuE);
+    const cntS = num(s.cntStart);
+    if (cntS !== null) state.cntStart = cntS;
+    const cntE = num(s.cntEnd);
+    if (cntE !== null) state.cntEnd = cntE;
+    const cntD = num(s.cntDurationSec);
+    if (cntD !== null) state.cntDurationSec = Math.max(0.5, Math.min(120, cntD));
+    if (str(s.cntPrefix) !== null) state.cntPrefix = str(s.cntPrefix);
+    if (str(s.cntSuffix) !== null) state.cntSuffix = str(s.cntSuffix);
+    if (bool(s.cntCommas) !== null) state.cntCommas = bool(s.cntCommas);
+    const cntDec = num(s.cntDecimals);
+    if (cntDec !== null) state.cntDecimals = Math.max(0, Math.min(2, Math.round(cntDec)));
+    if (str(s.cntEase) && ['linear', 'easeOut', 'easeInOut', 'expoSnap'].includes(str(s.cntEase))) state.cntEase = str(s.cntEase);
+    if (bool(s.cdShowMs) !== null) state.cdShowMs = bool(s.cdShowMs);
+    if (bool(s.cuShowMs) !== null) state.cuShowMs = bool(s.cuShowMs);
+    const endT = str(s.endText ?? s.finishText ?? s.finish);
+    if (endT !== null) state.endText = endT;
+    const hold = num(s.holdSec ?? s.hold);
+    if (hold !== null) state.holdSec = Math.max(0, Math.min(10, hold));
+    const prim = str(s.primary ?? s.color1 ?? s.color ?? s.fg);
+    if (prim) state.primary = prim;
+    const acc = str(s.accent ?? s.color2);
+    if (acc) state.accent = acc;
+    const fontHit = fontValueFromAI(s.font ? str(s.font) : null);
+    if (fontHit) state.font = fontHit;
+    if (str(s.fontWeight) || num(s.fontWeight) !== null) state.fontWeight = String(s.fontWeight);
+    const spacing = num(s.digitSpacing ?? s.spacing);
+    if (spacing !== null) state.digitSpacing = Math.max(-8, Math.min(24, spacing));
+    const scaleRaw = num(s.scale);
+    if (scaleRaw !== null) state.scale = scaleRaw > 3 ? Math.max(0.5, Math.min(1.5, scaleRaw / 100)) : Math.max(0.5, Math.min(1.5, scaleRaw));
+    const strokeW = num(s.strokeWidth);
+    if (strokeW !== null) state.strokeWidth = Math.max(0, Math.min(14, strokeW));
+    if (str(s.strokeColor)) state.strokeColor = str(s.strokeColor);
+    const glowR = num(s.glowRadius ?? s.glow);
+    if (glowR !== null) state.glowRadius = Math.max(0, Math.min(64, glowR));
+    const glowI = num(s.glowIntensity);
+    if (glowI !== null) state.glowIntensity = Math.max(0, Math.min(1, glowI > 1 ? glowI / 100 : glowI));
+    if (bool(s.cardEnabled ?? s.card) !== null) state.cardEnabled = bool(s.cardEnabled ?? s.card);
+    const cardOp = num(s.cardOpacity);
+    if (cardOp !== null) state.cardOpacity = Math.max(0, Math.min(1, cardOp > 1 ? cardOp / 100 : cardOp));
+    const cardRad = num(s.cardRadius);
+    if (cardRad !== null) state.cardRadius = Math.max(0, Math.min(80, cardRad));
+    if (bool(s.cardBorder) !== null) state.cardBorder = bool(s.cardBorder);
+    let bg = str(s.bgMode ?? s.bg ?? s.background);
+    if (s.transparent === true || s.noBg === true || s.noBG === true || s.alpha === true) bg = 'transparent';
+    if (bg) {
+      let b = bg.toLowerCase();
+      if (b === 'nobg' || b === 'none' || b === 'alpha') b = 'transparent';
+      if (['transparent', 'black', 'chroma', 'solid', 'gradient', 'image'].includes(b)) state.bgMode = b;
+    }
+    if (str(s.chromaColor ?? s.chroma)) state.chromaColor = str(s.chromaColor ?? s.chroma);
+    if (str(s.solidBg)) state.solidBg = str(s.solidBg);
+    if (str(s.gradType) && ['linear', 'radial'].includes(str(s.gradType))) state.gradType = str(s.gradType);
+    if (str(s.gradA ?? s.gradientFrom)) state.gradA = str(s.gradA ?? s.gradientFrom);
+    if (str(s.gradB ?? s.gradientTo)) state.gradB = str(s.gradB ?? s.gradientTo);
+    const gradAng = num(s.gradAngle);
+    if (gradAng !== null) state.gradAngle = Math.max(0, Math.min(360, gradAng));
+    if (Array.isArray(s.gradient) && s.gradient.length >= 2) {
+      state.gradA = String(s.gradient[0]);
+      state.gradB = String(s.gradient[1]);
+      state.bgMode = 'gradient';
+    }
+    const bgBlur = num(s.bgBlur);
+    if (bgBlur !== null) state.bgBlur = Math.max(0, Math.min(40, bgBlur));
+    const bgDim = num(s.bgDim);
+    if (bgDim !== null) state.bgDim = Math.max(0, Math.min(0.9, bgDim > 1 ? bgDim / 100 : bgDim));
+    const wRaw = num(s.width ?? s.w);
+    const hRaw = num(s.height ?? s.h);
+    if (wRaw !== null && wRaw >= 320) state.width = Math.round(wRaw);
+    if (hRaw !== null && hRaw >= 240) state.height = Math.round(hRaw);
+    const fpsRaw = num(s.fps);
+    if (fpsRaw === 30 || fpsRaw === 60) state.fps = fpsRaw;
+    if (str(s.fmtPref ?? s.fmt ?? s.format)) state.fmtPref = str(s.fmtPref ?? s.fmt ?? s.format);
+    if (str(s.sndPreset ?? s.sound) && ['off', 'click', 'beep', 'pulse'].includes(str(s.sndPreset ?? s.sound))) state.sndPreset = str(s.sndPreset ?? s.sound);
+    if (bool(s.sndTick) !== null) state.sndTick = bool(s.sndTick);
+    if (bool(s.sndLast3) !== null) state.sndLast3 = bool(s.sndLast3);
+    if (bool(s.sndFinish) !== null) state.sndFinish = bool(s.sndFinish);
+    const vol = num(s.volume);
+    if (vol !== null) state.volume = Math.max(0.05, Math.min(1, vol > 1 ? vol / 100 : vol));
+    applyTimerStyleSideEffects(state.style);
+    if (Array.isArray(s.layers) && s.layers.length) {
+      const cleaned = [];
+      for (const rawLayer of s.layers) {
+        if (!rawLayer || typeof rawLayer !== 'object') continue;
+        const ty = String(rawLayer.type || 'text').toLowerCase();
+        if (ty === 'main') {
+          cleaned.push({ id: 'main', type: 'main', name: str(rawLayer.name) || 'Main Timer', visible: rawLayer.visible !== false, x: num(rawLayer.x) ?? 0.5, y: num(rawLayer.y) ?? 0.5 });
+        } else if (ty === 'badge') {
+          cleaned.push(makeBadgeLayer({ ...pickLayer(rawLayer), id: str(rawLayer.id) || nextId('badge') }));
+        } else if (ty === 'progress') {
+          cleaned.push(makeProgressLayer({ ...pickLayer(rawLayer), id: str(rawLayer.id) || 'progress' }));
+        } else {
+          cleaned.push(makeTextLayer({ ...pickLayer(rawLayer), id: str(rawLayer.id) || nextId('text') }));
+        }
+      }
+      if (cleaned.length && !cleaned.some(l => l.type === 'main')) {
+        cleaned.push({ id: 'main', type: 'main', name: 'Main Timer', visible: true, x: 0.5, y: 0.5 });
+      }
+      if (cleaned.length) state.layers = cleaned;
+    }
+    const titleAI = str(s.title ?? s.label ?? s.headline);
+    if (titleAI !== null) {
+      const tl = state.layers.find(l => l.type === 'text');
+      if (tl) tl.text = titleAI;
+    }
+    const prog = getLayer('progress');
+    if (prog) {
+      const th = num(s.barHeight ?? s.thickness ?? s.progressThickness);
+      if (th !== null) prog.thickness = Math.max(2, Math.min(48, th));
+      const bw = num(s.barWidth ?? s.progressWidth);
+      if (bw !== null) prog.width = Math.max(120, Math.min(1600, bw));
+      if (str(s.barColor)) prog.color = str(s.barColor);
+    }
+    syncTimerUI();
+    resetPlayback();
+  }
+
+  function captureTimerAI() {
+    const tl = state.layers.find(l => l.type === 'text');
+    return {
+      mode: state.mode,
+      style: state.style,
+      duration: Math.round(getActiveDurationSec() * 100) / 100,
+      cdDurationSec: state.cdDurationSec,
+      cdShowMs: state.cdShowMs,
+      cuStartSec: state.cuStartSec,
+      cuEndSec: state.cuEndSec,
+      cuShowMs: state.cuShowMs,
+      from: state.mode === 'counter' ? state.cntStart : state.mode === 'countup' ? state.cuStartSec : 0,
+      to: state.mode === 'counter' ? state.cntEnd : state.mode === 'countup' ? state.cuEndSec : state.cdDurationSec,
+      cntStart: state.cntStart,
+      cntEnd: state.cntEnd,
+      cntDurationSec: state.cntDurationSec,
+      cntPrefix: state.cntPrefix,
+      cntSuffix: state.cntSuffix,
+      cntCommas: state.cntCommas,
+      cntDecimals: state.cntDecimals,
+      cntEase: state.cntEase,
+      endText: state.endText,
+      title: tl ? tl.text : '',
+      holdSec: state.holdSec,
+      primary: state.primary,
+      accent: state.accent,
+      font: state.font,
+      fontWeight: state.fontWeight,
+      digitSpacing: state.digitSpacing,
+      scale: state.scale,
+      strokeWidth: state.strokeWidth,
+      strokeColor: state.strokeColor,
+      glowRadius: state.glowRadius,
+      glowIntensity: state.glowIntensity,
+      cardEnabled: state.cardEnabled,
+      cardOpacity: state.cardOpacity,
+      cardRadius: state.cardRadius,
+      cardBorder: state.cardBorder,
+      bgMode: state.bgMode,
+      transparent: state.bgMode === 'transparent',
+      chromaColor: state.chromaColor,
+      solidBg: state.solidBg,
+      gradType: state.gradType,
+      gradA: state.gradA,
+      gradB: state.gradB,
+      gradAngle: state.gradAngle,
+      bgBlur: state.bgBlur,
+      bgDim: state.bgDim,
+      width: state.width,
+      height: state.height,
+      fps: state.fps,
+      fmtPref: state.fmtPref,
+      sndPreset: state.sndPreset,
+      sndTick: state.sndTick,
+      sndLast3: state.sndLast3,
+      sndFinish: state.sndFinish,
+      volume: state.volume,
+      layers: state.layers.map(l => ({ ...l }))
+    };
+  }
+
+  function describeTimerAI(s) {
+    try {
+      const modeLabel = s && s.mode === 'countup' ? 'Count-up' : s && s.mode === 'counter' ? 'Counter' : 'Countdown';
+      let txt = modeLabel;
+      const d = s && (s.duration ?? s.cdDurationSec ?? s.cntDurationSec);
+      if (d) txt += ` ${fmtHMS(Number(d))}`;
+      const st = s && STYLE_NAMES[s.style];
+      if (st) txt += ` - ${st}`;
+      if (s && (s.transparent === true || s.bgMode === 'transparent' || s.bg === 'transparent')) txt += ', transparent BG';
+      if (s && s.endText) txt += `, ends "${String(s.endText).slice(0, 24)}"`;
+      return txt;
+    } catch {
+      return 'Loaded editable AI preset';
+    }
+  }
 
   // Typography & Custom Font Upload
   populateFontSelect($('fontSelect'), state.font);
@@ -3414,6 +4179,15 @@
   $('cancelExportBtn').onclick = () => { cancelExport = true; };
   $('snapshotBtn').onclick = saveSnapshotPng;
   $('snapshotBtnSide').onclick = saveSnapshotPng;
+
+  if (window.HeliumAI && window.HeliumAI.init) {
+    window.HeliumAI.init('timer', {
+      slug: '/timer',
+      apply: applyTimerAI,
+      capture: captureTimerAI,
+      describe: describeTimerAI
+    });
+  }
 
   // Initial Render
   renderLayerList();

@@ -4,9 +4,17 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="theme-color" content="#000000" />
-<title>Silence Cutter - Helium Tools</title>
-<meta name="description" content="Automatically detect and remove silence from video and audio in your browser. Interactive waveform, live threshold controls, real-time jump-cut preview, and local FFmpeg export." />
-<link rel="canonical" href="https://helium-tools.pages.dev/silence-cut.html" />
+<title>Auto Remove Silence from Video Online Free (Jump Cuts, EDL/SRT) - Helium Tools</title>
+<meta name="description" content="Automatically detect and remove dead air and silence from video or audio free in your browser. Interactive waveform, jump-cut exports, and EDL/SRT timeline markers with zero uploads." />
+<link rel="canonical" href="https://helium-tools.pages.dev/silence-cut" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Auto Remove Silence from Video Online Free (Jump Cuts, EDL/SRT) - Helium Tools" />
+<meta property="og:description" content="Automatically detect and remove dead air and silence from video or audio free in your browser. Interactive waveform, jump-cut exports, and EDL/SRT timeline markers with zero uploads." />
+<meta property="og:url" content="https://helium-tools.pages.dev/silence-cut" />
+<meta property="og:site_name" content="Helium Tools" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Auto Remove Silence from Video Online Free (Jump Cuts, EDL/SRT) - Helium Tools" />
+<meta name="twitter:description" content="Automatically detect and remove dead air and silence from video or audio free in your browser. Interactive waveform, jump-cut exports, and EDL/SRT timeline markers with zero uploads." />
 <link rel="icon" type="image/png" href="./shared/logo.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,7 +23,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" /></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block" />
-<link rel="stylesheet" href="./shared/studio.css?v=20261227o" />
+<link rel="stylesheet" href="./shared/studio.css?v=20261228a" />
 <style>
   .sc-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
   .sc-side { position: sticky; top: 66px; min-width: 0; }
@@ -127,6 +135,7 @@
 </style>
 </head>
 <body>
+<noscript><main style="max-width:720px;margin:48px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.6;"><h1>Auto Silence Cutter</h1><p>Automatically detect and remove dead air and silence from video or audio free in your browser. Interactive waveform, jump-cut exports, and EDL/SRT timeline markers with zero uploads.</p><p><a href="https://helium-tools.pages.dev/explore">Browse all Helium Tools</a></p></main></noscript>
 <div id="ht-app">
   <!-- Dropzone -->
   <div id="dropCard" class="ht-card">
@@ -335,7 +344,8 @@
   </div>
 </div>
 
-<script src="./shared/shell.js?v=20261227o"></script>
+<script src="./shared/shell.js?v=20261228a"></script>
+<script src="./shared/ai-bridge.js?v=20261227p"></script>
 <script src="./shared/ffmpeg-helper.js?v=20261226b"></script>
 <script>
 (() => {
@@ -1629,6 +1639,55 @@
   // Initial state
   syncSliderLabels();
   scheduleDraw();
+
+  if (window.HeliumAI) {
+    window.HeliumAI.init('silence-cut', {
+      slug: '/silence-cut',
+      apply(cfg) {
+        if (!cfg || typeof cfg !== 'object') return;
+        if (cfg.preset && SMART_PRESETS[cfg.preset]) {
+          const p = SMART_PRESETS[cfg.preset];
+          state.settings.threshold = p.threshold;
+          state.settings.minSilence = p.minSilence;
+          state.settings.padding = p.padding;
+        }
+        const th = cfg.threshold ?? cfg.thresholdDb;
+        if (th != null && isFinite(Number(th))) {
+          state.settings.threshold = clamp(Number(th), -50, -15);
+        }
+        const ms = cfg.minSilence != null ? Number(cfg.minSilence) : (cfg.minSilenceMs != null ? Number(cfg.minSilenceMs) / 1000 : null);
+        if (ms != null && isFinite(ms)) {
+          state.settings.minSilence = clamp(ms > 10 ? ms / 1000 : ms, 0.2, 2);
+        }
+        const pd = cfg.padding != null ? Number(cfg.padding) : (cfg.paddingMs != null ? Number(cfg.paddingMs) / 1000 : null);
+        if (pd != null && isFinite(pd)) {
+          state.settings.padding = clamp(pd > 5 ? pd / 1000 : pd, 0.05, 0.4);
+        }
+        if (cfg.mode === 'jumpcut' || cfg.mode === 'original') {
+          setMode(cfg.mode);
+        }
+        const f = cfg.format || cfg.fmt;
+        if (f && state.kind && FORMATS[state.kind] && FORMATS[state.kind].includes(f)) {
+          setFormat(f);
+        }
+        syncSliderLabels();
+        if (state.analysis) recompute();
+        scheduleDraw();
+      },
+      capture() {
+        return {
+          thresholdDb: state.settings.threshold,
+          minSilence: Number(state.settings.minSilence.toFixed(2)),
+          padding: Number(state.settings.padding.toFixed(2)),
+          mode: state.mode,
+          format: state.fmt || 'mp4'
+        };
+      },
+      describe(s) {
+        return `Silence Cutter (threshold ${s.thresholdDb} dB, min silence ${s.minSilence}s, padding ${s.padding}s, mode ${s.mode})`;
+      }
+    });
+  }
 })();
 </script>
 </body>

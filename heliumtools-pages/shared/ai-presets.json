@@ -1,0 +1,984 @@
+{
+  "version": "2.0",
+  "generatedBy": "gemini-swarm (gemini-4-hydrogen, gemini-3.8-flash, gemini-3.6-flash)",
+  "ai_workflows": [
+    {
+      "id": "wf-podcast-shorts",
+      "title": "Short-Form Podcast Clip",
+      "folderColor": "cobalt",
+      "summary": "Turn a raw horizontal podcast segment into a punchy vertical clip with clean audio and dynamic captions.",
+      "steps": [
+        {
+          "tool": "silence-cut",
+          "label": "Trim Dead Air",
+          "note": "Remove long pauses to tighten pacing.",
+          "state": {
+            "thresholdDb": -38,
+            "minSilenceMs": 350,
+            "paddingMs": 80
+          }
+        },
+        {
+          "tool": "audio-clean",
+          "label": "Polish Dialogue",
+          "note": "Reduce room echo and normalize loudness.",
+          "state": {
+            "denoiseStrength": 0.65,
+            "deEsser": true,
+            "normalizeLufs": -14
+          }
+        },
+        {
+          "tool": "reframe",
+          "label": "Crop to 9:16",
+          "note": "Keep the active speaker centered.",
+          "state": {
+            "aspectRatio": "9:16",
+            "focusMode": "auto-face",
+            "zoom": 1.15
+          }
+        },
+        {
+          "tool": "captions",
+          "label": "Add Dynamic Captions",
+          "note": "Highlight active words for mobile viewers.",
+          "state": {
+            "font": "Inter Bold",
+            "fontSize": 48,
+            "highlightColor": "#FACC15",
+            "position": "bottom",
+            "maxWordsPerLine": 4
+          }
+        },
+        {
+          "tool": "progress-bar",
+          "label": "Overlay Retention Bar",
+          "note": "Add a subtle top progress indicator.",
+          "state": {
+            "style": "rounded",
+            "heightPx": 8,
+            "color": "#3B82F6",
+            "position": "top"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wf-faceless-commentary",
+      "title": "YouTube Faceless Commentary",
+      "folderColor": "emerald",
+      "summary": "Build a polished commentary segment with studio-style voiceover, backing music, and a click-worthy thumbnail.",
+      "steps": [
+        {
+          "tool": "voice-fx",
+          "label": "Warm Voiceover",
+          "note": "Apply broadcast warmth to raw mic audio.",
+          "state": {
+            "preset": "warm-radio",
+            "pitchSemitones": 0,
+            "reverbMix": 0.06
+          }
+        },
+        {
+          "tool": "audio-mixer",
+          "label": "Duck Background Beat",
+          "note": "Automatically lower music under speech.",
+          "state": {
+            "voiceGainDb": 2,
+            "musicGainDb": -18,
+            "ducking": true
+          }
+        },
+        {
+          "tool": "waveform",
+          "label": "Generate Audio Visualizer",
+          "note": "Create an animated reactive bar layer.",
+          "state": {
+            "style": "bars",
+            "barCount": 48,
+            "color": "#10B981",
+            "mirror": true
+          }
+        },
+        {
+          "tool": "lower-thirds",
+          "label": "Credit Source",
+          "note": "Display speaker or topic title cleanly.",
+          "state": {
+            "name": "Alex Rivera",
+            "title": "Tech Analyst",
+            "theme": "glass-dark",
+            "durationSec": 5
+          }
+        },
+        {
+          "tool": "thumbnail",
+          "label": "Design Cover Frame",
+          "note": "Compose high-contrast 16:9 thumbnail.",
+          "state": {
+            "aspectRatio": "16:9",
+            "titleText": "HIDDEN DETAIL",
+            "contrast": 1.2,
+            "overlayGradient": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "wf-retro-gaming-reel",
+      "title": "Retro Gaming Highlight Reel",
+      "folderColor": "magenta",
+      "summary": "Combine clutch gameplay moments, speed up transitions, and export stylized retro GIFs and memes.",
+      "steps": [
+        {
+          "tool": "trim-merge",
+          "label": "Stitch Best Clips",
+          "note": "Merge three gameplay highlights with short fades.",
+          "state": {
+            "clips": [
+              {
+                "start": 4.2,
+                "end": 11.5
+              },
+              {
+                "start": 22,
+                "end": 29.8
+              }
+            ],
+            "crossfadeMs": 150
+          }
+        },
+        {
+          "tool": "speed",
+          "label": "Ramp Action Speed",
+          "note": "Accelerate travel segments between fights.",
+          "state": {
+            "rate": 1.75,
+            "preservePitch": true,
+            "easeInOut": true
+          }
+        },
+        {
+          "tool": "pixel-dither",
+          "label": "Apply 8-Bit Dither",
+          "note": "Stylize the replay with a retro palette.",
+          "state": {
+            "palette": "gameboy-4",
+            "pixelSize": 4,
+            "ditherMode": "bayer"
+          }
+        },
+        {
+          "tool": "gif-maker",
+          "label": "Export Looping GIF",
+          "note": "Create a lightweight loop for Discord.",
+          "state": {
+            "fps": 15,
+            "width": 480,
+            "loop": true,
+            "dither": true
+          }
+        },
+        {
+          "tool": "meme-maker",
+          "label": "Add Reaction Caption",
+          "note": "Stamp classic top-bottom meme text.",
+          "state": {
+            "topText": "WHEN THE BOSS",
+            "bottomText": "HAS PHASE TWO",
+            "font": "Impact",
+            "strokeWidth": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "wf-product-launch-teaser",
+      "title": "Product Launch Teaser",
+      "folderColor": "violet",
+      "summary": "Showcase a new app or product with clean cutouts, device mockups, countdown urgency, and a scannable QR link.",
+      "steps": [
+        {
+          "tool": "bg-remove",
+          "label": "Isolate Product Shot",
+          "note": "Strip studio background cleanly.",
+          "state": {
+            "edgeFeather": 2,
+            "backgroundColor": "transparent",
+            "refineHair": false
+          }
+        },
+        {
+          "tool": "mockup",
+          "label": "Place in Device Frame",
+          "note": "Render inside an angled phone mockup.",
+          "state": {
+            "device": "iphone-15-pro",
+            "angle": "isometric-left",
+            "shadow": 0.4,
+            "bg": "#0F172A"
+          }
+        },
+        {
+          "tool": "color-grade",
+          "label": "Apply Brand Grade",
+          "note": "Boost contrast and subtle vignette.",
+          "state": {
+            "lut": "cool-slate",
+            "exposure": 0.12,
+            "saturation": 1.1,
+            "vignette": 0.25
+          }
+        },
+        {
+          "tool": "timer",
+          "label": "Add Launch Countdown",
+          "note": "Overlay a 10-second urgency ring.",
+          "state": {
+            "durationSec": 10,
+            "style": "circular",
+            "accentColor": "#A855F7",
+            "showMs": false
+          }
+        },
+        {
+          "tool": "qr-barcode",
+          "label": "Generate Early Access QR",
+          "note": "Embed a trackable launch URL.",
+          "state": {
+            "type": "qr",
+            "payload": "https://helium.tools/launch",
+            "fgColor": "#FFFFFF",
+            "bgColor": "#111827",
+            "size": 512
+          }
+        }
+      ]
+    },
+    {
+      "id": "wf-tutorial-carousel",
+      "title": "Tutorial Breakdown Carousel",
+      "folderColor": "cobalt",
+      "summary": "Extract key frames from a screen recording, sharpen them, and package them into social-ready cards.",
+      "steps": [
+        {
+          "tool": "frame-grabber",
+          "label": "Extract Key Steps",
+          "note": "Capture crisp stills at key timestamps.",
+          "state": {
+            "timestamps": [
+              2.4,
+              8.1,
+              15.6,
+              23
+            ],
+            "format": "png"
+          }
+        },
+        {
+          "tool": "upscale",
+          "label": "Enhance UI Text",
+          "note": "Double resolution for sharp readability.",
+          "state": {
+            "scale": 2,
+            "model": "sharp-detail",
+            "denoise": 0.2
+          }
+        },
+        {
+          "tool": "collage",
+          "label": "Build Step Grid",
+          "note": "Arrange four steps into one overview.",
+          "state": {
+            "layout": "grid-2x2",
+            "gapPx": 12,
+            "borderRadius": 16,
+            "bg": "#18181B"
+          }
+        },
+        {
+          "tool": "social-card",
+          "label": "Wrap in Creator Card",
+          "note": "Add handle and dark theme frame.",
+          "state": {
+            "platform": "x-post",
+            "handle": "@heliumcreator",
+            "theme": "dark",
+            "showVerified": true
+          }
+        },
+        {
+          "tool": "convert",
+          "label": "Optimize for Web",
+          "note": "Export compressed WebP for fast loading.",
+          "state": {
+            "targetFormat": "webp",
+            "quality": 88,
+            "stripMetadata": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "wf-street-interview",
+      "title": "Viral Street Interview",
+      "folderColor": "emerald",
+      "summary": "Clean noisy outdoor mic recordings, cut awkward pauses, and format for vertical short-form feeds.",
+      "steps": [
+        {
+          "tool": "audio-clean",
+          "label": "Cut Wind and Traffic",
+          "note": "Isolate outdoor voices from street noise.",
+          "state": {
+            "denoiseStrength": 0.82,
+            "deEsser": true,
+            "normalizeLufs": -13
+          }
+        },
+        {
+          "tool": "silence-cut",
+          "label": "Tighten Q&A Timing",
+          "note": "Trim hesitation between question and answer.",
+          "state": {
+            "thresholdDb": -34,
+            "minSilenceMs": 280,
+            "paddingMs": 60
+          }
+        },
+        {
+          "tool": "reframe",
+          "label": "Track Active Speaker",
+          "note": "Switch framing smoothly in 9:16.",
+          "state": {
+            "aspectRatio": "9:16",
+            "focusMode": "auto-face",
+            "zoom": 1.1
+          }
+        },
+        {
+          "tool": "captions",
+          "label": "Style Bold Subtitles",
+          "note": "High-visibility centered captions.",
+          "state": {
+            "font": "Montserrat ExtraBold",
+            "fontSize": 52,
+            "highlightColor": "#34D399",
+            "position": "middle",
+            "maxWordsPerLine": 3
+          }
+        },
+        {
+          "tool": "lower-thirds",
+          "label": "Add Topic Prompt",
+          "note": "Pin the interview question on screen.",
+          "state": {
+            "name": "Street Poll",
+            "title": "Best Side Hustle?",
+            "theme": "minimal-light",
+            "durationSec": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "wf-beat-snippet",
+      "title": "Music Producer Beat Snippet",
+      "folderColor": "magenta",
+      "summary": "Turn a DAW bounce into an atmospheric visual teaser with reactive waveforms and graded artwork.",
+      "steps": [
+        {
+          "tool": "trim-merge",
+          "label": "Select Hook Section",
+          "note": "Isolate the hardest-hitting 16 bars.",
+          "state": {
+            "clips": [
+              {
+                "start": 32,
+                "end": 48
+              }
+            ],
+            "crossfadeMs": 0
+          }
+        },
+        {
+          "tool": "audio-mixer",
+          "label": "Master Snippet Level",
+          "note": "Ensure punchy playback on phone speakers.",
+          "state": {
+            "voiceGainDb": 0,
+            "musicGainDb": 1.5,
+            "ducking": false
+          }
+        },
+        {
+          "tool": "waveform",
+          "label": "Render Circular Pulse",
+          "note": "Sync a glowing ring to the beat.",
+          "state": {
+            "style": "circular",
+            "barCount": 64,
+            "color": "#EC4899",
+            "mirror": false
+          }
+        },
+        {
+          "tool": "color-grade",
+          "label": "Moody Cover Grade",
+          "note": "Give background art a cinematic tint.",
+          "state": {
+            "lut": "neon-night",
+            "exposure": -0.1,
+            "saturation": 1.2,
+            "vignette": 0.4
+          }
+        },
+        {
+          "tool": "gif-maker",
+          "label": "Create Spotify Canvas",
+          "note": "Export a seamless 8-second visual loop.",
+          "state": {
+            "fps": 24,
+            "width": 720,
+            "loop": true,
+            "dither": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "wf-app-feature-promo",
+      "title": "App Store Feature Promo",
+      "folderColor": "violet",
+      "summary": "Demo a mobile workflow at brisk speed inside a clean device mockup with clear captions and cover art.",
+      "steps": [
+        {
+          "tool": "mockup",
+          "label": "Frame Screen Recording",
+          "note": "Drop raw capture into a sleek bezel.",
+          "state": {
+            "device": "pixel-8",
+            "angle": "front",
+            "shadow": 0.3,
+            "bg": "#09090B"
+          }
+        },
+        {
+          "tool": "speed",
+          "label": "Speed Up Typing",
+          "note": "Keep UI navigation brisk at 1.5x.",
+          "state": {
+            "rate": 1.5,
+            "preservePitch": true,
+            "easeInOut": true
+          }
+        },
+        {
+          "tool": "progress-bar",
+          "label": "Add Step Indicator",
+          "note": "Show feature walkthrough progress.",
+          "state": {
+            "style": "flat",
+            "heightPx": 6,
+            "color": "#8B5CF6",
+            "position": "bottom"
+          }
+        },
+        {
+          "tool": "captions",
+          "label": "Add Feature Callouts",
+          "note": "Explain each tap with concise text.",
+          "state": {
+            "font": "Inter SemiBold",
+            "fontSize": 40,
+            "highlightColor": "#C084FC",
+            "position": "top",
+            "maxWordsPerLine": 5
+          }
+        },
+        {
+          "tool": "thumbnail",
+          "label": "Export Store Poster",
+          "note": "Create a crisp preview poster frame.",
+          "state": {
+            "aspectRatio": "16:9",
+            "titleText": "NEW IN V2.0",
+            "contrast": 1.15,
+            "overlayGradient": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "wf-meme-factory",
+      "title": "Reaction Meme Factory",
+      "folderColor": "cobalt",
+      "summary": "Grab a funny video expression, isolate the subject, stylize it, and export lightweight meme stickers.",
+      "steps": [
+        {
+          "tool": "frame-grabber",
+          "label": "Freeze Peak Reaction",
+          "note": "Pull the exact frame with best expression.",
+          "state": {
+            "timestamps": [
+              14.2
+            ],
+            "format": "png"
+          }
+        },
+        {
+          "tool": "bg-remove",
+          "label": "Cut Out Subject",
+          "note": "Make background transparent for stickers.",
+          "state": {
+            "edgeFeather": 1,
+            "backgroundColor": "transparent",
+            "refineHair": true
+          }
+        },
+        {
+          "tool": "meme-maker",
+          "label": "Add Punchline Text",
+          "note": "Place bold reaction caption above subject.",
+          "state": {
+            "topText": "ME PRETENDING",
+            "bottomText": "I READ THE DOCS",
+            "font": "Impact",
+            "strokeWidth": 4
+          }
+        },
+        {
+          "tool": "pixel-dither",
+          "label": "Lo-Fi Sticker Pass",
+          "note": "Add subtle retro grain for chat apps.",
+          "state": {
+            "palette": "web-216",
+            "pixelSize": 2,
+            "ditherMode": "floyd-steinberg"
+          }
+        },
+        {
+          "tool": "convert",
+          "label": "Export Transparent WebP",
+          "note": "Save small sticker file for Telegram.",
+          "state": {
+            "targetFormat": "webp",
+            "quality": 90,
+            "stripMetadata": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "wf-webinar-takeaways",
+      "title": "Webinar Key Takeaways",
+      "folderColor": "emerald",
+      "summary": "Distill a long webinar into a tight highlight clip paired with a shareable quote card and replay QR code.",
+      "steps": [
+        {
+          "tool": "silence-cut",
+          "label": "Remove Q&A Delays",
+          "note": "Cut mic handoff pauses automatically.",
+          "state": {
+            "thresholdDb": -36,
+            "minSilenceMs": 400,
+            "paddingMs": 90
+          }
+        },
+        {
+          "tool": "captions",
+          "label": "Transcribe Key Quote",
+          "note": "Generate accurate readable subtitles.",
+          "state": {
+            "font": "Inter Medium",
+            "fontSize": 44,
+            "highlightColor": "#10B981",
+            "position": "bottom",
+            "maxWordsPerLine": 6
+          }
+        },
+        {
+          "tool": "lower-thirds",
+          "label": "Introduce Guest Speaker",
+          "note": "Display speaker credentials cleanly.",
+          "state": {
+            "name": "Dr. Maya Lin",
+            "title": "VP of Product",
+            "theme": "corporate-blue",
+            "durationSec": 5
+          }
+        },
+        {
+          "tool": "social-card",
+          "label": "Build Quote Graphic",
+          "note": "Turn the top takeaway into a LinkedIn card.",
+          "state": {
+            "platform": "linkedin",
+            "handle": "Maya Lin",
+            "theme": "light",
+            "showVerified": true
+          }
+        },
+        {
+          "tool": "qr-barcode",
+          "label": "Link Full Replay",
+          "note": "Add a QR code pointing to the recording.",
+          "state": {
+            "type": "qr",
+            "payload": "https://helium.tools/webinar-replay",
+            "fgColor": "#064E3B",
+            "bgColor": "#FFFFFF",
+            "size": 400
+          }
+        }
+      ]
+    }
+  ],
+  "caption_styles": [
+    {
+      "id": "editorial-serif",
+      "name": "Vogue Editorial",
+      "font": "Playfair Display",
+      "color": "#F8F6F0",
+      "highlight": "#C5A059",
+      "stroke": "none",
+      "bg": "rgba(18,18,18,0.85)",
+      "shadow": "0 2px 10px rgba(0,0,0,0.3)",
+      "uppercase": false,
+      "anim": "slide"
+    },
+    {
+      "id": "cyber-neon",
+      "name": "Neo Tokyo",
+      "font": "Orbitron",
+      "color": "#00FFCC",
+      "highlight": "#FF007F",
+      "stroke": "2px #050515",
+      "bg": "transparent",
+      "shadow": "0 0 12px #00FFCC",
+      "uppercase": true,
+      "anim": "glow"
+    },
+    {
+      "id": "glass-pill",
+      "name": "Frosted Glass",
+      "font": "Inter",
+      "color": "#FFFFFF",
+      "highlight": "#38BDF8",
+      "stroke": "1px rgba(255,255,255,0.2)",
+      "bg": "rgba(255,255,255,0.15)",
+      "shadow": "0 8px 32px rgba(0,0,0,0.2)",
+      "uppercase": false,
+      "anim": "pop"
+    },
+    {
+      "id": "arabic-gold",
+      "name": "Dubai Luxe",
+      "font": "Amiri",
+      "color": "#FFDF73",
+      "highlight": "#FFFFFF",
+      "stroke": "1px #594311",
+      "bg": "linear-gradient(180deg,#1c160c,#0a0804)",
+      "shadow": "0 4px 15px rgba(212,175,55,0.4)",
+      "uppercase": false,
+      "anim": "bounce"
+    },
+    {
+      "id": "newspaper-bold",
+      "name": "Front Page",
+      "font": "Fraunces",
+      "color": "#111111",
+      "highlight": "#DC2626",
+      "stroke": "none",
+      "bg": "#F2EBD9",
+      "shadow": "3px 3px 0px #000000",
+      "uppercase": true,
+      "anim": "pop"
+    },
+    {
+      "id": "y2k-pop",
+      "name": "Bubble Glitz",
+      "font": "Dela Gothic One",
+      "color": "#FF69B4",
+      "highlight": "#FFF01F",
+      "stroke": "3px #000000",
+      "bg": "transparent",
+      "shadow": "4px 4px 0px #00F0FF",
+      "uppercase": true,
+      "anim": "bounce"
+    },
+    {
+      "id": "swiss-clean",
+      "name": "Zurich Clean",
+      "font": "Helvetica Now",
+      "color": "#FFFFFF",
+      "highlight": "#FF3B30",
+      "stroke": "none",
+      "bg": "#000000",
+      "shadow": "none",
+      "uppercase": false,
+      "anim": "karaoke"
+    },
+    {
+      "id": "vhs-analog",
+      "name": "Camcorder 95",
+      "font": "VT323",
+      "color": "#E0E0E0",
+      "highlight": "#00FF66",
+      "stroke": "none",
+      "bg": "rgba(0,0,128,0.7)",
+      "shadow": "2px 0px #FF0055,-2px 0px #00FFFF",
+      "uppercase": true,
+      "anim": "glow"
+    },
+    {
+      "id": "kinetic-street",
+      "name": "Heavy Raw",
+      "font": "Syne",
+      "color": "#FACC15",
+      "highlight": "#FFFFFF",
+      "stroke": "4px #000000",
+      "bg": "transparent",
+      "shadow": "6px 6px 0px #18181B",
+      "uppercase": true,
+      "anim": "karaoke"
+    },
+    {
+      "id": "midnight-ethereal",
+      "name": "Nebula Mist",
+      "font": "Cinzel",
+      "color": "#E2E8F0",
+      "highlight": "#A855F7",
+      "stroke": "1px rgba(168,85,247,0.4)",
+      "bg": "radial-gradient(circle,rgba(30,27,75,0.8),rgba(15,23,42,0.9))",
+      "shadow": "0 0 20px #818CF8",
+      "uppercase": true,
+      "anim": "slide"
+    }
+  ],
+  "cinema_luts": [
+    {
+      "id": "teal-orange",
+      "name": "Teal and Orange",
+      "exposure": 5,
+      "contrast": 25,
+      "saturation": 10,
+      "temperature": -10,
+      "tint": 5,
+      "highlights": -15,
+      "shadows": 15,
+      "vignette": 20,
+      "grain": 10,
+      "fade": 5
+    },
+    {
+      "id": "vintage-35mm",
+      "name": "Vintage 35mm",
+      "exposure": -5,
+      "contrast": 10,
+      "saturation": -15,
+      "temperature": 15,
+      "tint": -5,
+      "highlights": -20,
+      "shadows": 20,
+      "vignette": 35,
+      "grain": 45,
+      "fade": 25
+    },
+    {
+      "id": "film-noir",
+      "name": "Film Noir",
+      "exposure": -10,
+      "contrast": 45,
+      "saturation": -100,
+      "temperature": 0,
+      "tint": 0,
+      "highlights": 15,
+      "shadows": -30,
+      "vignette": 50,
+      "grain": 30,
+      "fade": 10
+    },
+    {
+      "id": "cyberpunk",
+      "name": "Cyberpunk Neon",
+      "exposure": 10,
+      "contrast": 30,
+      "saturation": 35,
+      "temperature": -25,
+      "tint": 30,
+      "highlights": 20,
+      "shadows": -10,
+      "vignette": 15,
+      "grain": 15,
+      "fade": 0
+    },
+    {
+      "id": "bleach-bypass",
+      "name": "Bleach Bypass",
+      "exposure": 0,
+      "contrast": 50,
+      "saturation": -50,
+      "temperature": -5,
+      "tint": 0,
+      "highlights": 25,
+      "shadows": -25,
+      "vignette": 25,
+      "grain": 20,
+      "fade": 15
+    },
+    {
+      "id": "moody-warm",
+      "name": "Moody Warmth",
+      "exposure": -15,
+      "contrast": 15,
+      "saturation": -10,
+      "temperature": 25,
+      "tint": 5,
+      "highlights": -30,
+      "shadows": -15,
+      "vignette": 40,
+      "grain": 15,
+      "fade": 10
+    },
+    {
+      "id": "scifi-cold",
+      "name": "Sci-Fi Cold",
+      "exposure": 0,
+      "contrast": 20,
+      "saturation": -25,
+      "temperature": -35,
+      "tint": -10,
+      "highlights": 10,
+      "shadows": -15,
+      "vignette": 30,
+      "grain": 5,
+      "fade": 5
+    },
+    {
+      "id": "golden-hour",
+      "name": "Golden Hour",
+      "exposure": 10,
+      "contrast": 5,
+      "saturation": 20,
+      "temperature": 40,
+      "tint": 10,
+      "highlights": -10,
+      "shadows": 15,
+      "vignette": 10,
+      "grain": 5,
+      "fade": 0
+    },
+    {
+      "id": "matrix-green",
+      "name": "Matrix Tint",
+      "exposure": -5,
+      "contrast": 35,
+      "saturation": -20,
+      "temperature": -10,
+      "tint": -40,
+      "highlights": 5,
+      "shadows": -20,
+      "vignette": 30,
+      "grain": 10,
+      "fade": 5
+    },
+    {
+      "id": "soft-pastel",
+      "name": "Soft Pastel",
+      "exposure": 15,
+      "contrast": -20,
+      "saturation": -15,
+      "temperature": 10,
+      "tint": 5,
+      "highlights": -25,
+      "shadows": 30,
+      "vignette": 0,
+      "grain": 10,
+      "fade": 20
+    },
+    {
+      "id": "hollywood-action",
+      "name": "Hollywood Blockbuster",
+      "exposure": 5,
+      "contrast": 40,
+      "saturation": 5,
+      "temperature": -15,
+      "tint": 15,
+      "highlights": -10,
+      "shadows": -20,
+      "vignette": 25,
+      "grain": 5,
+      "fade": 0
+    },
+    {
+      "id": "indie-drama",
+      "name": "Indie Drama",
+      "exposure": -10,
+      "contrast": -10,
+      "saturation": -30,
+      "temperature": 5,
+      "tint": -5,
+      "highlights": -20,
+      "shadows": 35,
+      "vignette": 20,
+      "grain": 50,
+      "fade": 35
+    },
+    {
+      "id": "thriller-dark",
+      "name": "Horror Thriller",
+      "exposure": -20,
+      "contrast": 30,
+      "saturation": -40,
+      "temperature": -20,
+      "tint": -15,
+      "highlights": -15,
+      "shadows": -40,
+      "vignette": 60,
+      "grain": 25,
+      "fade": 10
+    },
+    {
+      "id": "tropical-summer",
+      "name": "Tropical Summer",
+      "exposure": 15,
+      "contrast": 15,
+      "saturation": 40,
+      "temperature": 30,
+      "tint": -5,
+      "highlights": -5,
+      "shadows": 10,
+      "vignette": 5,
+      "grain": 0,
+      "fade": 0
+    },
+    {
+      "id": "soft-romance",
+      "name": "Soft Romance",
+      "exposure": 10,
+      "contrast": -15,
+      "saturation": 5,
+      "temperature": 20,
+      "tint": 15,
+      "highlights": -30,
+      "shadows": 25,
+      "vignette": 15,
+      "grain": 20,
+      "fade": 15
+    },
+    {
+      "id": "retro-70s",
+      "name": "Retro 70s",
+      "exposure": 0,
+      "contrast": 10,
+      "saturation": 15,
+      "temperature": 35,
+      "tint": -20,
+      "highlights": -15,
+      "shadows": 15,
+      "vignette": 30,
+      "grain": 40,
+      "fade": 20
+    }
+  ]
+}
