@@ -332,18 +332,18 @@
             <span class="uiv-tip" id="htExploreTip" role="tooltip">Explore all 25 tools</span>
           </span>
           <span class="uiv-tip-host">
-            <a class="btn btn-xs" href="https://github.com/UCursor/helium-tools" target="_blank" rel="noopener" aria-label="Star Helium Tools on GitHub" aria-describedby="htGhTip" style="height:30px;padding:0 10px;border-radius:9px;">
-              <span class="ms sm" style="color:var(--amber);">star</span>
+            <a class="ht-gh-btn" href="https://github.com/UCursor/helium-tools" target="_blank" rel="noopener" aria-label="Star Helium Tools on GitHub" aria-describedby="htGhTip">
+              <span class="ms sm ht-gh-star" aria-hidden="true">star</span>
               <span class="ht-star-label">Star on GitHub</span>
             </a>
-            <span class="uiv-tip" id="htGhTip" role="tooltip">Star on GitHub</span>
+            <span class="uiv-tip" id="htGhTip" role="tooltip">Open GitHub repo</span>
           </span>
-          <div class="ht-seg" id="htThemeSeg" role="group" aria-label="Color theme" style="padding:2px;border-radius:9px;">
-            <button type="button" data-theme-val="light" class="${savedTheme === 'light' ? 'active' : ''}" style="height:24px;padding:0 8px;border-radius:6px;display:inline-flex;align-items:center;gap:4px;" title="Light Mode">
-              <span class="ms sm">light_mode</span><span class="ht-star-label">Light</span>
+          <div class="ht-theme-pill" id="htThemeSeg" role="group" aria-label="Color theme">
+            <button type="button" data-theme-val="light" class="ht-theme-opt${savedTheme === 'light' ? ' active' : ''}" title="Light mode" aria-pressed="${savedTheme === 'light' ? 'true' : 'false'}">
+              <span class="ms sm" aria-hidden="true">light_mode</span><span class="ht-star-label">Light</span>
             </button>
-            <button type="button" data-theme-val="dark" class="${savedTheme !== 'light' ? 'active' : ''}" style="height:24px;padding:0 8px;border-radius:6px;display:inline-flex;align-items:center;gap:4px;" title="Dark Mode">
-              <span class="ms sm">dark_mode</span><span class="ht-star-label">Dark</span>
+            <button type="button" data-theme-val="dark" class="ht-theme-opt${savedTheme !== 'light' ? ' active' : ''}" title="Dark mode" aria-pressed="${savedTheme !== 'light' ? 'true' : 'false'}">
+              <span class="ms sm" aria-hidden="true">dark_mode</span><span class="ht-star-label">Dark</span>
             </button>
           </div>
           ${hasRightPanel ? `<button id="htRightCollapseBtn" type="button" class="btn btn-ghost btn-icon ht-right-toggle" title="Toggle right sidebar (])" aria-label="Toggle right sidebar"><span class="ms sm">dock_to_right</span></button>` : ''}
@@ -370,7 +370,11 @@
         const b = e.target.closest('button[data-theme-val]');
         if (!b) return;
         const val = b.dataset.themeVal;
-        themeSeg.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+        themeSeg.querySelectorAll('button').forEach(x => {
+          const on = x === b;
+          x.classList.toggle('active', on);
+          x.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
         if (val === 'light') {
           document.documentElement.setAttribute('data-theme', 'light');
           try { localStorage.setItem('ht-theme', 'light'); } catch {}
@@ -724,6 +728,12 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
       document.body.appendChild(btn);
+    }
+    if (!document.getElementById('htHandDrawnSvg')) {
+      const holder = document.createElement('div');
+      holder.id = 'htHandDrawnSvg';
+      holder.innerHTML = '<svg height="0" width="0" style="position:absolute;pointer-events:none" aria-hidden="true"><filter id="handDrawnNoise"><feTurbulence result="noise" numOctaves="8" baseFrequency="0.1" type="fractalNoise"></feTurbulence><feDisplacementMap yChannelSelector="G" xChannelSelector="R" scale="3" in2="noise" in="SourceGraphic"></feDisplacementMap></filter></svg>';
+      document.body.appendChild(holder);
     }
     syncBackTop();
     if (!window.__htBackTopBound) {

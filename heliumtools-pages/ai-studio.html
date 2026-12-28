@@ -22,7 +22,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" /></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block" />
-<link rel="stylesheet" href="./shared/studio.css?v=20261228c" />
+<link rel="stylesheet" href="./shared/studio.css?v=20261228d" />
 <style>
   .ai-main, .ai-aside {
     display: flex;
@@ -961,35 +961,46 @@
           </div>
 
           <div class="ai-opts-grid">
-            <label class="uiv-glass-check">
+            <label class="uiv-stroke-check">
               <input type="checkbox" id="optIncludeSchemas" checked />
-              <span class="uiv-glass-mark"></span>
-              <span class="ai-opt-txt">Include all 25 tool parameter schemas</span>
+              <span class="uiv-sc-mark">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="1.5" width="21" height="21" rx="5" ry="5" stroke-width="2.4"></rect><polyline points="7 10 12 16 22 2" stroke-width="3.2"></polyline></g></svg>
+                <span class="ai-opt-txt">Include all 24 tool parameter schemas</span>
+              </span>
             </label>
-            <label class="uiv-glass-check">
+            <label class="uiv-stroke-check">
               <input type="checkbox" id="optIncludeB64" checked />
-              <span class="uiv-glass-mark"></span>
-              <span class="ai-opt-txt">Include Base64URL encoding helper</span>
+              <span class="uiv-sc-mark">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="1.5" width="21" height="21" rx="5" ry="5" stroke-width="2.4"></rect><polyline points="7 10 12 16 22 2" stroke-width="3.2"></polyline></g></svg>
+                <span class="ai-opt-txt">Include Base64URL encoding helper</span>
+              </span>
             </label>
-            <label class="uiv-glass-check">
+            <label class="uiv-stroke-check">
               <input type="checkbox" id="optIncludePlan" checked />
-              <span class="uiv-glass-mark"></span>
-              <span class="ai-opt-txt">Include /ai?plan= multi-step recipe format</span>
+              <span class="uiv-sc-mark">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="1.5" width="21" height="21" rx="5" ry="5" stroke-width="2.4"></rect><polyline points="7 10 12 16 22 2" stroke-width="3.2"></polyline></g></svg>
+                <span class="ai-opt-txt">Include /ai?plan= multi-step recipe format</span>
+              </span>
             </label>
-            <label class="uiv-glass-check">
+            <label class="uiv-stroke-check">
               <input type="checkbox" id="optIncludeFlat" checked />
-              <span class="uiv-glass-mark"></span>
-              <span class="ai-opt-txt">Include flat query-param fallback (?k=v)</span>
+              <span class="uiv-sc-mark">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="1.5" width="21" height="21" rx="5" ry="5" stroke-width="2.4"></rect><polyline points="7 10 12 16 22 2" stroke-width="3.2"></polyline></g></svg>
+                <span class="ai-opt-txt">Include flat query-param fallback (?k=v)</span>
+              </span>
             </label>
             <label class="uiv-switch">
               <input type="checkbox" id="optPreferDark" checked />
               <span class="uiv-switch-slider"></span>
               <span class="ai-opt-txt" id="optThemeLabel">Prefer Dark OLED presets</span>
             </label>
-            <label class="uiv-switch">
+            <label class="uiv-nb-check">
               <input type="checkbox" id="optStrictJson" />
-              <span class="uiv-switch-slider"></span>
-              <span class="ai-opt-txt">Always append raw JSON block alongside URL</span>
+              <span class="uiv-nb-mark" aria-hidden="true"></span>
+              <span class="uiv-nb-text">
+                <span class="uiv-nb-txt">Always append raw JSON block alongside URL</span>
+                <svg preserveAspectRatio="none" viewBox="0 0 400 20" class="uiv-nb-cut" aria-hidden="true"><path d="M0,10 H400"></path></svg>
+              </span>
             </label>
           </div>
 
@@ -1119,7 +1130,7 @@
   </div>
 </div>
 
-<script src="./shared/shell.js?v=20261228c"></script>
+<script src="./shared/shell.js?v=20261228d"></script>
 <script src="./shared/ai-bridge.js?v=20261227p"></script>
 <script>
 (() => {

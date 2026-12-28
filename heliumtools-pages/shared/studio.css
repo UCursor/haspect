@@ -2616,3 +2616,257 @@ html, body {
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   Topbar Star on GitHub & Light/Dark Pill Toggle (Synced Light & Dark)
+   ========================================================================== */
+.ht-gh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
+}
+:root[data-theme="light"] .ht-gh-btn {
+  border-color: rgba(20, 28, 72, 0.13);
+  background: #ffffff;
+  color: #161d3a;
+  box-shadow: 0 1px 3px rgba(20, 28, 72, 0.06);
+}
+.ht-gh-btn:hover {
+  transform: translateY(-1px);
+  border-color: rgba(245, 158, 11, 0.5);
+  background: rgba(245, 158, 11, 0.1);
+  box-shadow: 0 6px 18px rgba(245, 158, 11, 0.18);
+}
+:root[data-theme="light"] .ht-gh-btn:hover {
+  background: #fffbeb;
+  border-color: rgba(217, 119, 6, 0.45);
+  box-shadow: 0 4px 12px rgba(217, 119, 6, 0.14);
+}
+.ht-gh-star {
+  color: #f59e0b;
+  font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 20;
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.ht-gh-btn:hover .ht-gh-star { transform: rotate(16deg) scale(1.12); }
+
+.ht-theme-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 32px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 162, 255, 0.18);
+  background: rgba(12, 17, 44, 0.68);
+}
+:root[data-theme="light"] .ht-theme-pill {
+  border-color: rgba(20, 28, 72, 0.12);
+  background: #eef0f8;
+}
+.ht-theme-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink2);
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+.ht-theme-opt .ms {
+  font-size: 14px;
+}
+.ht-theme-opt:hover { color: var(--ink); }
+.ht-theme-opt.active {
+  background: #4050d0;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(64, 80, 208, 0.42);
+}
+.ht-theme-opt.active .ms {
+  font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 20;
+}
+:root[data-theme="light"] .ht-theme-opt.active {
+  background: #ffffff;
+  color: #2f3db8;
+  box-shadow: 0 1px 4px rgba(20, 28, 72, 0.14);
+}
+:root:not([data-theme="light"]) .ht-theme-opt.active {
+  background: #7f8eff;
+  color: #080c1f;
+  box-shadow: 0 2px 10px rgba(127, 142, 255, 0.4);
+}
+@media (max-width: 520px) {
+  .ht-gh-btn { padding: 0 8px; }
+  .ht-theme-opt { padding: 0 7px; }
+}
+
+/*
+  From Uiverse.io by andrew-manzyk - https://uiverse.io/andrew-manzyk/ancient-turtle-91
+  MIT License, Copyright (c) andrew-manzyk (Andrew Manzyk)
+  Adapted: SVG stroke-draw checkbox synced to Helium Cobalt Light & Dark palette
+*/
+.uiv-stroke-check {
+  --uiv-sc-color: var(--ink);
+  --uiv-sc-active: var(--accent-2);
+  --uiv-sc-size: 18px;
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  cursor: pointer;
+  user-select: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--uiv-sc-color);
+}
+:root[data-theme="light"] .uiv-stroke-check {
+  --uiv-sc-active: var(--accent);
+}
+.uiv-stroke-check input {
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+}
+.uiv-stroke-check .uiv-sc-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0.78;
+  transition: opacity 150ms ease, color 150ms ease;
+}
+.uiv-stroke-check .uiv-sc-mark:hover { opacity: 0.94; }
+.uiv-stroke-check input:checked ~ .uiv-sc-mark {
+  opacity: 1;
+  color: var(--uiv-sc-active);
+}
+.uiv-stroke-check input:focus-visible ~ .uiv-sc-mark svg {
+  outline: 2px solid var(--uiv-sc-active);
+  outline-offset: 2px;
+  border-radius: 5px;
+}
+.uiv-stroke-check .uiv-sc-mark svg {
+  width: var(--uiv-sc-size);
+  height: var(--uiv-sc-size);
+  flex-shrink: 0;
+}
+.uiv-stroke-check .uiv-sc-mark svg rect {
+  stroke-dasharray: 88 0;
+  stroke-dashoffset: 73;
+  transition: stroke-dasharray 120ms ease;
+}
+.uiv-stroke-check input:checked ~ .uiv-sc-mark svg rect {
+  stroke-dasharray: 80 18;
+}
+.uiv-stroke-check .uiv-sc-mark svg polyline {
+  stroke-dasharray: 0 30;
+  stroke-dashoffset: 1;
+  transition: stroke-dasharray 180ms ease;
+}
+.uiv-stroke-check input:checked ~ .uiv-sc-mark svg polyline {
+  stroke-dasharray: 30 30;
+}
+
+/*
+  From Uiverse.io by AatreyuShau - https://uiverse.io/AatreyuShau/little-dingo-13
+  MIT License, Copyright (c) AatreyuShau (Rusty)
+  Adapted: hand-drawn notebook checkbox with strikethrough line, synced to Helium Cobalt
+*/
+.uiv-nb-check {
+  --uiv-nb-ink: var(--ink);
+  --uiv-nb-fill: var(--accent-2);
+  --uiv-nb-ring: rgba(148, 162, 255, 0.45);
+  --uiv-nb-done: var(--muted);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+  font-weight: 600;
+  padding-left: 28px;
+  color: var(--uiv-nb-ink);
+}
+:root[data-theme="light"] .uiv-nb-check {
+  --uiv-nb-fill: var(--accent);
+  --uiv-nb-ring: rgba(64, 80, 208, 0.36);
+}
+.uiv-nb-check input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+  margin: 0;
+}
+.uiv-nb-check .uiv-nb-mark {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 18px;
+  width: 18px;
+  border-radius: 6px;
+  border: 2px solid var(--uiv-nb-ring);
+  filter: url(#handDrawnNoise);
+  background: radial-gradient(var(--uiv-nb-fill) 0%, transparent 0%);
+  transition: border-color 180ms ease;
+}
+.uiv-nb-check input:checked ~ .uiv-nb-mark {
+  border-color: var(--uiv-nb-fill);
+  animation: uivNbMark 260ms forwards;
+}
+.uiv-nb-check input:focus-visible ~ .uiv-nb-mark {
+  outline: 2px solid var(--uiv-nb-fill);
+  outline-offset: 2px;
+}
+@keyframes uivNbMark {
+  0% { background: radial-gradient(var(--uiv-nb-fill) 0%, transparent 35%); }
+  65% { background: radial-gradient(var(--uiv-nb-fill) 42%, transparent 64%); }
+  100% { background: radial-gradient(var(--uiv-nb-fill) 65%, transparent 72%); }
+}
+.uiv-nb-check .uiv-nb-text {
+  position: relative;
+  display: inline-block;
+  transition: color 240ms ease;
+}
+.uiv-nb-check .uiv-nb-text .uiv-nb-cut {
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: 50%;
+  height: 10px;
+  width: calc(100% + 6px);
+  transform: translateY(-50%) scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
+  stroke: var(--uiv-nb-fill);
+  stroke-width: 2.2;
+  fill: none;
+  filter: url(#handDrawnNoise);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.uiv-nb-check input:checked ~ .uiv-nb-text .uiv-nb-cut {
+  transform: translateY(-50%) scaleX(1);
+}
+.uiv-nb-check input:checked ~ .uiv-nb-text {
+  color: var(--uiv-nb-done);
+}
