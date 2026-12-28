@@ -110,6 +110,20 @@ Connect this repository in **Cloudflare Dashboard → Workers &amp; Pages → Pa
 
 ---
 
+## AI Co-Edit Workflow (`?ai=` Links)
+
+Every studio tool can export and load live editable state via URL parameters:
+
+```text
+https://helium-tools.pages.dev/timer?ai=<base64url-json>
+https://helium-tools.pages.dev/image-editor?ai=<base64url-json>
+https://helium-tools.pages.dev/ai?plan=<base64url-json>
+```
+
+Full machine-readable tool schemas and prompt recipes are served at [`/llms.txt`](https://helium-tools.pages.dev/llms.txt) and [`/.well-known/ard.json`](https://helium-tools.pages.dev/.well-known/ard.json).
+
+---
+
 ## Tech Stack
 - **Transcription**: Local Whisper AI (`@huggingface/transformers`)
 - **Video / Audio Encoding**: `FFmpeg.wasm` + `Web Audio API`
@@ -117,6 +131,8 @@ Connect this repository in **Cloudflare Dashboard → Workers &amp; Pages → Pa
 - **Graphics &amp; Overlays**: HTML5 Canvas 2D, SVG, WebGL
 - **UI**: Zero-dependency static HTML/CSS/JS with Light &amp; Dark theme tokens
 
-## License
+## Credits &amp; Licensing
 
-Released under the [MIT License](LICENSE) &copy; 2026 [UCursor](https://github.com/UCursor). Free for both personal and commercial use. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for attributions.
+Helium Tools is released under the [MIT License](LICENSE) &copy; 2026 [UCursor](https://github.com/UCursor). Free for both personal and commercial use.
+
+All permissive third-party copyright notices, CDN dependencies (`MIT` / `Apache-2.0` / `ISC`), fonts &amp; icons (`SIL OFL-1.1` / `Apache-2.0`), adapted UI components (`Magic UI`, `Aceternity UI`, `SmoothUI`, and 16 credited `Uiverse.io` authors), and vendor trademark notes are documented in **[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)**.
