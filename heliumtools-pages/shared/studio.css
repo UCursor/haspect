@@ -1,21 +1,21 @@
 /* Helium Tools - Unified Helium Cobalt-Indigo Studio Design System */
 :root {
   color-scheme: dark;
-  --bg: #070917;
-  --surface: #0e122b;
-  --surface2: #151b3d;
-  --ctrl: rgba(98, 118, 255, 0.11);
-  --ctrl-hover: rgba(98, 118, 255, 0.22);
-  --line: rgba(112, 130, 255, 0.17);
-  --line2: rgba(132, 150, 255, 0.38);
-  --ink: #f4f6ff;
-  --ink2: #b9c3ff;
-  --muted: #8291e0;
+  --bg: #000000;
+  --surface: #0a0a0a;
+  --surface2: #121212;
+  --ctrl: rgba(255, 255, 255, 0.06);
+  --ctrl-hover: rgba(255, 255, 255, 0.11);
+  --line: rgba(255, 255, 255, 0.08);
+  --line2: rgba(255, 255, 255, 0.16);
+  --ink: #f5f6ff;
+  --ink2: #b4bad4;
+  --muted: #7f87a8;
   --accent: #5668ff;
   --accent-2: #7f8eff;
   --accent-ink: #ffffff;
-  --accent-soft: rgba(86, 104, 255, 0.2);
-  --accent-line: rgba(127, 142, 255, 0.5);
+  --accent-soft: rgba(86, 104, 255, 0.18);
+  --accent-line: rgba(127, 142, 255, 0.42);
   --amber: #f59e0b;
   --danger: #ef4444;
   --r-lg: 14px;
@@ -24,6 +24,10 @@
   --rail-w: 224px;
   --rail-collapsed: 56px;
   --hdr-h: 48px;
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-fast: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 180ms;
+  --dur-sheet: 380ms;
   --font-display: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
   --font-ui: 'Inter', 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
@@ -196,7 +200,7 @@ html, body {
   height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #090c1e;
+  background: #000000;
   border-right: 1px solid var(--line);
   z-index: 60;
   overflow: hidden;
@@ -1043,14 +1047,14 @@ html, body {
   border-color: var(--line);
 }
 
-/* Toast */
+/* Sonner-inspired physics Toast (macOS sheet curve, compositor-only) */
 .ht-toast {
   position: fixed;
-  bottom: 18px;
+  bottom: 20px;
   left: 50%;
-  transform: translateX(-50%) translateY(16px);
-  padding: 9px 15px;
-  border-radius: var(--r-md);
+  transform: translateX(-50%) translateY(14px) scale(0.96);
+  padding: 10px 16px;
+  border-radius: 12px;
   border: 1px solid var(--line2);
   background: #0a0a0a;
   color: #ffffff;
@@ -1059,10 +1063,10 @@ html, body {
   opacity: 0;
   pointer-events: none;
   z-index: 9999;
-  transition: opacity 160ms ease, transform 160ms ease;
-  box-shadow: 0 12px 32px rgba(0,0,0,0.8);
+  transition: opacity var(--dur-sheet) var(--ease-sheet), transform var(--dur-sheet) var(--ease-sheet);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
 }
-.ht-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.ht-toast.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
 .ht-toast.err { border-color: rgba(239, 68, 68, 0.55); color: #fecaca; }
 
 /* Responsive Tablet & Mobile */
@@ -2048,18 +2052,19 @@ html, body {
   border-radius: inherit;
   z-index: -1;
   background: var(--uiv-fill-fill);
-  transform: scale(0);
-  transition: transform 560ms cubic-bezier(0.23, 1, 0.32, 1);
+  opacity: 0;
+  transform: scale(0.95);
+  transition: transform 280ms var(--ease-fast), opacity 220ms var(--ease-fast);
 }
 .uiv-fill-btn:hover,
 .uiv-fill-btn:focus-visible {
   color: var(--uiv-fill-ink-hover);
-  transform: scale(1.05);
+  transform: scale(1.02);
   box-shadow: 0 12px 30px var(--uiv-fill-shadow);
 }
 .uiv-fill-btn:hover::before,
-.uiv-fill-btn:focus-visible::before { transform: scale(5.5); }
-.uiv-fill-btn:active { transform: scale(1); }
+.uiv-fill-btn:focus-visible::before { opacity: 1; transform: scale(4.8); }
+.uiv-fill-btn:active { transform: scale(0.98); }
 .uiv-fill-btn:focus-visible { outline: 2px solid var(--uiv-fill-accent); outline-offset: 3px; }
 .uiv-fill-btn .ms { transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1); }
 .uiv-fill-btn:hover .ms,
@@ -2250,7 +2255,7 @@ html, body {
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  transition: background 0.3s ease-in-out, color 0.3s ease-in-out, border-color 0.3s ease-in-out, box-shadow 0.3s ease-in-out, transform 0.12s ease;
+  transition: background var(--dur-fast) var(--ease-fast), color var(--dur-fast) var(--ease-fast), border-color var(--dur-fast) var(--ease-fast), box-shadow var(--dur-fast) var(--ease-fast), transform 120ms var(--ease-fast);
 }
 :root[data-theme="light"] .uiv-radio-tabs .uiv-radio-tab {
   background: #ffffff;
@@ -2527,33 +2532,9 @@ html, body {
   to { transform: translateX(-100%); }
 }
 
-/* Aceternity UI: Card Spotlight (https://ui.aceternity.com/components/card-spotlight) */
-.ac-spotlight {
-  position: relative;
-  overflow: hidden;
-}
-.ac-spotlight::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  border-radius: inherit;
-  opacity: var(--sp-o, 0);
-  background: radial-gradient(
-    280px circle at var(--sp-x, 50%) var(--sp-y, 50%),
-    rgba(64, 80, 208, 0.11),
-    transparent 68%
-  );
-  transition: opacity 220ms ease;
-}
-:root:not([data-theme="light"]) .ac-spotlight::before {
-  background: radial-gradient(
-    300px circle at var(--sp-x, 50%) var(--sp-y, 50%),
-    rgba(127, 142, 255, 0.18),
-    transparent 68%
-  );
-}
+/* Anti-slop discipline: cursor spotlight glow disabled; rely on crisp hairline borders & surface contrast */
+.ac-spotlight { position: relative; }
+.ac-spotlight::before { display: none; }
 
 /* SmoothUI: Tactile Spring Pill / Floating Badge (https://smoothui.dev) */
 .sui-chip {
@@ -2717,6 +2698,11 @@ html, body {
 @media (max-width: 520px) {
   .ht-gh-btn { padding: 0 8px; }
   .ht-theme-opt { padding: 0 7px; }
+  .ht-topbar-title { font-size: 14px; }
+  .ht-topbar-right { gap: 5px; }
+}
+@media (max-width: 430px) {
+  .ht-topbar-title { display: none; }
 }
 
 /*

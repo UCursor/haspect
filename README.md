@@ -135,4 +135,15 @@ Full machine-readable tool schemas and prompt recipes are served at [`/llms.txt`
 
 Helium Tools is released under the [MIT License](LICENSE) &copy; 2026 [UCursor](https://github.com/UCursor). Free for both personal and commercial use.
 
-All permissive third-party copyright notices, CDN dependencies (`MIT` / `Apache-2.0` / `ISC`), fonts &amp; icons (`SIL OFL-1.1` / `Apache-2.0`), adapted UI components (`Magic UI`, `Aceternity UI`, `SmoothUI`, and 16 credited `Uiverse.io` authors), and vendor trademark notes are documented in **[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)**.
+All third-party notices, copyright headers, and full permissive license texts are shipped directly in the repository (and served in the static bundle at [`/THIRD_PARTY_NOTICES.txt`](https://helium-tools.pages.dev/THIRD_PARTY_NOTICES.txt)):
+
+| Category | License | Where it lives |
+|---|---|---|
+| **Helium Tools source** | MIT | [`LICENSE`](LICENSE) / [`LICENSES/MIT.txt`](LICENSES/MIT.txt) |
+| **Runtime &amp; CDN libs** (`onnxruntime-web`, `@ffmpeg/ffmpeg`, `lenis`, `splitting`, `typed.js`, `vanilla-tilt`, `canvas-confetti`) | MIT / ISC | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md#runtime--cdn-dependencies) |
+| **Apache-2.0 libs &amp; icons** (`@huggingface/transformers`, `@paper-design/shaders`, Material Symbols) | Apache-2.0 | [`LICENSES/APACHE-2.0.txt`](LICENSES/APACHE-2.0.txt) |
+| **Adapted UI snippets** (Magic UI, Aceternity UI, SmoothUI, 16 Uiverse.io authors) | MIT / Terms | Inline headers in [`shared/studio.css`](heliumtools-pages/shared/studio.css) &amp; [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md#adapted-ui-components--design-patterns) |
+| **Fonts &amp; Whisper models** (fetched at runtime, not bundled) | SIL OFL-1.1 / Model cards | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md#runtime-fetched-models-fonts--icons-not-bundled) |
+| **Vendor brand marks** (ChatGPT, Claude, Cursor) | Vendor guidelines (**not** MIT) | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md#project-assets--vendor-trademarks) |
+
+A subtle **Notices** link is also included in the sidebar footer of every page in the live suite.

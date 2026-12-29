@@ -93,7 +93,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" /></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block" />
-<link rel="stylesheet" href="./shared/studio.css?v=20261228d" />
+<link rel="stylesheet" href="./shared/studio.css?v=20261229a" />
 <style>
   .ht-page {
     max-width: none;
@@ -115,7 +115,7 @@
     text-align: center;
     isolation: isolate;
     overflow: hidden;
-    background: linear-gradient(180deg, #06091c 0%, #0e1548 44%, #2a3bc8 84%, #090d24 100%);
+    background: #000000;
   }
   :root[data-theme="light"] .home-hero {
     --hero-ink: #0b1024;
@@ -136,29 +136,8 @@
   }
   :root[data-theme="light"] .hero-draft-grid { opacity: 0.72; }
 
-  /* Playfield-inspired luminous halo directly behind the studio window */
-  .hero-halo {
-    position: absolute;
-    left: 50%;
-    bottom: 6%;
-    width: min(1080px, 120vw);
-    height: 460px;
-    transform: translateX(-50%);
-    z-index: -2;
-    pointer-events: none;
-    background:
-      radial-gradient(ellipse 46% 52% at 32% 58%, rgba(86, 104, 255, 0.42), transparent 72%),
-      radial-gradient(ellipse 42% 48% at 68% 54%, rgba(154, 166, 255, 0.34), transparent 72%),
-      radial-gradient(ellipse 35% 40% at 50% 70%, rgba(111, 128, 255, 0.32), transparent 75%);
-    filter: blur(42px);
-  }
-  :root[data-theme="light"] .hero-halo {
-    background:
-      radial-gradient(ellipse 44% 50% at 32% 58%, rgba(86, 104, 255, 0.24), transparent 72%),
-      radial-gradient(ellipse 42% 46% at 68% 56%, rgba(139, 152, 255, 0.28), transparent 72%),
-      radial-gradient(ellipse 36% 42% at 50% 68%, rgba(190, 200, 255, 0.42), transparent 75%);
-    filter: blur(48px);
-  }
+  /* Subtle architectural wash (no neon glow blobs) */
+  .hero-halo { display: none; }
 
   .hero-dither {
     position: absolute;
@@ -435,7 +414,7 @@
   /* Aceternity-style sliding tab rail (inspired by Runner) */
   .stage-tabs-wrap {
     display: inline-flex;
-    justify-content: center;
+    justify-content: flex-start;
     max-width: 100%;
     overflow-x: auto;
     margin-bottom: 14px;
@@ -446,6 +425,7 @@
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
   }
   :root[data-theme="light"] .stage-tabs-wrap {
     border-color: rgba(20, 28, 72, 0.11);
@@ -774,7 +754,7 @@
     border-top: 1px solid var(--line);
   }
   :root:not([data-theme="light"]) .home-below {
-    background: #080b1c;
+    background: #000000;
   }
   .home-below-inner {
     width: 100%;
@@ -824,7 +804,7 @@
     transition: border-color 180ms ease;
   }
   :root:not([data-theme="light"]) .bento-card {
-    background: #0e132d;
+    background: #0a0a0a;
   }
   .bento-card:hover { border-color: var(--accent-line); }
   .bento-wide { grid-column: span 7; min-height: 310px; }
@@ -1423,7 +1403,7 @@
   </section>
 </div>
 
-<script src="./shared/shell.js?v=20261228d"></script>
+<script src="./shared/shell.js?v=20261229a"></script>
 <script>
 (() => {
   'use strict';
