@@ -127,10 +127,13 @@
       <span class="ms lg">gif_box</span>
       <strong>Drop a video to make a GIF</strong>
       <small>Pick a clip range, choose width, frame rate, and Forward, Reverse or Boomerang playback. FFmpeg.wasm builds a palette-optimized looping GIF entirely inside your browser.</small>
-      <button type="button" class="btn btn-primary" id="pickBtn">
-        <span class="ms sm">upload_file</span>
-        Choose video
-      </button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
+        <button type="button" class="btn btn-primary" id="pickBtn">
+          <span class="ms sm">upload_file</span>
+          Choose video
+        </button>
+        <button type="button" class="btn" id="gmDemoBtn"><span class="ms sm">play_circle</span>Try demo</button>
+      </div>
       <input id="fileInput" type="file" accept="video/*,.mp4,.webm,.mov,.mkv,.m4v,.avi,.ogv" hidden />
     </div>
     <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:14px" aria-hidden="true">
@@ -318,6 +321,7 @@
 </div>
 
 <script src="./shared/shell.js?v=20261229a"></script>
+<script src="./shared/demo-media.js?v=20261229c"></script>
 <script src="./shared/ai-bridge.js?v=20261227p"></script>
 <script src="./shared/ffmpeg-helper.js?v=20261226b"></script>
 <script>
@@ -1212,6 +1216,7 @@
   exportBtn.addEventListener('click', runExport);
   changeBtn.addEventListener('click', () => { if (!state.busy && !state.loading) fileInput.click(); });
   pickBtn.addEventListener('click', e => { e.stopPropagation(); fileInput.click(); });
+  HeliumDemo.bindDemoButton(document.getElementById('gmDemoBtn'), async () => loadFile(await HeliumDemo.makeVideoFile({ name: 'helium-gif-demo.webm', durationMs: 2600 })), 'Recording demo…');
 
   downloadBtn.addEventListener('click', () => {
     if (downloadBtn.disabled || !state.resultBlob || !state.resultName) return;

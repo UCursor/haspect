@@ -79,6 +79,10 @@
   .sc-stat strong { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
   .sc-stat-arrow { color: var(--muted); font-size: 18px; }
   .sc-saved-pill { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.34); background: rgba(255,255,255,0.07); font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 11.5px; font-weight: 600; color: #ffffff; white-space: nowrap; }
+  :root[data-theme="light"] .sc-saved-pill { border-color: #4050d0; background: rgba(64,80,208,0.1); color: #1e2a78; }
+  :root[data-theme="light"] .sc-audio-art strong { color: #f8fafc; }
+  :root[data-theme="light"] .sc-audio-art small { color: rgba(248,250,252,0.72); }
+  :root[data-theme="light"] .sc-audio-icon { color: #f8fafc; border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.08); }
   .sc-saved-pill .ms { font-size: 15px; }
   .sc-saved-pill.zero { border-color: var(--line); background: transparent; color: var(--muted); }
 
@@ -143,10 +147,13 @@
       <span class="ms lg">content_cut</span>
       <strong>Drop a video or audio file to cut the silence</strong>
       <small>Decodes the audio in your browser, draws the waveform, and automatically jump-cuts dead air. Export trimmed MP4, WebM, MP3, or WAV - nothing leaves this tab.</small>
-      <button type="button" class="btn btn-primary" id="pickBtn">
-        <span class="ms sm">upload_file</span>
-        Choose file
-      </button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
+        <button type="button" class="btn btn-primary" id="pickBtn">
+          <span class="ms sm">upload_file</span>
+          Choose file
+        </button>
+        <button type="button" class="btn" id="scDemoBtn"><span class="ms sm">play_circle</span>Try demo</button>
+      </div>
       <input id="fileInput" type="file" accept="video/*,audio/*,.mp4,.webm,.mov,.mkv,.m4v,.mp3,.wav,.ogg,.oga,.m4a,.flac,.aac,.opus" hidden />
     </div>
     <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:14px" aria-hidden="true">
@@ -345,6 +352,7 @@
 </div>
 
 <script src="./shared/shell.js?v=20261229a"></script>
+<script src="./shared/demo-media.js?v=20261229c"></script>
 <script src="./shared/ai-bridge.js?v=20261227p"></script>
 <script src="./shared/ffmpeg-helper.js?v=20261226b"></script>
 <script>
@@ -1625,6 +1633,7 @@
   if (exportTxtBtn) exportTxtBtn.addEventListener('click', exportTxt);
   changeBtn.addEventListener('click', () => { if (!state.busy) fileInput.click(); });
   pickBtn.addEventListener('click', e => { e.stopPropagation(); fileInput.click(); });
+  HeliumDemo.bindDemoButton(document.getElementById('scDemoBtn'), () => loadFile(HeliumDemo.makeAudioFile({ name: 'helium-demo-pauses.wav', withNoiseFloor: false })), 'Loading demo…');
 
   downloadBtn.addEventListener('click', () => {
     if (downloadBtn.disabled || !state.resultBlob || !state.resultName) return;

@@ -243,7 +243,8 @@
       <strong>Drop an image or video to upscale</strong>
       <small>Reconstruct real fine detail with local <strong>Swin2SR AI Super-Resolution</strong> (2x / 4x + JPEG Fix), or use instant <strong>Lanczos-3 + Contrast Adaptive Sharpening</strong> for zero-wait enhancement and video export.</small>
       <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
-        <button id="upPickBtn" type="button" class="btn btn-primary"><span class="ms sm">folder_open</span>Choose Image or Video</button>
+        <button id="upPickBtn" type="button" class="btn btn-primary"><span class="ms sm">folder_open</span>Choose image or video</button>
+        <button type="button" class="btn" id="upDemoBtn"><span class="ms sm">play_circle</span>Try demo</button>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px;">
         <span class="ht-pill"><span class="ms sm">high_quality</span>AI Swin2SR 2x / 4x</span>
@@ -458,6 +459,7 @@
 </div>
 
 <script src="./shared/shell.js?v=20261229a"></script>
+<script src="./shared/demo-media.js?v=20261229c"></script>
 <script src="./shared/ai-bridge.js?v=20261227p"></script>
 <script src="./shared/helium-wasm.js?v=20261226e"></script>
 <script src="./shared/ffmpeg-helper.js?v=20261226b"></script>
@@ -1732,6 +1734,7 @@
   // Events
   wireDropzone(els.drop, els.fileInput, files => loadFile(files[0]));
   els.pickBtn.onclick = e => { e.stopPropagation(); els.fileInput.click(); };
+  HeliumDemo.bindDemoButton(document.getElementById('upDemoBtn'), async () => loadFile(await HeliumDemo.makeImageFile({ name: 'helium-upscale-demo.png', width: 480, height: 300 })), 'Loading demo…');
   els.replaceBtn.onclick = () => els.fileInput.click();
   els.resetBtn.onclick = () => {
     state.sharp = 55;

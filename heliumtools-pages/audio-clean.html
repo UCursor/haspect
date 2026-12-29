@@ -277,7 +277,8 @@
       <strong>Drop an audio or video file</strong>
       <small>Decode WAV, MP3, M4A, OGG, FLAC, MP4, MOV, or WebM completely locally. Preview real-time A/B voice enhancement and export studio-clean 16-bit WAV, MP3, or cleaned video.</small>
       <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
-        <button id="acPickBtn" type="button" class="btn btn-primary"><span class="ms sm">folder_open</span>Choose File</button>
+        <button id="acPickBtn" type="button" class="btn btn-primary"><span class="ms sm">folder_open</span>Choose audio</button>
+        <button type="button" class="btn" id="acDemoBtn"><span class="ms sm">play_circle</span>Try demo</button>
       </div>
       <input id="acFileInput" type="file" accept="audio/*,video/*" hidden />
     </div>
@@ -503,6 +504,7 @@
 </div>
 
 <script src="./shared/shell.js?v=20261229a"></script>
+<script src="./shared/demo-media.js?v=20261229c"></script>
 <script src="./shared/ai-bridge.js?v=20261227p"></script>
 <script src="./shared/ffmpeg-helper.js?v=20261226b"></script>
 <script>
@@ -1566,6 +1568,7 @@
   // Wiring
   wireDropzone(els.drop, els.fileInput, files => loadFile(files[0]));
   els.pickBtn.onclick = () => els.fileInput.click();
+  HeliumDemo.bindDemoButton(document.getElementById('acDemoBtn'), () => loadFile(HeliumDemo.makeAudioFile({ name: 'helium-demo-noisy.wav', withNoiseFloor: true })), 'Loading demo…');
   els.replaceBtn.onclick = () => els.fileInput.click();
   els.resetBtn.onclick = () => applyPreset('flat');
 

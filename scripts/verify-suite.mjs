@@ -45,7 +45,7 @@ try {
 }
 
 // Validate shared JS files
-for (const jsRel of ['shared/shell.js', 'shared/ai-bridge.js', 'shared/ffmpeg-helper.js']) {
+for (const jsRel of ['shared/shell.js', 'shared/demo-media.js', 'shared/ai-bridge.js', 'shared/ffmpeg-helper.js']) {
   const full = path.join(root, jsRel);
   if (fs.existsSync(full)) {
     const code = fs.readFileSync(full, 'utf8');

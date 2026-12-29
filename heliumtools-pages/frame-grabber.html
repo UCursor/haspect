@@ -191,10 +191,13 @@
       <span class="ms lg">photo_camera</span>
       <strong>Drop any video to grab full-res frames</strong>
       <small>Processed 100% locally in your browser. Step frame-by-frame, copy to clipboard, save PNG/JPG/WebP, or generate burst contact sheets.</small>
-      <button type="button" class="btn btn-primary" id="pickVideoBtn">
-        <span class="ms sm">upload_file</span>
-        Choose video file
-      </button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
+        <button type="button" class="btn btn-primary" id="pickVideoBtn">
+          <span class="ms sm">upload_file</span>
+          Choose video
+        </button>
+        <button type="button" class="btn" id="fgDemoBtn"><span class="ms sm">play_circle</span>Try demo</button>
+      </div>
       <input id="fileInput" type="file" accept="video/*" hidden />
     </div>
   </div>
@@ -403,6 +406,7 @@
 </div>
 
 <script src="./shared/shell.js?v=20261229a"></script>
+<script src="./shared/demo-media.js?v=20261229c"></script>
 <script src="./shared/ai-bridge.js?v=20261227p"></script>
 <script>
 (() => {
@@ -870,6 +874,7 @@
   // Wiring
   HeliumShell.wireDropzone(dropZone, fileInput, loadFile);
   pickVideoBtn.onclick = e => { e.stopPropagation(); fileInput.click(); };
+  HeliumDemo.bindDemoButton(document.getElementById('fgDemoBtn'), async () => loadFile([await HeliumDemo.makeVideoFile({ name: 'helium-frame-demo.webm', durationMs: 2600 })]), 'Recording demo…');
   $('swapBtn').onclick = () => fileInput.click();
 
   document.querySelectorAll('#viewSeg button').forEach(b => {

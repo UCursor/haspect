@@ -145,10 +145,13 @@
       <span class="ms lg">movie_edit</span>
       <strong>Drop video or audio clips to trim &amp; merge</strong>
       <small>Add one or several clips. Set In and Out points per clip, reorder the queue, then export a single cut or one joined file - 100% locally in your browser.</small>
-      <button type="button" class="btn btn-primary" id="pickBtn">
-        <span class="ms sm">upload_file</span>
-        Choose clips
-      </button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
+        <button type="button" class="btn btn-primary" id="pickBtn">
+          <span class="ms sm">upload_file</span>
+          Choose clips
+        </button>
+        <button type="button" class="btn" id="tmDemoBtn"><span class="ms sm">play_circle</span>Try demo</button>
+      </div>
       <input id="fileInput" type="file" accept="video/*,audio/*,.mp4,.webm,.mov,.mkv,.m4v,.mp3,.wav,.ogg,.oga,.m4a,.flac,.aac,.opus" multiple hidden />
     </div>
     <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:14px" aria-hidden="true">
@@ -287,6 +290,7 @@
 </div>
 
 <script src="./shared/shell.js?v=20261229a"></script>
+<script src="./shared/demo-media.js?v=20261229c"></script>
 <script src="./shared/ai-bridge.js?v=20261227p"></script>
 <script src="./shared/ffmpeg-helper.js?v=20261226b"></script>
 <script>
@@ -1411,6 +1415,7 @@
   exportBtn.addEventListener('click', runExport);
   addBtn.addEventListener('click', () => { if (!state.busy) fileInput.click(); });
   pickBtn.addEventListener('click', e => { e.stopPropagation(); fileInput.click(); });
+  HeliumDemo.bindDemoButton(document.getElementById('tmDemoBtn'), async () => { const a = await HeliumDemo.makeVideoFile({ name: 'helium-clip-a.webm', variant: 0, durationMs: 2200 }); const b = await HeliumDemo.makeVideoFile({ name: 'helium-clip-b.webm', variant: 1, durationMs: 2200 }); await addFiles([a, b]); }, 'Recording demo…');
 
   downloadBtn.addEventListener('click', () => {
     if (downloadBtn.disabled || !state.resultBlob || !state.resultName) return;

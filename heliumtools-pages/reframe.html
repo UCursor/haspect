@@ -86,7 +86,10 @@
         <span class="ms lg">crop</span>
         <strong>Drop a video to reframe</strong>
         <small>MP4, MOV, WebM and more. Everything stays on your device - nothing is uploaded.</small>
-        <button type="button" class="btn btn-primary" id="browseBtn"><span class="ms sm">upload_file</span>Choose video</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
+          <button type="button" class="btn btn-primary" id="browseBtn"><span class="ms sm">upload_file</span>Choose video</button>
+          <button type="button" class="btn" id="rfDemoBtn"><span class="ms sm">play_circle</span>Try demo</button>
+        </div>
         <input id="fileInput" type="file" accept="video/*,.mkv,.mov,.m4v" hidden />
       </div>
 
@@ -254,6 +257,7 @@
 </div>
 
 <script src="./shared/shell.js?v=20261229a"></script>
+<script src="./shared/demo-media.js?v=20261229c"></script>
 <script src="./shared/ai-bridge.js?v=20261227p"></script>
 <script>
 (() => {
@@ -477,6 +481,7 @@
 
   wireDropzone($('drop'), $('fileInput'), files => loadFile(files[0]));
   $('browseBtn').onclick = e => { e.stopPropagation(); $('fileInput').click(); };
+  HeliumDemo.bindDemoButton($('rfDemoBtn'), async () => loadFile(await HeliumDemo.makeVideoFile({ name: 'helium-reframe-demo.webm', durationMs: 2600 })), 'Recording demo…');
   $('replaceBtn').onclick = () => $('fileInput').click();
   window.addEventListener('dragover', e => e.preventDefault());
   window.addEventListener('drop', e => { if (e.target.closest && e.target.closest('#drop')) return; e.preventDefault(); const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) loadFile(f); });

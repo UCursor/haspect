@@ -240,9 +240,12 @@
           <span class="ms lg">speed</span>
           <strong>Drop a video or audio clip</strong>
           <small>MP4, MOV, WebM, MKV, MP3, WAV, or M4A. Preview speed &amp; ramps instantly, then export locally with FFmpeg.wasm.</small>
-          <button type="button" class="btn btn-primary" id="spPickBtn">
-            <span class="ms sm">folder_open</span>Choose file
-          </button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
+            <button type="button" class="btn btn-primary" id="spPickBtn">
+              <span class="ms sm">folder_open</span>Choose file
+            </button>
+            <button type="button" class="btn" id="spDemoBtn"><span class="ms sm">play_circle</span>Try demo</button>
+          </div>
           <input type="file" id="spFileIn" accept="video/*,audio/*" hidden />
         </div>
 
@@ -454,6 +457,7 @@
 </div>
 
 <script src="./shared/shell.js?v=20261229a"></script>
+<script src="./shared/demo-media.js?v=20261229c"></script>
 <script src="./shared/ai-bridge.js?v=20261227p"></script>
 <script src="./shared/ffmpeg-helper.js?v=20261226b"></script>
 <script>
@@ -638,6 +642,7 @@
   }
 
   wireDropzone($('spDrop'), $('spFileIn'), files => loadFile(files[0]));
+  HeliumDemo.bindDemoButton($('spDemoBtn'), async () => loadFile(await HeliumDemo.makeVideoFile({ name: 'helium-speed-demo.webm', durationMs: 2600 })), 'Recording demo…');
   $('spPickBtn').addEventListener('click', e => {
     e.stopPropagation();
     $('spFileIn').click();

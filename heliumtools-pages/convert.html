@@ -111,10 +111,13 @@
       <span class="ms lg">compress</span>
       <strong>Drop a video, audio, or image to convert</strong>
       <small>Shrink and convert MP4, WebM, MP3, WAV, OGG, M4A, WebP, PNG, and JPG 100% locally. Images encode instantly with Canvas; video &amp; audio run through FFmpeg.wasm.</small>
-      <button type="button" class="btn btn-primary" id="pickBtn">
-        <span class="ms sm">upload_file</span>
-        Choose file
-      </button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
+        <button type="button" class="btn btn-primary" id="pickBtn">
+          <span class="ms sm">upload_file</span>
+          Choose file
+        </button>
+        <button type="button" class="btn" id="cvDemoBtn"><span class="ms sm">play_circle</span>Try demo</button>
+      </div>
       <input id="fileInput" type="file" accept="video/*,audio/*,image/*,.mp4,.webm,.mov,.mkv,.m4v,.mp3,.wav,.ogg,.oga,.m4a,.flac,.aac,.webp,.png,.jpg,.jpeg" hidden />
     </div>
     <div class="cv-format-strip" aria-hidden="true">
@@ -308,6 +311,7 @@
 </div>
 
 <script src="./shared/shell.js?v=20261229a"></script>
+<script src="./shared/demo-media.js?v=20261229c"></script>
 <script src="./shared/ai-bridge.js?v=20261227p"></script>
 <script src="./shared/ffmpeg-helper.js?v=20261226b"></script>
 <script>
@@ -1351,6 +1355,7 @@
   convertBtn.addEventListener('click', runFFmpegConvert);
   changeBtn.addEventListener('click', () => fileInput.click());
   pickBtn.addEventListener('click', e => { e.stopPropagation(); fileInput.click(); });
+  HeliumDemo.bindDemoButton(document.getElementById('cvDemoBtn'), async () => loadFile(await HeliumDemo.makeImageFile({ name: 'helium-convert-demo.png', width: 640, height: 400 })), 'Loading demo…');
 
   downloadBtn.addEventListener('click', () => {
     if (downloadBtn.disabled || !state.resultBlob || !state.resultName) return;
