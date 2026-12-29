@@ -81,8 +81,13 @@ for (const page of expectedPages) {
   if (page !== 'captions.html' && /\u2014/.test(html)) pFail('Em dash (—) detected');
   if (!html.includes('./shared/studio.css')) pFail('Missing ./shared/studio.css');
   if (!html.includes('./shared/shell.js')) pFail('Missing ./shared/shell.js');
-  if (page !== 'captions.html' && !/\bmountShell\s*\(/.test(html)) {
-    pFail('Missing mountShell() call');
+  if (page !== 'captions.html') {
+    const base = path.basename(page, '.html');
+    const extJs = path.join(root, 'pages', `${base}.js`);
+    const extSrc = fs.existsSync(extJs) ? fs.readFileSync(extJs, 'utf8') : '';
+    if (!/\bmountShell\s*\(/.test(html) && !/\bmountShell\s*\(/.test(extSrc)) {
+      pFail('Missing mountShell() call');
+    }
   }
   if (page !== 'captions.html' && page !== 'index.html' && page !== 'explore.html' && page !== 'ai-studio.html' && !/class="[^"]*ht-workspace/.test(html)) {
     pFail('Missing .ht-workspace class (needed for collapsible right sidebar)');
