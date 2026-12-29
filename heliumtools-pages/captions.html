@@ -125,6 +125,60 @@
   --ease: cubic-bezier(.22,1,.36,1);
   --spring: cubic-bezier(.34,1.56,.64,1);
 }
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --panel: #f5f7fc;
+  --ctrl: rgba(15,23,42,.06);
+  --ctrl-hover: rgba(15,23,42,.11);
+  --hover: rgba(15,23,42,.06);
+  --line: rgba(15,23,42,.11);
+  --line2: rgba(15,23,42,.22);
+  --ink: #0f172a;
+  --ink2: rgba(15,23,42,.72);
+  --muted: rgba(15,23,42,.56);
+  --accent: #4050d0;
+  --accent-hover: #3240b8;
+  --accent-soft: rgba(64,80,208,.12);
+  --guide: #4050d0;
+}
+:root[data-theme="light"] ::-webkit-scrollbar-thumb { background: rgba(15,23,42,.18); }
+:root[data-theme="light"] .btn-primary { background: #4050d0; color: #ffffff; }
+:root[data-theme="light"] .btn-primary:hover:not(:disabled) { background: #3240b8; }
+:root[data-theme="light"] .btn-ghost.on { background: rgba(64,80,208,.12); color: #4050d0; }
+:root[data-theme="light"] .btn-danger { background: rgba(220,38,38,.1); color: #b91c1c; }
+:root[data-theme="light"] .btn-danger:hover:not(:disabled) { background: rgba(220,38,38,.18); color: #991b1b; }
+:root[data-theme="light"] select option { background: #ffffff; color: #0f172a; }
+:root[data-theme="light"] input[type="range"]::-webkit-slider-runnable-track { background: rgba(15,23,42,.16); }
+:root[data-theme="light"] input[type="range"]::-webkit-slider-thumb { background: #4050d0; box-shadow: 0 0 0 2px rgba(64,80,208,.2); }
+:root[data-theme="light"] input[type="range"]::-moz-range-track { background: rgba(15,23,42,.16); }
+:root[data-theme="light"] input[type="range"]::-moz-range-thumb { background: #4050d0; }
+:root[data-theme="light"] .switch input:checked + span { background: #4050d0; }
+:root[data-theme="light"] .switch input:checked + span::after { background: #ffffff; }
+:root[data-theme="light"] .w-chip:hover { background: rgba(15,23,42,.08); }
+:root[data-theme="light"] .w-chip.is-ov { text-decoration-color: rgba(64,80,208,.55); }
+:root[data-theme="light"] .w-chip.is-sel { background: #4050d0; color: #ffffff; }
+:root[data-theme="light"] .w-chip.is-hit { background: rgba(64,80,208,.16); color: #1e2a78; }
+:root[data-theme="light"] .tabs button:hover { background: rgba(15,23,42,.04); }
+:root[data-theme="light"] .tabs button.active { color: #4050d0; border-bottom-color: #4050d0; }
+:root[data-theme="light"] .seg button.active { background: #4050d0; color: #ffffff; }
+:root[data-theme="light"] .style-card, :root[data-theme="light"] .anim-card { background: rgba(15,23,42,.04); border-color: rgba(15,23,42,.12); }
+:root[data-theme="light"] .style-card.active, :root[data-theme="light"] .anim-card.active { border-color: #4050d0; background: rgba(64,80,208,.09); }
+:root[data-theme="light"] .style-card.active .card-label, :root[data-theme="light"] .anim-card.active .card-label { color: #4050d0; }
+:root[data-theme="light"] .tx-segs i { background: rgba(15,23,42,.12); }
+:root[data-theme="light"] .tx-segs i.done { background: #4050d0; }
+:root[data-theme="light"] .pbar { background: rgba(15,23,42,.12); }
+:root[data-theme="light"] .pbar > i { background: #4050d0; }
+:root[data-theme="light"] .toast { background: #0f172a; color: #ffffff; box-shadow: 0 12px 32px rgba(15,23,42,.22); }
+:root[data-theme="light"] .toast.err { background: #fef2f2; color: #991b1b; box-shadow: 0 0 0 1px rgba(220,38,38,.3), 0 12px 32px rgba(15,23,42,.16); }
+:root[data-theme="light"] .drop-empty { background: #f8faff; color: #0f172a; }
+:root[data-theme="light"] .drop-inner b { color: #0f172a; }
+:root[data-theme="light"] .drop-inner small { color: rgba(15,23,42,.62); }
+:root[data-theme="light"] .stage-wrap { background: #eef1f8; }
+:root[data-theme="light"] .stage-wrap.drag { background: #e6ebfa; box-shadow: inset 0 0 0 2px #4050d0; }
+:root[data-theme="light"] #hdrAgents path[fill="#edecec"],
+:root[data-theme="light"] #hdrAgents path[fill="#fff"] { fill: #0f172a; }
+:root[data-theme="light"] .replace-btn { background: rgba(255,255,255,.92); color: #0f172a; border: 1px solid rgba(15,23,42,.16); }
 [hidden] { display: none !important; }
 * { box-sizing: border-box; }
 html, body {
@@ -371,6 +425,7 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border: 0; bo
   width: 100%;
   max-width: 100vw;
   background: var(--bg);
+  overflow: hidden;
 }
 
 header {
@@ -412,10 +467,11 @@ header {
 /* Flush Left Column: Stage | Video Controls | Compact Transcript | Separated Word Bar */
 .left {
   display: grid;
-  grid-template-rows: minmax(260px, 1fr) 44px minmax(88px, 126px) auto;
+  grid-template-rows: minmax(220px, 1fr) 44px minmax(144px, 200px) auto;
   min-width: 0;
   min-height: 0;
   background: var(--bg);
+  overflow: hidden;
 }
 
 /* Video Stage */
@@ -570,7 +626,9 @@ header {
 .tr-title h2 { margin: 0; font-size: 10.5px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--ink2); }
 .tr-count { font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .tr-tools { display: flex; align-items: center; gap: 4px; }
-.tr-search { width: 116px; height: 24px; padding: 0 8px; font-size: 11px; border-radius: 6px; }
+.tr-search { width: 148px; height: 24px; padding: 0 8px; font-size: 11px; border-radius: 6px; }
+.replace-row { display: flex; gap: 6px; padding: 6px 12px 8px; align-items: center; flex-shrink: 0; border-bottom: 1px solid var(--line); background: var(--panel); }
+.replace-row[hidden] { display: none !important; }
 
 #words {
   flex: 1;
@@ -848,6 +906,7 @@ header {
     height: auto;
     min-height: 100dvh;
     grid-template-rows: auto minmax(0, 1fr);
+    overflow: visible;
   }
   header {
     position: sticky;
@@ -858,7 +917,9 @@ header {
   }
   .studio.side-collapsed { grid-template-columns: 1fr; }
 .studio.side-collapsed .sidebar { display: none; }
-.studio { grid-template-columns: 1fr; overflow: visible; }
+.studio { grid-template-columns: minmax(0, 1fr); overflow: visible; }
+  .left, .sidebar, .transcript { min-width: 0; max-width: 100%; }
+  .tr-tools { flex-wrap: wrap; max-width: 100%; }
   .left {
     grid-template-rows: minmax(250px, 46dvh) auto auto auto;
   }
@@ -893,6 +954,9 @@ header {
   .h-right .btn { height: 32px; padding: 0 7px; font-size: 11.5px; }
   .h-right .btn-icon { width: 30px; padding: 0; }
   #hdrAgents { display: none; }
+  #hdrCopy { display: none; }
+  #hdrUpload { display: none; }
+  header { width: 100%; max-width: 100vw; overflow: hidden; }
   #goExport { flex-shrink: 0; padding: 0 10px; }
 
   .drop-inner { padding: 20px 18px; gap: 8px; }
@@ -917,7 +981,7 @@ header {
   /* Swipeable single-row transcript on phones */
   .transcript { height: auto; }
   .tr-head { padding: 6px 10px; }
-  .tr-search { width: 96px; height: 28px; font-size: 16px; }
+  .tr-search { width: 120px; height: 28px; font-size: 13px; }
   #words {
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -964,7 +1028,7 @@ header {
 }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block" />
-<link rel="stylesheet" href="./shared/studio.css?v=20261229a" />
+<link rel="stylesheet" href="./shared/studio.css?v=20261229b" />
 </head>
 <body>
 <noscript><main style="max-width:720px;margin:48px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.6;"><h1>Free Local Auto Captions Studio</h1><p>Generate word-synced auto captions free in your browser with local Whisper AI. Supports Arabic and RTL text, 39 caption styles, animations, SRT/VTT export, and transparent alpha WebM overlays with zero uploads.</p><p><a href="https://helium-tools.pages.dev/explore">Browse all Helium Tools</a></p></main></noscript>
@@ -984,6 +1048,7 @@ header {
       <button id="hdrCopy" class="btn btn-ghost btn-icon" title="Copy raw captions"><svg class="ico sm" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
       <button id="undoBtn" class="btn btn-ghost btn-icon" title="Undo (Ctrl+Z)" disabled><svg class="ico" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
       <button id="redoBtn" class="btn btn-ghost btn-icon" title="Redo (Ctrl+Shift+Z)" disabled><svg class="ico" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+      <button id="capThemeBtn" class="btn btn-ghost btn-icon" title="Switch Light / Dark mode" aria-label="Switch color theme"><span class="ms sm" id="capThemeIcon" style="font-size:17px">light_mode</span></button>
       <button id="toggleSide" class="btn btn-ghost btn-icon" title="Toggle right sidebar" aria-label="Toggle right sidebar" aria-pressed="false"><svg class="ico sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg></button>
       <button id="goExport" class="btn btn-primary btn-heatmap btn-heatmap-hover"><svg class="ico sm" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 19h14"/></svg>Export</button>
     </div>
@@ -1062,7 +1127,7 @@ header {
             <button id="clearWords" class="btn btn-xs btn-ghost">Clear</button>
           </div>
         </div>
-        <div id="replaceRow" hidden style="display:flex;gap:6px;padding:0 12px 8px;align-items:center">
+        <div id="replaceRow" class="replace-row" hidden>
           <input id="replaceWith" class="tr-search" type="text" placeholder="Replace with…" aria-label="Replace text" style="flex:1;min-width:100px" />
           <button id="replaceAllBtn" class="btn btn-xs" type="button">Replace all</button>
         </div>
@@ -1297,9 +1362,10 @@ header {
               </select>
             </div>
             <div style="display:flex;gap:6px;margin-top:2px">
-              <button id="exp" class="btn btn-primary" style="flex:1" disabled><svg class="ico sm" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 19h14"/></svg>Export video</button>
+              <button id="exp" class="btn btn-primary" style="flex:1" disabled title="Upload a video file to export burned-in video (audio-only demo supports SRT/VTT/ASS/JSON)"><svg class="ico sm" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 19h14"/></svg>Export video</button>
               <button id="stop" class="btn btn-danger" hidden>Cancel</button>
             </div>
+            <div class="hint" id="expMediaHint" style="margin-top:4px">Upload a video file to export burned-in video. Audio-only files export SRT, VTT, ASS &amp; JSON.</div>
             <div id="expProg" class="export-prog" hidden>
               <div class="field-label"><span id="expLabel">Exporting…</span><span id="expPct" class="field-val">0%</span></div>
               <div class="pbar"><i id="expFill"></i></div>
@@ -2726,8 +2792,14 @@ header {
   $('eDel').onclick = () => { if (!sel) return; pushUndo(); state.words = state.words.filter(w => w !== sel); pick(null); onChange(true); };
   $('add').onclick = () => {
     pushUndo();
-    const base = v.src ? v.currentTime : (state.words.length ? state.words[state.words.length - 1].e + 0.05 : 0);
-    const w = { t: 'word', s: Number(base.toFixed(2)), e: Number((base + 0.45).toFixed(2)) };
+    const maxDur = (v.duration && isFinite(v.duration)) ? v.duration : null;
+    let base = v.src ? v.currentTime : (state.words.length ? state.words[state.words.length - 1].e + 0.05 : 0);
+    let end = base + 0.45;
+    if (maxDur !== null) {
+      if (base > Math.max(0, maxDur - 0.1)) base = Math.max(0, maxDur - 0.45);
+      end = Math.min(maxDur, base + 0.45);
+    }
+    const w = { t: 'word', s: Number(base.toFixed(2)), e: Number(Math.max(base + 0.05, end).toFixed(2)) };
     state.words.push(w); sortWords(); pick(w); scheduleSave();
   };
   $('clearWords').onclick = () => { if (!state.words.length) return; pushUndo(); state.words = []; pick(null); onChange(true); toast('Cleared'); };
@@ -2763,6 +2835,9 @@ header {
     v.src = './demo.wav';
     v.load();
     ['run', 'play', 'backBtn', 'fwdBtn', 'muteBtn', 'loopBtn'].forEach(id => $(id).disabled = false);
+    $('exp').disabled = true;
+    $('exp').title = 'Audio-only demo loaded. Upload a video file to export video, or use SRT/VTT/ASS/JSON below.';
+    if ($('expMediaHint')) $('expMediaHint').textContent = 'Audio-only demo: video export requires a video upload. Use SRT, VTT, ASS, or JSON below.';
     const fn = $('fileName');
     fn.textContent = 'Demo audio';
     fn.title = 'Demo audio';
@@ -2894,6 +2969,8 @@ header {
     fn.title = f.name;
     fn.classList.remove('empty');
     ['run', 'exp', 'play', 'backBtn', 'fwdBtn', 'muteBtn', 'loopBtn'].forEach(id => $(id).disabled = false);
+    $('exp').title = 'Export video with captions';
+    if ($('expMediaHint')) $('expMediaHint').textContent = '';
     $('drop').classList.add('hidden');
     $('replaceBtn').hidden = false;
     $('replaceLabel').textContent = 'Replace';
@@ -4196,11 +4273,26 @@ header {
   if (btn) btn.onclick = () => setOpen(true);
   scrim.onclick = () => setOpen(false);
   rail.querySelector('#capRailClose').onclick = () => setOpen(false);
-})();
-</script>
-</body>
-</html>
- = () => setOpen(false);
+  const applyCapTheme = (mode) => {
+    const isLight = mode === 'light';
+    if (isLight) document.documentElement.setAttribute('data-theme', 'light');
+    else document.documentElement.removeAttribute('data-theme');
+    const ico = document.getElementById('capThemeIcon');
+    if (ico) ico.textContent = isLight ? 'dark_mode' : 'light_mode';
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', isLight ? '#ffffff' : '#000000');
+  };
+  let saved = 'dark';
+  try { saved = localStorage.getItem('ht-theme') || 'dark'; } catch {}
+  applyCapTheme(saved);
+  const tBtn = document.getElementById('capThemeBtn');
+  if (tBtn) {
+    tBtn.onclick = () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      applyCapTheme(next);
+      try { localStorage.setItem('ht-theme', next); } catch {}
+    };
+  }
 })();
 </script>
 </body>

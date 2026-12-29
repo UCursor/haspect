@@ -22,7 +22,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" /></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block" />
-<link rel="stylesheet" href="./shared/studio.css?v=20261229a" />
+<link rel="stylesheet" href="./shared/studio.css?v=20261229b" />
 <style>
   .vc-stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
   .vc-stage {
@@ -89,6 +89,19 @@
     border-color: rgba(255, 255, 255, 0.6);
     color: var(--ink);
   }
+  :root[data-theme="light"] .vc-layout-btn.active,
+  :root[data-theme="light"] .vc-opt.active {
+    background: rgba(64, 80, 208, 0.1);
+    border-color: #4050d0;
+    color: #1e2a78;
+  }
+  :root[data-theme="light"] .vc-layout-btn.active small,
+  :root[data-theme="light"] .vc-opt.active small { color: #3240b8; }
+  :root[data-theme="light"] .vc-swatch.active { outline: 2px solid #4050d0; outline-offset: 2px; }
+  .vc-layout-btn { min-width: 0; align-items: center; }
+  .vc-layout-btn > span:last-child { min-width: 0; overflow: hidden; }
+  .vc-layout-btn b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vc-layout-btn small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .vc-layout-btn b { display: block; font-size: 12px; font-weight: 600; color: inherit; }
   .vc-layout-btn small { display: block; font-size: 10.5px; color: var(--muted); }
   .vc-layout-btn.active small { color: var(--ink2); }
@@ -402,11 +415,11 @@
           <div class="vc-layout-grid" id="layoutGrid">
             <button type="button" class="vc-layout-btn active" data-layout="2-h">
               <span class="vc-mini-grid mg-2h"><i></i><i></i></span>
-              <span><b>2-Up Side-by-Side</b><small>Split 16:9</small></span>
+              <span><b>Side-by-Side</b><small>Split 16:9</small></span>
             </button>
             <button type="button" class="vc-layout-btn" data-layout="2-v">
               <span class="vc-mini-grid mg-2v"><i></i><i></i></span>
-              <span><b>2-Up Stacked</b><small>Vertical 9:16</small></span>
+              <span><b>Stacked 2-Up</b><small>Vertical 9:16</small></span>
             </button>
             <button type="button" class="vc-layout-btn" data-layout="3-bento">
               <span class="vc-mini-grid mg-3b"><i></i><i></i><i></i></span>
@@ -414,7 +427,7 @@
             </button>
             <button type="button" class="vc-layout-btn" data-layout="4-grid">
               <span class="vc-mini-grid mg-4g"><i></i><i></i><i></i><i></i></span>
-              <span><b>4-Up 2x2 Grid</b><small>Quad split</small></span>
+              <span><b>2x2 Grid</b><small>Quad split</small></span>
             </button>
           </div>
         </div>
@@ -530,7 +543,7 @@
   mountShell({
     activeId: 'collage',
     title: 'Video Collage',
-    subtitle: 'Side-by-side, stacked 9:16, bento & 2x2 split-screen studio'
+    subtitle: 'Split-screen, stacked & 2x2 video grids'
   });
 
   const $ = id => document.getElementById(id);

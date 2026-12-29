@@ -1,12 +1,12 @@
 # Helium Tools (llms.txt v2)
 
-> Free, open-source, 100% local in-browser creator suite with 25 media & design studios plus the AI Co-Edit Studio (`/ai`). Powered by Whisper, Swin2SR, FFmpeg.wasm, WebGL, Web Audio, and HTML5 Canvas under the MIT License. Zero uploads, zero accounts, zero watermarks, zero backend.
+> Free, open-source, 100% local in-browser creator suite with 24 media & design studios plus the AI Co-Edit Studio (`/ai`). Powered by Whisper, Swin2SR, FFmpeg.wasm, WebGL, Web Audio, and HTML5 Canvas under the MIT License. Zero uploads, zero accounts, zero watermarks, zero backend.
 
 Helium Tools supports **AI Co-Edit Deep Links**: ChatGPT, Claude, Cursor, Gemini, and autonomous agents can generate clickable URLs that open ANY of the 25 tools pre-filled with live editable UI state (`?ai=<base64url-json>` or flat `?key=value`), or open a full multi-step checklist workflow at `/ai?plan=<base64url-json>`.
 
 Base URL: `https://helium-tools.pages.dev`
 AI Co-Edit Studio: `https://helium-tools.pages.dev/ai`
-All 25 Tools Directory: `https://helium-tools.pages.dev/explore`
+All 24 Local Tools Directory: `https://helium-tools.pages.dev/explore`
 
 ---
 
@@ -94,12 +94,12 @@ Convert compact UTF-8 JSON to standard Base64, replace `+` with `-`, replace `/`
 
 ## Suite Hub Routes
 - **Home (`/`)**: `https://helium-tools.pages.dev/` - Suite overview and featured studios.
-- **Explore (`/explore`)**: `https://helium-tools.pages.dev/explore` - Searchable directory of all 25 local tools across 4 categories.
+- **Explore (`/explore`)**: `https://helium-tools.pages.dev/explore` - Searchable directory of all 24 local tools across 4 categories.
 - **AI Co-Edit Studio (`/ai`)**: `https://helium-tools.pages.dev/ai` - Interactive `?plan=` workflow runner, 4 ready 3D folder creator packs, 25-tool live `?ai=` link builder, and copyable OpenAPI 3.1 / system prompt kit.
 
 ---
 
-## All 25 Local Creator Tools & Editable JSON Schemas
+## All 24 Local Creator Tools & Editable JSON Schemas
 
 ### Audio & Voice (6 Tools)
 
@@ -548,7 +548,7 @@ Convert compact UTF-8 JSON to standard Base64, replace `+` with `-`, replace `/`
 }
 ```
 
-#### 25. QR Studio (`/qr-barcode`, id: `qr-barcode`)
+#### 24. QR Studio (`/qr-barcode`, id: `qr-barcode`)
 - URL: `https://helium-tools.pages.dev/qr-barcode`
 - Engine: Deterministic Vector SVG + High-Res PNG Renderer.
 - Capabilities: Styled QR codes and barcodes with error correction (`L`, `M`, `Q`, `H`), rounded/dot/square modules (`moduleStyle`), custom foreground/background/accent colors, quiet-zone `margin`, and crisp SVG/PNG export.
@@ -581,7 +581,7 @@ Convert compact UTF-8 JSON to standard Base64, replace `+` with `-`, replace `/`
 ## License & Links
 - **MIT License**: Free for personal and commercial use, modification, and redistribution. Copyright (c) 2026 UCursor.
 - [Helium Tools Hub](https://helium-tools.pages.dev/): Launch page.
-- [Explore All 25 Tools](https://helium-tools.pages.dev/explore): Full searchable directory.
+- [Explore All 24 Local Tools](https://helium-tools.pages.dev/explore): Full searchable directory.
 - [AI Co-Edit Studio](https://helium-tools.pages.dev/ai): Live `?plan=` workflow runner, 3D creator packs, and OpenAPI schema kit.
 - [GitHub Repository](https://github.com/UCursor/helium-tools): Source code (MIT License).
 - [Third-Party Notices](https://github.com/UCursor/helium-tools/blob/main/THIRD_PARTY_NOTICES.md): Dependency attributions.

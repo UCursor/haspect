@@ -92,7 +92,8 @@ html, body {
   background: rgba(255, 255, 255, 0.84);
   color: var(--ink);
 }
-:root[data-theme="light"] .ht-seg button.active {
+:root[data-theme="light"] .ht-seg button { transition: color 120ms var(--ease-fast), transform 120ms var(--ease-fast); }
+.ht-seg button.active {
   background: var(--accent);
   color: #ffffff;
   border-color: var(--accent);

@@ -21,7 +21,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" /></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block" />
-<link rel="stylesheet" href="./shared/studio.css?v=20261229a" />
+<link rel="stylesheet" href="./shared/studio.css?v=20261229b" />
 <style>
   .am-col {
     display: flex;
@@ -460,7 +460,7 @@
   mountShell({
     activeId: 'audio-mixer',
     title: 'Audio Mixer & Ducking',
-    subtitle: 'Multi-track voiceover + BGM auto-ducking & WAV export'
+    subtitle: 'Multi-track mixer, auto-ducking & WAV'
   });
 
   const MAX_TRACKS = 6;
@@ -1472,6 +1472,7 @@
       const id = Number(card.dataset.trackId);
       const tr = state.tracks.find(t => t.id === id);
       if (!tr) return;
+      const isGainToggle = btn.dataset.act === 'mute' || btn.dataset.act === 'solo';
       if (btn.dataset.act === 'mute') tr.muted = !tr.muted;
       else if (btn.dataset.act === 'solo') tr.solo = !tr.solo;
       else if (btn.dataset.act === 'remove') {
@@ -1481,7 +1482,23 @@
       recomputeDuckEnvelope();
       renderTracks();
       syncControls();
-      if (state.playing) startPlayback(currentPlayhead());
+      if (state.playing) {
+        if (isGainToggle && activeNodes && audioCtx) {
+          let needsRestart = false;
+          for (const t of state.tracks) {
+            const tn = activeNodes.trackNodes.get(t.id);
+            const aud = isTrackAudible(t);
+            if (tn) {
+              tn.volGain.gain.setTargetAtTime(aud ? clamp(t.volume, 0, 200) / 100 : 0, audioCtx.currentTime, 0.015);
+            } else if (aud && t.buffer && t.offset + t.buffer.duration > currentPlayhead()) {
+              needsRestart = true;
+            }
+          }
+          if (needsRestart) startPlayback(currentPlayhead());
+        } else if (!isGainToggle) {
+          startPlayback(currentPlayhead());
+        }
+      }
     });
 
     els.trackList.addEventListener('input', e => {

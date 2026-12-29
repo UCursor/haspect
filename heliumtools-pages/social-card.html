@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" />
-<link rel="stylesheet" href="./shared/studio.css?v=20261229a" />
+<link rel="stylesheet" href="./shared/studio.css?v=20261229b" />
 <style>
   .sc-main { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
   .sc-stage-card { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
@@ -503,7 +503,7 @@
   HeliumShell.mountShell({
     activeId: 'social-card',
     title: 'Code & Quote Card',
-    subtitle: 'Shareable syntax-highlighted code, quotes & changelogs'
+    subtitle: 'Code, quote & changelog image cards'
   });
 
   const GRADIENTS = [
@@ -1347,7 +1347,9 @@ echo "Ready on https://helium-tools.pages.dev"`
 
     // Update UI metadata
     const tName = theme.name;
-    const modeLabel = state.mode === 'code' ? `Code · ${state.lang.toUpperCase()}` : (state.mode === 'quote' ? 'Quote Card' : 'Changelog');
+    const langSel = document.getElementById('scLangSelect');
+    const langText = langSel && langSel.selectedOptions[0] ? langSel.selectedOptions[0].textContent : state.lang.toUpperCase();
+    const modeLabel = state.mode === 'code' ? `Code · ${langText}` : (state.mode === 'quote' ? 'Quote Card' : 'Changelog');
     document.getElementById('scMetaInfo').textContent = `${modeLabel} · ${tName} · ${canvas.width} × ${canvas.height} (${state.exportScale}x)`;
     document.getElementById('scDimVal').textContent = `${canvas.width} × ${canvas.height}`;
     document.getElementById('scExportBtn').innerHTML = `<span class="ms sm">download</span>Export ${state.exportScale}x PNG`;

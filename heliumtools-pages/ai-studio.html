@@ -22,7 +22,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" /></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block" />
-<link rel="stylesheet" href="./shared/studio.css?v=20261229a" />
+<link rel="stylesheet" href="./shared/studio.css?v=20261229b" />
 <style>
   .ai-main, .ai-aside {
     display: flex;
@@ -716,7 +716,7 @@
         </div>
         <div class="ai-hub-meta">
           <span class="ai-live-pill" id="aiProgressPill">0 / 4 steps done</span>
-          <span class="ht-pill">25 tools indexed</span>
+          <span class="ht-pill">24 tools indexed</span>
         </div>
       </div>
 
@@ -856,12 +856,12 @@
         </div>
       </section>
 
-      <!-- TAB 2: LIVE EDITABLE LINK BUILDER (ALL 25 TOOLS) -->
+      <!-- TAB 2: LIVE EDITABLE LINK BUILDER (ALL 24 TOOLS) -->
       <section id="tabBuilder" class="ai-main" hidden>
         <div class="ht-card">
           <div class="ht-card-title">
-            <span>Pick Any of the 25 Tools</span>
-            <input type="search" id="builderSearch" class="ht-input" placeholder="Filter 25 tools..." aria-label="Filter tools" style="width:200px;height:28px;font-size:11.5px;" />
+            <span>Pick Any of the 24 Tools</span>
+            <input type="search" id="builderSearch" class="ht-input" placeholder="Filter 24 tools..." aria-label="Filter tools" style="width:200px;height:28px;font-size:11.5px;" />
           </div>
 
           <div class="ai-cat-row" id="builderCats"></div>
@@ -907,7 +907,7 @@
 
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;">
             <div style="display:flex;flex-wrap:wrap;gap:8px;">
-              <a class="btn btn-primary" id="builderOpenStudioBtn" href="./captions.html" target="_blank" rel="noopener">
+              <a class="btn btn-primary" id="builderOpenStudioBtn" href="./captions" target="_blank" rel="noopener">
                 <span class="ms sm">open_in_new</span>Open Editable in Studio
               </a>
               <button type="button" class="btn" id="builderCopyLinkBtn"><span class="ms sm">link</span>Copy Live Link</button>
@@ -943,7 +943,7 @@
                 <span class="ms sm">description</span>Machine-Readable llms.txt v2 Spec
               </strong>
               <span style="font-size:12px;color:var(--ink2);display:block;margin-top:2px;">
-                Point ChatGPT, Claude, Cursor, Perplexity, or custom agents to <code>https://helium-tools.pages.dev/llms.txt</code> for all 25 tool schemas &amp; <code>?plan=</code> specs.
+                Point ChatGPT, Claude, Cursor, Perplexity, or custom agents to <code>https://helium-tools.pages.dev/llms.txt</code> for all 24 tool schemas &amp; <code>?plan=</code> specs.
               </span>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;">
@@ -1027,10 +1027,10 @@
           </div>
         </div>
 
-        <!-- OpenAPI 3.1 / Function Calling JSON Schema for All 25 Tools -->
+        <!-- OpenAPI 3.1 / Function Calling JSON Schema for All 24 Tools -->
         <div class="ht-card">
           <div class="ht-card-title">
-            <span>Tool-Use &amp; OpenAPI JSON Schema (All 25 Tools)</span>
+            <span>Tool-Use &amp; OpenAPI JSON Schema (All 24 Tools)</span>
             <div class="ht-seg" id="schemaModeSeg" style="width:240px;">
               <button type="button" class="active" data-schema="tools">Tool-Use JSON</button>
               <button type="button" data-schema="openapi">OpenAPI 3.1</button>
@@ -1142,7 +1142,7 @@
   mountShell({
     activeId: 'ai-studio',
     title: 'AI Co-Edit Studio',
-    subtitle: 'Work alongside ChatGPT, Claude & Cursor with live editable UI'
+    subtitle: 'Live co-edit links for ChatGPT, Claude & Cursor'
   });
 
   const PROD_ORIGIN = 'https://helium-tools.pages.dev';
@@ -1996,7 +1996,7 @@
     $('optThemeLabel').textContent = preferDark ? 'Prefer Dark OLED presets' : 'Prefer Crisp Light presets';
 
     const lines = [
-      'You are an AI co-editor connected to Helium Tools (https://helium-tools.pages.dev), a 100% local in-browser creator suite with 25 tools and zero backend uploads.',
+      'You are an AI co-editor connected to Helium Tools (https://helium-tools.pages.dev), a 100% local in-browser creator suite with 24 tools and zero backend uploads.',
       'Full machine spec: https://helium-tools.pages.dev/llms.txt',
       '',
       'CORE RULE: Whenever the user asks to caption, edit video/audio, design graphics, build mockups, code cards, lower thirds, timers, or run a multi-step creator pipeline, generate clickable live editable Helium Tools links so every setting opens pre-configured on the interactive canvas.',
@@ -2037,7 +2037,7 @@
     }
 
     if (incSchemas) {
-      lines.push('', 'ALL 25 TOOLS & PRIMARY EDITABLE KEYS:');
+      lines.push('', 'ALL 24 TOOLS & PRIMARY EDITABLE KEYS:');
       for (const t of TOOLS_CATALOG) {
         const keys = Object.keys(t.defaults).filter(k => !k.startsWith('_')).join(', ');
         lines.push(`- ${t.slug} (id: ${t.id}) [${t.cat}] : ${keys}`);
@@ -2101,7 +2101,7 @@
         info: {
           title: 'Helium Tools AI Co-Edit Deep-Link API',
           version: '2.0.0',
-          description: 'Zero-backend client-side deep-link protocol covering all 25 local Helium Tools studios and the /ai multi-step workflow runner.'
+          description: 'Zero-backend client-side deep-link protocol covering all 24 local Helium Tools studios and the /ai multi-step workflow runner.'
         },
         servers: [{ url: PROD_ORIGIN }],
         paths
@@ -2128,7 +2128,7 @@
           type: 'function',
           function: {
             name: 'build_helium_tool_link',
-            description: 'Create a clickable https://helium-tools.pages.dev/<slug>?ai=<base64url> link that opens any of the 25 local Helium Tools pre-filled and live editable.',
+            description: 'Create a clickable https://helium-tools.pages.dev/<slug>?ai=<base64url> link that opens any of the 24 local Helium Tools pre-filled and live editable.',
             parameters: {
               type: 'object',
               required: ['slug', 'state'],

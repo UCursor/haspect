@@ -23,7 +23,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" /></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block" />
-<link rel="stylesheet" href="./shared/studio.css?v=20261229a" />
+<link rel="stylesheet" href="./shared/studio.css?v=20261229b" />
 <style>
   .pb-stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
   .pb-stage {
@@ -90,6 +90,32 @@
     border-color: rgba(255, 255, 255, 0.65);
     color: var(--ink);
   }
+  :root[data-theme="light"] .pb-style-btn.active,
+  :root[data-theme="light"] .pb-look.active {
+    background: rgba(64, 80, 208, 0.1);
+    border-color: #4050d0;
+    color: #1e2a78;
+  }
+  :root[data-theme="light"] .pb-swatch.active {
+    outline: 2px solid #4050d0;
+    outline-offset: 2px;
+  }
+  :root[data-theme="light"] .pb-preview-bar { background: rgba(15, 23, 42, 0.12); }
+  :root[data-theme="light"] .pb-preview-bar.solid span,
+  :root[data-theme="light"] .pb-preview-bar.minimal span,
+  :root[data-theme="light"] .pb-preview-bar.minimal span::after,
+  :root[data-theme="light"] .pb-preview-bar.oled span,
+  :root[data-theme="light"] .pb-preview-bar.chapters i.full { background: #1e293b; box-shadow: none; }
+  :root[data-theme="light"] .pb-preview-bar.chapters i { background: rgba(15, 23, 42, 0.14); }
+  :root[data-theme="light"] .pb-preview-bar.chapters i.half { background: linear-gradient(90deg, #1e293b 55%, rgba(15, 23, 42, 0.14) 55%); }
+  :root[data-theme="light"] .pb-preview-bar.minimal { background: rgba(15, 23, 42, 0.22); }
+  :root[data-theme="light"] .pb-preview-bar.oled { background: rgba(15, 23, 42, 0.16); }
+  :root[data-theme="light"] .pb-preview-bar.glasspill { border-color: rgba(15, 23, 42, 0.28); background: rgba(15, 23, 42, 0.08); }
+  :root[data-theme="light"] .pb-preview-bar.glasspill span { background: linear-gradient(90deg, #4050d0, #38bdf8); }
+  :root[data-theme="light"] #pbStandaloneBar { background: #f1f4fb !important; border-color: rgba(15, 23, 42, 0.12) !important; }
+  :root[data-theme="light"] #pbStandaloneBar label,
+  :root[data-theme="light"] #pbStandaloneBar span { color: #334155 !important; }
+  :root[data-theme="light"] #pbStandaloneBar .ht-seg button.active { color: #ffffff !important; }
   .pb-style-btn b { font-size: 11.5px; font-weight: 600; color: inherit; }
   .pb-preview-bar {
     height: 10px;
@@ -155,7 +181,9 @@
   .pb-look:hover { border-color: var(--line2); color: var(--ink); }
   .pb-look.active { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.65); color: var(--ink); }
   .pb-look-sw { width: 34px; height: 22px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.22); flex-shrink: 0; }
-  .pb-look b { display: block; font-size: 11.5px; font-weight: 700; }
+  .pb-look { min-width: 0; overflow: hidden; }
+  .pb-look > span:last-child { min-width: 0; flex: 1; overflow: hidden; }
+  .pb-look b { display: block; font-size: 11.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pb-look .pb-look-desc { display: block; font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pb-stack .uiv-switch,
   .pb-stack .uiv-glass-check { font-size: 12px; color: var(--ink2); }
@@ -318,7 +346,7 @@
             </button>
             <button type="button" class="pb-look" data-look="neonCyber">
               <span class="pb-look-sw" style="background:linear-gradient(90deg,#22d3ee,#e879f9)"></span>
-              <span><b>Neon Cyber</b><span class="pb-look-desc">Glow gradient, time pill</span></span>
+              <span><b>Neon Cyber</b><span class="pb-look-desc">Glow + time pill</span></span>
             </button>
             <button type="button" class="pb-look" data-look="glassPill">
               <span class="pb-look-sw" style="background:linear-gradient(135deg,#334155,#bae6fd)"></span>
@@ -330,7 +358,7 @@
             </button>
             <button type="button" class="pb-look" data-look="retroStrip">
               <span class="pb-look-sw" style="background:linear-gradient(90deg,#f59e0b,#b45309)"></span>
-              <span><b>Retro Strip</b><span class="pb-look-desc">Chunky amber segments</span></span>
+              <span><b>Retro Strip</b><span class="pb-look-desc">Amber segments</span></span>
             </button>
             <button type="button" class="pb-look" data-look="oledMinimal">
               <span class="pb-look-sw" style="background:linear-gradient(90deg,#000000,#ffffff)"></span>
@@ -338,7 +366,7 @@
             </button>
             <button type="button" class="pb-look" data-look="scoreBug">
               <span class="pb-look-sw" style="background:linear-gradient(90deg,#052e16,#22c55e)"></span>
-              <span><b>Score Bug</b><span class="pb-look-desc">Compact corner bug</span></span>
+              <span><b>Score Bug</b><span class="pb-look-desc">Corner bug</span></span>
             </button>
           </div>
           <div class="pb-styles" id="styleGrid">
@@ -576,7 +604,7 @@
   mountShell({
     activeId: 'progress-bar',
     title: 'Progress Bar',
-    subtitle: 'Burn animated retention bars into Shorts, Reels & YouTube videos'
+    subtitle: 'Retention bars for Shorts & YouTube'
   });
 
   const $ = id => document.getElementById(id);

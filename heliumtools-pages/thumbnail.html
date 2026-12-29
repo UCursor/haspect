@@ -21,7 +21,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Anton&family=Bebas+Neue&family=Oswald:wght@700&family=Space+Grotesk:wght@700&family=Cairo:wght@700;900&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Anton&family=Bebas+Neue&family=Oswald:wght@700&family=Space+Grotesk:wght@700&family=Cairo:wght@700;900&display=swap" /></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block" />
-<link rel="stylesheet" href="./shared/studio.css?v=20261229a" />
+<link rel="stylesheet" href="./shared/studio.css?v=20261229b" />
 <style>
   .ie-stage-top {
     display: flex;
@@ -99,6 +99,11 @@
     background: rgba(255, 255, 255, 0.14);
     border-color: #ffffff;
     color: #ffffff;
+  }
+  :root[data-theme="light"] .ie-toggle-chip.active {
+    background: rgba(64, 80, 208, 0.12);
+    border-color: #4050d0;
+    color: #3240b8;
   }
   .ie-layer-list {
     display: flex;
@@ -623,7 +628,7 @@
   mountShell({
     activeId: 'thumbnail',
     title: 'Image Editor',
-    subtitle: 'Multi-layer images, text, stickers, transparent PNG & video frames'
+    subtitle: 'Multi-layer editor & transparent PNG'
   });
 
   const $ = id => document.getElementById(id);
@@ -773,13 +778,24 @@
     return 280;
   }
 
+  function nextSpawnPos(baseX, baseY) {
+    const n = (typeof state !== 'undefined' && Array.isArray(state.layers)) ? state.layers.length : 0;
+    const step = (n % 5) * 0.045 - 0.045;
+    return {
+      x: Math.min(0.84, Math.max(0.16, baseX + step * 0.85)),
+      y: Math.min(0.84, Math.max(0.16, baseY + step))
+    };
+  }
+
   function vecLayer(partial) {
+    const hasCustomXY = partial && (partial.x !== undefined || partial.y !== undefined);
+    const sp = hasCustomXY ? { x: 0.5, y: 0.5 } : nextSpawnPos(0.5, 0.5);
     const layer = Object.assign({
       type: 'text',
       name: 'Layer',
       visible: true,
-      x: 0.5,
-      y: 0.5,
+      x: sp.x,
+      y: sp.y,
       text: '',
       font: "'Inter', sans-serif",
       size: 64,

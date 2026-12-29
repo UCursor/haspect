@@ -103,11 +103,17 @@ for (const page of expectedPages) {
     }
   }
 
-  // Check relative href/src links
+  // Check relative href/src links (supports Cloudflare Pages clean URLs + _redirects aliases)
+  const aliases = { 'ai': 'ai-studio.html', 'image-editor': 'thumbnail.html' };
   const relLinks = [...html.matchAll(/(?:href|src)="\.\/([^"#?]+)"/gi)];
   for (const m of relLinks) {
-    const target = path.join(root, m[1]);
-    if (!fs.existsSync(target)) pFail(`Broken relative link: ./${m[1]}`);
+    const seg = m[1];
+    const target = path.join(root, seg);
+    const asHtml = path.join(root, seg + '.html');
+    const asAlias = aliases[seg] ? path.join(root, aliases[seg]) : null;
+    if (!fs.existsSync(target) && !fs.existsSync(asHtml) && !(asAlias && fs.existsSync(asAlias))) {
+      pFail(`Broken relative link: ./${seg}`);
+    }
   }
 
   pageStats.push({ page, kb: (Buffer.byteLength(html) / 1024).toFixed(1), status: pageErrors ? `FAIL(${pageErrors})` : 'OK' });

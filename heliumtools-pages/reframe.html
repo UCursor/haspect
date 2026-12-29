@@ -22,7 +22,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" /></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block" />
-<link rel="stylesheet" href="./shared/studio.css?v=20261229a" />
+<link rel="stylesheet" href="./shared/studio.css?v=20261229b" />
 <style>
   .sw { position: relative; display: flex; align-items: center; gap: 9px; cursor: pointer; font-size: 12px; color: var(--ink2); user-select: none; }
   .sw input { position: absolute; opacity: 0; pointer-events: none; }
@@ -36,6 +36,12 @@
   .opt { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 9px 10px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--ctrl); color: var(--ink2); cursor: pointer; text-align: left; font-family: var(--font-ui); }
   .opt:hover { border-color: var(--line2); color: var(--ink); }
   .opt.active { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.5); color: var(--ink); }
+  :root[data-theme="light"] .opt.active {
+    background: rgba(64, 80, 208, 0.1);
+    border-color: #4050d0;
+    color: #1e2a78;
+  }
+  :root[data-theme="light"] .opt.active small { color: #3240b8; }
   .opt b { font-family: var(--font-mono); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .opt small { font-size: 10.5px; color: var(--muted); }
   .opt.active small { color: var(--ink2); }
@@ -50,6 +56,11 @@
   .transport .seek { flex: 1; min-width: 140px; }
   .time { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink2); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .btn.on { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.55); }
+  :root[data-theme="light"] .btn.on {
+    background: rgba(64, 80, 208, 0.14);
+    border-color: #4050d0;
+    color: #1e2a78;
+  }
   .hint { font-size: 11px; color: var(--muted); line-height: 1.5; margin: 6px 0 0; }
   .mm-wrap { display: flex; justify-content: center; background: #000; border: 1px solid var(--line); border-radius: var(--r-md); padding: 8px; }
   #mm { width: 100%; max-width: 420px; height: auto; cursor: move; touch-action: none; display: block; border-radius: 6px; }

@@ -21,7 +21,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" /></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block" />
-<link rel="stylesheet" href="./shared/studio.css?v=20261229a" />
+<link rel="stylesheet" href="./shared/studio.css?v=20261229b" />
 <style>
   .br-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .br-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -321,13 +321,14 @@
           <div class="br-canvas-wrap" id="brCanvasWrap">
             <canvas id="brCanvas" width="1280" height="720"></canvas>
           </div>
-          <span class="br-status-pill" id="brStatusPill">Smart Chroma Key: click Eyedropper to sample any color</span>
+          <span class="br-status-pill" id="brStatusPill" hidden>Smart Chroma Key: click Eyedropper to sample any color</span>
           <div class="br-drop-overlay">
             <span class="ms" style="font-size:32px;">upload_file</span>
             <span>Drop any image or video to cut out</span>
           </div>
         </div>
 
+        <div id="brStatusBar" style="margin-top:8px;font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:6px;"><span class="ms sm" style="font-size:14px;">info</span><span id="brStatusBarText">Smart Chroma Key: click Eyedropper to sample any color</span></div>
         <div class="br-transport" id="brTransport" hidden>
           <button type="button" class="btn btn-xs btn-icon" id="brPlayBtn" aria-label="Play or pause video">
             <span class="ms sm" id="brPlayIcon">play_arrow</span>
@@ -429,9 +430,9 @@
             <input type="range" class="ht-range" id="brFloodFeather" min="0" max="100" value="14" />
           </div>
           <div class="br-toggle-row">
-            <label class="uiv-glass-check">
+            <label class="uiv-switch">
               <input type="checkbox" id="brFloodContig" checked />
-              <span class="uiv-glass-mark"></span>
+              <span class="uiv-switch-slider"></span>
               <span>Connected borders only</span>
             </label>
           </div>
@@ -478,9 +479,9 @@
         <div class="br-divider"></div>
 
         <div class="br-toggle-row">
-          <label class="uiv-glass-check">
+          <label class="uiv-switch">
             <input type="checkbox" id="brInvertMask" />
-            <span class="uiv-glass-mark"></span>
+            <span class="uiv-switch-slider"></span>
             <span>Invert cutout mask</span>
           </label>
         </div>
@@ -547,9 +548,9 @@
       <div class="ht-card">
         <div class="ht-card-title"><span>Export Alpha &amp; Cutout</span></div>
         <div class="br-toggle-row">
-          <label class="uiv-glass-check">
+          <label class="uiv-switch">
             <input type="checkbox" id="brIncludeAudio" checked />
-            <span class="uiv-glass-mark"></span>
+            <span class="uiv-switch-slider"></span>
             <span>Include video audio (WebM)</span>
           </label>
         </div>
@@ -595,7 +596,7 @@
   HeliumShell.mountShell({
     activeId: 'bg-remove',
     title: 'BG & Chroma Remover',
-    subtitle: 'Edge-aware color key, flood cutout, brush refine & alpha export'
+    subtitle: 'Chroma key, flood cut & alpha export'
   });
 
   const state = {
@@ -1602,15 +1603,13 @@
   }
 
   function updateStatusHint() {
-    if (pickingColor) {
-      statusPill.textContent = 'Eyedropper active: click anywhere on canvas to pick key color';
-    } else if (state.mode === 'chroma') {
-      statusPill.textContent = 'Smart Chroma Key: adjust Similarity, Feather & Spill';
-    } else if (state.mode === 'flood') {
-      statusPill.textContent = 'Edge Flood: click any enclosed gap to flood-cut inside';
-    } else {
-      statusPill.textContent = `Brush Refine (${state.brushAction}): drag on canvas to paint alpha`;
-    }
+    let msg = 'Smart Chroma Key: adjust Similarity, Feather & Spill';
+    if (pickingColor) msg = 'Eyedropper active: click anywhere on canvas to pick key color';
+    else if (state.mode === 'flood') msg = 'Edge Flood: click any enclosed gap to flood-cut inside';
+    else if (state.mode === 'brush') msg = `Brush Refine (${state.brushAction}): drag on canvas to paint alpha`;
+    statusPill.textContent = msg;
+    const barTxt = document.getElementById('brStatusBarText');
+    if (barTxt) barTxt.textContent = msg;
   }
 
   function syncControls() {

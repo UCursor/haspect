@@ -21,7 +21,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" /></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block" />
-<link rel="stylesheet" href="./shared/studio.css?v=20261229a" />
+<link rel="stylesheet" href="./shared/studio.css?v=20261229b" />
 <style>
   .sp-stage-wrap {
     display: flex;
@@ -66,6 +66,7 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 6px;
   }
+  .sp-preset-btn:last-child:nth-child(odd) { grid-column: span 2; }
   .sp-preset-btn {
     height: 32px;
     border-radius: var(--r-sm);
@@ -110,7 +111,7 @@
     position: relative;
     width: 100%;
     height: 200px;
-    background: #030303;
+    background: var(--surface, #030303);
     border: 1px solid var(--line);
     border-radius: var(--r-md);
     overflow: hidden;
@@ -393,10 +394,10 @@
           <input type="checkbox" id="spPreservePitchChk" checked />
           <span class="uiv-switch-slider"></span>
         </label>
-        <label class="uiv-glass-check" style="margin-bottom:10px;">
-          <input type="checkbox" id="spMuteAudioChk" />
-          <span class="uiv-glass-mark"></span>
+        <label class="uiv-switch" style="display:flex;justify-content:space-between;width:100%;margin-bottom:10px;">
           <span>Mute audio</span>
+          <input type="checkbox" id="spMuteAudioChk" />
+          <span class="uiv-switch-slider"></span>
         </label>
 
         <div class="ht-field" id="spFpsField">
@@ -408,12 +409,10 @@
           </select>
         </div>
 
-        <label class="sp-check" for="spReverseChk">
-          <div class="sp-check-left">
-            <strong>Reverse playback</strong>
-            <small>Play video and audio backwards</small>
-          </div>
+        <label class="uiv-switch" for="spReverseChk" style="display:flex;justify-content:space-between;width:100%;">
+          <span>Reverse playback</span>
           <input type="checkbox" id="spReverseChk" />
+          <span class="uiv-switch-slider"></span>
         </label>
       </div>
 
@@ -847,6 +846,7 @@
       curveCanvas.height = h * dpr;
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
     ctx.clearRect(0, 0, w, h);
 
     // Background grid lines
@@ -856,14 +856,18 @@
     ctx.textBaseline = 'middle';
     for (const tk of ticks) {
       const y = speedToY(tk, h);
-      ctx.strokeStyle = tk === 1.0 ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.07)';
+      ctx.strokeStyle = isLight
+        ? (tk === 1.0 ? 'rgba(15,23,42,0.24)' : 'rgba(15,23,42,0.08)')
+        : (tk === 1.0 ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.07)');
       ctx.lineWidth = 1;
       ctx.setLineDash(tk === 1.0 ? [4, 4] : []);
       ctx.beginPath();
       ctx.moveTo(PAD.l, y);
       ctx.lineTo(w - PAD.r, y);
       ctx.stroke();
-      ctx.fillStyle = tk === 1.0 ? '#ffffff' : '#737373';
+      ctx.fillStyle = isLight
+        ? (tk === 1.0 ? '#0f172a' : '#475569')
+        : (tk === 1.0 ? '#ffffff' : '#737373');
       ctx.fillText(`${tk}x`, PAD.l - 7, y);
     }
     ctx.setLineDash([]);
@@ -873,12 +877,12 @@
     ctx.textBaseline = 'top';
     for (const p of [0, 0.25, 0.5, 0.75, 1]) {
       const x = tToX(p, w);
-      ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+      ctx.strokeStyle = isLight ? 'rgba(15,23,42,0.06)' : 'rgba(255,255,255,0.05)';
       ctx.beginPath();
       ctx.moveTo(x, PAD.t);
       ctx.lineTo(x, h - PAD.b);
       ctx.stroke();
-      ctx.fillStyle = '#737373';
+      ctx.fillStyle = isLight ? '#475569' : '#737373';
       ctx.fillText(`${Math.round(p * 100)}%`, x, h - PAD.b + 6);
     }
 
@@ -893,8 +897,8 @@
     ctx.lineTo(tToX(1, w), baseY);
     ctx.closePath();
     const grad = ctx.createLinearGradient(0, PAD.t, 0, baseY);
-    grad.addColorStop(0, 'rgba(255,255,255,0.18)');
-    grad.addColorStop(1, 'rgba(255,255,255,0.01)');
+    grad.addColorStop(0, isLight ? 'rgba(64,80,208,0.18)' : 'rgba(255,255,255,0.18)');
+    grad.addColorStop(1, isLight ? 'rgba(64,80,208,0.02)' : 'rgba(255,255,255,0.01)');
     ctx.fillStyle = grad;
     ctx.fill();
 
@@ -907,7 +911,7 @@
       if (i === 0) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     }
-    ctx.strokeStyle = '#ffffff';
+    ctx.strokeStyle = isLight ? '#4050d0' : '#ffffff';
     ctx.lineWidth = 2;
     ctx.stroke();
 
@@ -929,10 +933,10 @@
       const sel = idx === state.selectedPt;
       ctx.beginPath();
       ctx.arc(x, y, sel ? 7 : 5.5, 0, Math.PI * 2);
-      ctx.fillStyle = sel ? '#ffffff' : '#0a0a0a';
+      ctx.fillStyle = isLight ? (sel ? '#4050d0' : '#ffffff') : (sel ? '#ffffff' : '#0a0a0a');
       ctx.fill();
       ctx.lineWidth = 2;
-      ctx.strokeStyle = sel ? '#000000' : '#ffffff';
+      ctx.strokeStyle = isLight ? (sel ? '#1e2a78' : '#4050d0') : (sel ? '#000000' : '#ffffff');
       ctx.stroke();
       if (sel) {
         ctx.beginPath();
@@ -1070,6 +1074,9 @@
   window.addEventListener('resize', () => {
     if (state.mode === 'ramp') drawCurve();
   });
+  new MutationObserver(() => {
+    if (state.mode === 'ramp') drawCurve();
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
   // Build valid FFmpeg atempo chain for any speed in [0.25..8] (atempo accepts 0.5..2.0 per stage)
   function buildAtempoChain(spd) {
