@@ -19,8 +19,8 @@
 <link rel="icon" type="image/png" href="./shared/logo.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" />
-<link rel="stylesheet" href="./shared/studio.css?v=20261229b" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" />
+<link rel="stylesheet" href="./shared/studio.css?v=20261229c" />
 <style>
   .sc-main { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
   .sc-stage-card { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
@@ -494,7 +494,7 @@
   </div>
 </div>
 
-<script src="./shared/shell.js?v=20261229a"></script>
+<script src="./shared/shell.js?v=20261229c"></script>
 <script src="./shared/ai-bridge.js?v=20261227p"></script>
 <script>
 (() => {
@@ -1352,7 +1352,7 @@ echo "Ready on https://helium-tools.pages.dev"`
     const modeLabel = state.mode === 'code' ? `Code · ${langText}` : (state.mode === 'quote' ? 'Quote Card' : 'Changelog');
     document.getElementById('scMetaInfo').textContent = `${modeLabel} · ${tName} · ${canvas.width} × ${canvas.height} (${state.exportScale}x)`;
     document.getElementById('scDimVal').textContent = `${canvas.width} × ${canvas.height}`;
-    document.getElementById('scExportBtn').innerHTML = `<span class="ms sm">download</span>Export ${state.exportScale}x PNG`;
+    (() => { const b = document.getElementById('scExportBtn'); b.replaceChildren(); const ic = document.createElement('span'); ic.className = 'ms sm'; ic.textContent = 'download'; b.append(ic, document.createTextNode(`Export ${Number(state.exportScale) || 2}x PNG`)); })();
     const lc = String(state.code || '').split(/\r?\n/).length;
     document.getElementById('scLineCount').textContent = `${lc} line${lc === 1 ? '' : 's'}`;
     stage.classList.toggle('checker', Boolean(state.transparent));
@@ -1432,7 +1432,7 @@ echo "Ready on https://helium-tools.pages.dev"`
   function updateAvatarThumb() {
     const thumb = document.getElementById('scAvatarThumb');
     if (avatarImg && avatarImg.src) {
-      thumb.innerHTML = `<img src="${avatarImg.src}" alt="" />`;
+      (() => { thumb.replaceChildren(); const s = String(avatarImg.src || ''); if (s.startsWith('blob:') || s.startsWith('data:image/')) { const im = document.createElement('img'); im.src = s; im.alt = ''; thumb.appendChild(im); } })();
     } else {
       thumb.textContent = getInitials(state.author);
     }
@@ -1445,7 +1445,7 @@ echo "Ready on https://helium-tools.pages.dev"`
     btn.type = 'button';
     btn.className = 'sc-theme-btn';
     btn.dataset.theme = id;
-    btn.innerHTML = `<span class="sc-theme-dot" style="background:${t.bg};box-shadow:inset 0 0 0 2px ${t.accent};"></span><span>${t.name}</span>`;
+    (() => { btn.replaceChildren(); const dot = document.createElement('span'); dot.className = 'sc-theme-dot'; dot.style.background = t.bg; dot.style.boxShadow = `inset 0 0 0 2px ${t.accent}`; const lbl = document.createElement('span'); lbl.textContent = t.name; btn.append(dot, lbl); })();
     btn.onclick = () => {
       state.theme = id;
       syncUI();

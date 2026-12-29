@@ -241,6 +241,8 @@
       mx += (tx - mx) * 0.06;
       my += (ty - my) * 0.06;
       const isLight = document.documentElement.getAttribute('data-theme') === 'light' ? 1.0 : 0.0;
+      canvas.style.display = isLight ? 'none' : 'block';
+      if (isLight) return;
       gl.uniform2f(uRes, canvas.width, canvas.height);
       gl.uniform2f(uMouse, mx, my);
       gl.uniform1f(uTime, (now - t0) * 0.001);
@@ -252,7 +254,11 @@
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden && !reduced) { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); }
     });
-    new MutationObserver(() => { if (reduced || document.hidden) draw(performance.now()); })
+    new MutationObserver(() => {
+      const isLightNow = document.documentElement.getAttribute('data-theme') === 'light';
+      canvas.style.display = isLightNow ? 'none' : 'block';
+      if (!isLightNow) { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); }
+    })
       .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   }
 
@@ -378,11 +384,9 @@
         if (val === 'light') {
           document.documentElement.setAttribute('data-theme', 'light');
           try { localStorage.setItem('ht-theme', 'light'); } catch {}
-          toast('Light mode');
         } else {
           document.documentElement.removeAttribute('data-theme');
           try { localStorage.setItem('ht-theme', 'dark'); } catch {}
-          toast('Dark mode');
         }
       });
     }
@@ -619,16 +623,8 @@
   }
 
   function initLenis() {
-    if (REDUCED_MOTION() || window.innerWidth <= 820) return;
-    loadScriptOnce('https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js')
-      .then(() => {
-        if (typeof window.Lenis !== 'function' || window.__htLenis) return;
-        const lenis = new window.Lenis({ duration: 1.05, smoothWheel: true, touchMultiplier: 1.2 });
-        window.__htLenis = lenis;
-        function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
-        requestAnimationFrame(raf);
-      })
-      .catch(() => {});
+    // Intentionally disabled: native browser momentum scrolling avoids unpinned CDN scripts
+    // and keeps locked full-screen editors crisp and predictable.
   }
 
   function microBurst() {

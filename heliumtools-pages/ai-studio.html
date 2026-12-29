@@ -19,10 +19,10 @@
 <link rel="icon" type="image/png" href="./shared/logo.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" /></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" /></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block" />
-<link rel="stylesheet" href="./shared/studio.css?v=20261229b" />
+<link rel="stylesheet" href="./shared/studio.css?v=20261229c" />
 <style>
   .ai-main, .ai-aside {
     display: flex;
@@ -444,7 +444,9 @@
     color: #ffffff;
     border-color: var(--accent);
   }
-  .ai-tool-picker {
+  .ai-tool-picker { max-height: none !important; overflow: visible !important; }
+  .ai-side { position: static !important; max-height: none !important; overflow: visible !important; }
+  .ai-tool-picker-unused {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
     gap: 6px;
@@ -690,6 +692,9 @@
       gap: 10px;
     }
   }
+  /* Eliminate stacked nested scrollbars on /ai */
+  .ai-tool-picker { max-height: none !important; overflow: visible !important; }
+  .ai-side, aside.ai-stack { position: static !important; max-height: none !important; overflow: visible !important; }
 </style>
 </head>
 <body>
@@ -1130,7 +1135,7 @@
   </div>
 </div>
 
-<script src="./shared/shell.js?v=20261229a"></script>
+<script src="./shared/shell.js?v=20261229c"></script>
 <script src="./shared/ai-bridge.js?v=20261227p"></script>
 <script>
 (() => {
@@ -1461,11 +1466,32 @@
     return 'ht-ai-done-' + sig;
   }
 
+  function safeHref(url) {
+    const raw = String(url == null ? '' : url).trim();
+    if (!raw) return '#';
+    if (raw.startsWith('/') || raw.startsWith('./')) {
+      return raw.startsWith('//') ? '#' : raw;
+    }
+    try {
+      const u = new URL(raw, location.origin);
+      if (u.protocol === 'https:' || (u.protocol === 'http:' && u.origin === location.origin)) {
+        return u.href;
+      }
+    } catch {}
+    return '#';
+  }
+
   function loadDoneMap(plan) {
     try {
       const raw = localStorage.getItem(planStorageKey(plan));
-      const parsed = raw ? JSON.parse(raw) : {};
-      return (parsed && typeof parsed === 'object') ? parsed : {};
+      if (!raw || raw.length > 4096) return {};
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+      const clean = {};
+      for (const [k, v] of Object.entries(parsed)) {
+        if (/^\d{1,3}$/.test(k) && typeof v === 'boolean') clean[k] = v;
+      }
+      return clean;
     } catch {
       return {};
     }
@@ -1482,7 +1508,8 @@
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   function toFlatQuery(obj) {
@@ -1905,13 +1932,13 @@
     const studioHref = makeToolStudioHref(tool, builderStateObj, useFlat);
     $('builderUrlPreview').textContent = shareUrl;
     $('builderUrlLen').textContent = `${shareUrl.length} chars`;
-    $('builderOpenStudioBtn').href = studioHref;
+    $('builderOpenStudioBtn').href = safeHref(studioHref);
 
     const prompt = buildBuilderAiPrompt(tool, builderStateObj, shareUrl);
     const enc = encodeURIComponent(prompt);
-    $('builderChatgptBtn').href = `https://chatgpt.com/?q=${enc}`;
-    $('builderClaudeBtn').href = `https://claude.ai/new?q=${enc}`;
-    $('builderCursorBtn').href = `https://cursor.com/link/prompt?text=${enc}`;
+    $('builderChatgptBtn').href = safeHref(`https://chatgpt.com/?q=${enc}`);
+    $('builderClaudeBtn').href = safeHref(`https://claude.ai/new?q=${enc}`);
+    $('builderCursorBtn').href = safeHref(`https://cursor.com/link/prompt?text=${enc}`);
     syncAsideLaunchers();
   }
 
@@ -2177,9 +2204,9 @@
     const sysPrompt = buildSystemPrompt();
     $('agentSystemPrompt').value = sysPrompt;
     const enc = encodeURIComponent(sysPrompt + '\n\nReply "Ready to co-edit in Helium Tools" and ask what media project I want to build.');
-    $('agentChatgptBtn').href = `https://chatgpt.com/?q=${enc}`;
-    $('agentClaudeBtn').href = `https://claude.ai/new?q=${enc}`;
-    $('agentCursorBtn').href = `https://cursor.com/link/prompt?text=${enc}`;
+    $('agentChatgptBtn').href = safeHref(`https://chatgpt.com/?q=${enc}`);
+    $('agentClaudeBtn').href = safeHref(`https://claude.ai/new?q=${enc}`);
+    $('agentCursorBtn').href = safeHref(`https://cursor.com/link/prompt?text=${enc}`);
     $('agentSchemaOut').value = buildToolSchemaJson();
   }
 
@@ -2249,9 +2276,9 @@
     const ctx = getActiveContext();
     $('asideContextTag').textContent = ctx.label;
     const enc = encodeURIComponent(ctx.prompt);
-    $('asideChatgptBtn').href = `https://chatgpt.com/?q=${enc}`;
-    $('asideClaudeBtn').href = `https://claude.ai/new?q=${enc}`;
-    $('asideCursorBtn').href = `https://cursor.com/link/prompt?text=${enc}`;
+    $('asideChatgptBtn').href = safeHref(`https://chatgpt.com/?q=${enc}`);
+    $('asideClaudeBtn').href = safeHref(`https://claude.ai/new?q=${enc}`);
+    $('asideCursorBtn').href = safeHref(`https://cursor.com/link/prompt?text=${enc}`);
   }
 
   $('aiGoalInput').addEventListener('input', () => {

@@ -25,9 +25,10 @@
   --rail-collapsed: 56px;
   --hdr-h: 48px;
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
-  --ease-fast: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-fast: var(--ease-snap);
   --dur-fast: 180ms;
-  --dur-sheet: 380ms;
+  --dur-sheet: 360ms;
   --font-display: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
   --font-ui: 'Inter', 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
@@ -50,26 +51,39 @@ html, body {
   text-rendering: optimizeLegibility;
 }
 
-/* Crisp Light Mode Theme (exact Helium logo cobalt-indigo #4050d0) */
+/* Neutral macOS Studio Light Mode (#F5F5F7 canvas, #FFFFFF surfaces, Cobalt accent) */
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #eef0ff;
+  --bg: #f5f5f7;
   --surface: #ffffff;
-  --surface2: #e8ecff;
-  --ctrl: rgba(64, 80, 208, 0.085);
-  --ctrl-hover: rgba(64, 80, 208, 0.16);
-  --line: rgba(64, 80, 208, 0.17);
-  --line2: rgba(64, 80, 208, 0.36);
-  --ink: #0c1240;
-  --ink2: #323c7a;
-  --muted: #5863a8;
+  --surface2: #f0f0f3;
+  --ctrl: #f0f0f3;
+  --ctrl-hover: #e5e5ea;
+  --line: rgba(0, 0, 0, 0.08);
+  --line2: rgba(0, 0, 0, 0.16);
+  --ink: #111114;
+  --ink2: #48484f;
+  --muted: #6e6e77;
   --accent: #4050d0;
   --accent-2: #5668ff;
   --accent-ink: #ffffff;
-  --accent-soft: rgba(64, 80, 208, 0.14);
-  --accent-line: rgba(64, 80, 208, 0.42);
+  --accent-soft: rgba(64, 80, 208, 0.1);
+  --accent-line: rgba(64, 80, 208, 0.36);
 }
-:root[data-theme="light"] .ht-topbar { background: #e8ebff; }
+:root[data-theme="light"] .ht-topbar { background: rgba(245, 245, 247, 0.88); border-bottom-color: rgba(0, 0, 0, 0.08); }
+:root[data-theme="light"] .ht-rail { background: #f5f5f7 !important; border-right-color: rgba(0, 0, 0, 0.08) !important; }
+:root[data-theme="light"] #ht-bg-shader,
+:root[data-theme="light"] .ht-shader-bg { display: none !important; opacity: 0 !important; }
+:root[data-theme="light"] .ht-card { background: #ffffff !important; border-color: rgba(0, 0, 0, 0.08) !important; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03); }
+:root[data-theme="light"] .btn:disabled { opacity: 0.56; color: #3f3f46; border-color: rgba(0, 0, 0, 0.12); }
+:root[data-theme="light"] .btn-primary:disabled { background: rgba(64, 80, 208, 0.45); border-color: transparent; color: #ffffff; opacity: 1; }
+:root[data-theme="light"] .ht-rail-link.active { background: rgba(0, 0, 0, 0.06); border-color: rgba(0, 0, 0, 0.08); color: #111114; }
+:root[data-theme="light"] .ht-rail-link:hover { background: rgba(0, 0, 0, 0.04); }
+.btn:active:not(:disabled) { transform: scale(0.97); }
+@media (min-width: 821px) {
+  .ht-layout:not(.home-mode) .ht-topbar-logo { display: none; }
+}
+.mui-beam-host::after { display: none !important; animation: none !important; }
 :root[data-theme="light"] .btn-primary {
   background: var(--accent);
   color: #ffffff;
