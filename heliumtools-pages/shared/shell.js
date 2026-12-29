@@ -318,7 +318,7 @@
             <span class="ms">menu</span>
           </button>
           <a class="ht-topbar-logo" href="${routeFor('/', './index.html')}" aria-label="Helium Tools Home">${LOGO_SVG}</a>
-          <h1 class="ht-topbar-title">${title}</h1>
+          <span class="ht-topbar-title">${title}</span>
           ${subtitle ? `<span class="ht-topbar-sub">${subtitle}</span>` : ''}
         </div>
         <div class="ht-topbar-right">
