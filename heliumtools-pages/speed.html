@@ -88,6 +88,11 @@
     color: #000000;
     border-color: #ffffff;
   }
+  :root[data-theme="light"] .sp-preset-btn.active {
+    background: rgba(64, 80, 208, 0.12);
+    color: #1e2a78;
+    border-color: #4050d0;
+  }
   .sp-quick-presets {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -635,6 +640,7 @@
       if (state.isAudio) {
         $('spAudioSub').textContent = `${fmtBytes(file.size)} - ${formatDur(state.duration)}`;
       }
+      $('spTimeReadout').textContent = `0:00.0 / ${formatDur(state.duration)}`;
       updateDurationUI();
       applyLiveSpeed();
       drawCurve();

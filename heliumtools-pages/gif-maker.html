@@ -29,7 +29,13 @@
   .gm-side { position: sticky; top: 66px; min-width: 0; }
   .gm-stage { padding: 14px; min-height: 300px; flex-direction: column; background: radial-gradient(65% 80% at 50% 42%, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 72%), #000000; }
   .gm-stage video { max-height: 56vh; width: auto; border-radius: 6px; background: #000000; }
-  .gm-badge { position: absolute; top: 10px; left: 10px; z-index: 2; display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line2); background: rgba(0,0,0,0.68); backdrop-filter: blur(6px); font-size: 11px; font-weight: 500; color: var(--ink2); pointer-events: none; }
+  .gm-badge { position: absolute; top: 10px; left: 10px; z-index: 2; display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.22); background: rgba(0,0,0,0.72); backdrop-filter: blur(6px); font-size: 11px; font-weight: 500; color: #f8fafc; pointer-events: none; }
+  :root[data-theme="light"] #selDurPill { color: #1e2a78; border-color: #4050d0; background: rgba(64,80,208,0.1); }
+  :root[data-theme="light"] .gm-range { accent-color: #4050d0; }
+  :root[data-theme="light"] .gm-range::-webkit-slider-runnable-track { background: var(--track, rgba(15,23,42,0.2)); }
+  :root[data-theme="light"] .gm-range::-moz-range-track { background: var(--track, rgba(15,23,42,0.2)); }
+  :root[data-theme="light"] .gm-range::-webkit-slider-thumb { background: #4050d0; border-color: #ffffff; box-shadow: 0 0 0 1px rgba(64,80,208,0.45); }
+  :root[data-theme="light"] .gm-range::-moz-range-thumb { background: #4050d0; border-color: #ffffff; box-shadow: 0 0 0 1px rgba(64,80,208,0.45); }
   .gm-badge .ms { font-size: 14px; }
 
   .gm-active-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
@@ -527,7 +533,10 @@
     const dur = Math.max(0.001, state.duration || 0);
     const a = clamp((state.start / dur) * 100, 0, 100);
     const b = clamp((state.end / dur) * 100, 0, 100);
-    return `linear-gradient(to right, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.16) ${a}%, #ffffff ${a}%, #ffffff ${b}%, rgba(255,255,255,0.16) ${b}%, rgba(255,255,255,0.16) 100%)`;
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    const base = isLight ? 'rgba(15,23,42,0.2)' : 'rgba(255,255,255,0.16)';
+    const fill = isLight ? '#4050d0' : '#ffffff';
+    return `linear-gradient(to right, ${base} 0%, ${base} ${a}%, ${fill} ${a}%, ${fill} ${b}%, ${base} ${b}%, ${base} 100%)`;
   }
 
   // ---------- Result card ----------
@@ -1216,6 +1225,7 @@
   exportBtn.addEventListener('click', runExport);
   changeBtn.addEventListener('click', () => { if (!state.busy && !state.loading) fileInput.click(); });
   pickBtn.addEventListener('click', e => { e.stopPropagation(); fileInput.click(); });
+  new MutationObserver(() => { try { syncRangeUI(); } catch {} }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   HeliumDemo.bindDemoButton(document.getElementById('gmDemoBtn'), async () => loadFile(await HeliumDemo.makeVideoFile({ name: 'helium-gif-demo.webm', durationMs: 2600 })), 'Recording demo…');
 
   downloadBtn.addEventListener('click', () => {

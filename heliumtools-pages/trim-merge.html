@@ -75,6 +75,16 @@
   .tm-clip { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--ctrl); padding: 12px; cursor: pointer; transition: border-color 120ms ease, background 120ms ease; }
   .tm-clip:hover { border-color: rgba(255,255,255,0.2); }
   .tm-clip.active { border-color: rgba(255,255,255,0.36); background: #0c0c0c; box-shadow: inset 3px 0 0 #ffffff; }
+  :root[data-theme="light"] .tm-clip:hover { border-color: rgba(64,80,208,0.4); }
+  :root[data-theme="light"] .tm-clip.active { border-color: #4050d0; background: rgba(64,80,208,0.08); box-shadow: inset 3px 0 0 #4050d0; }
+  :root[data-theme="light"] .tm-active-tag { color: #1e2a78; }
+  :root[data-theme="light"] .tm-clip-idx { border-color: rgba(15,23,42,0.12); background: rgba(15,23,42,0.04); color: #1e293b; }
+  :root[data-theme="light"] .tm-badge { color: #f8fafc; border-color: rgba(255,255,255,0.22); }
+  :root[data-theme="light"] .tm-range { accent-color: #4050d0; }
+  :root[data-theme="light"] .tm-range::-webkit-slider-runnable-track { background: var(--track, rgba(15,23,42,0.2)); }
+  :root[data-theme="light"] .tm-range::-moz-range-track { background: var(--track, rgba(15,23,42,0.2)); }
+  :root[data-theme="light"] .tm-range::-webkit-slider-thumb { background: #4050d0; border-color: #ffffff; box-shadow: 0 0 0 1px rgba(64,80,208,0.45); }
+  :root[data-theme="light"] .tm-range::-moz-range-thumb { background: #4050d0; border-color: #ffffff; box-shadow: 0 0 0 1px rgba(64,80,208,0.45); }
   .tm-clip-top { display: flex; align-items: center; gap: 10px; }
   .tm-clip-idx { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line2); background: linear-gradient(160deg, rgba(255,255,255,0.12), rgba(255,255,255,0.02)); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
   .tm-clip-idx .ms { font-size: 20px; }
@@ -700,7 +710,10 @@
     const dur = Math.max(0.001, clip.duration);
     const inPct = clamp((clip.inSec / dur) * 100, 0, 100);
     const outPct = clamp((clip.outSec / dur) * 100, 0, 100);
-    return `linear-gradient(to right, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.16) ${inPct}%, #ffffff ${inPct}%, #ffffff ${outPct}%, rgba(255,255,255,0.16) ${outPct}%, rgba(255,255,255,0.16) 100%)`;
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    const base = isLight ? 'rgba(15,23,42,0.2)' : 'rgba(255,255,255,0.16)';
+    const fill = isLight ? '#4050d0' : '#ffffff';
+    return `linear-gradient(to right, ${base} 0%, ${base} ${inPct}%, ${fill} ${inPct}%, ${fill} ${outPct}%, ${base} ${outPct}%, ${base} 100%)`;
   }
 
   function syncClipCard(clip) {
@@ -1415,6 +1428,7 @@
   exportBtn.addEventListener('click', runExport);
   addBtn.addEventListener('click', () => { if (!state.busy) fileInput.click(); });
   pickBtn.addEventListener('click', e => { e.stopPropagation(); fileInput.click(); });
+  new MutationObserver(() => { state.clips.forEach(c => { try { updateClipUI(c); } catch {} }); try { syncScrubberUI(); } catch {} }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   HeliumDemo.bindDemoButton(document.getElementById('tmDemoBtn'), async () => { const a = await HeliumDemo.makeVideoFile({ name: 'helium-clip-a.webm', variant: 0, durationMs: 2200 }); const b = await HeliumDemo.makeVideoFile({ name: 'helium-clip-b.webm', variant: 1, durationMs: 2200 }); await addFiles([a, b]); }, 'Recording demo…');
 
   downloadBtn.addEventListener('click', () => {
