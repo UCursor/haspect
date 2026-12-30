@@ -1,4 +1,4 @@
-/* Helium Tools - Lazy FFmpeg.wasm Loader (100% Local Browser Processing) */
+/* Haspect - Lazy FFmpeg.wasm Loader (100% Local Browser Processing) */
 (() => {
   'use strict';
 

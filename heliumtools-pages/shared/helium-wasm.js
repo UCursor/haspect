@@ -1,4 +1,4 @@
-/* Helium Tools - Blood WebAssembly DSP & Image Kernel Bridge (24.2 KB, zero imports, caps: []) */
+/* Haspect - Blood WebAssembly DSP & Image Kernel Bridge (24.2 KB, zero imports, caps: []) */
 (() => {
   'use strict';
 

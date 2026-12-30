@@ -152,7 +152,7 @@
   const SAMPLE_CODE = {
     javascript: {
       filename: 'stream.ts',
-      code: `// Zero-backend local PNG export in Helium Tools
+      code: `// Zero-backend local PNG export in Haspect
 export async function exportCard(canvas: HTMLCanvasElement) {
   const blob = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(b => (b ? resolve(b) : reject('Empty')), 'image/png');
@@ -222,7 +222,7 @@ handle render_card("mockup") {
 # Deploy static creator tools locally
 npm run build -- --mode production
 ls -lh dist/*.html | head -n 5
-echo "Ready on https://helium-tools.pages.dev"`
+echo "Ready on https://haspect.pages.dev"`
     }
   };
 
@@ -245,10 +245,10 @@ echo "Ready on https://helium-tools.pages.dev"`
     filename: SAMPLE_CODE.javascript.filename,
     code: SAMPLE_CODE.javascript.code,
     // Quote mode
-    author: 'Helium Tools',
+    author: 'Haspect',
     handle: '@heliumtools',
     verified: true,
-    quote: 'Most creator utilities make you upload private assets just to add a browser frame or format a code snippet.\n\nEverything in Helium Tools runs 100% locally in your browser with crisp 2x/3x Retina export and live AI co-edit links.',
+    quote: 'Most creator utilities make you upload private assets just to add a browser frame or format a code snippet.\n\nEverything in Haspect runs 100% locally in your browser with crisp 2x/3x Retina export and live AI co-edit links.',
     timestamp: '2:40 PM · Dec 27, 2026',
     metrics: '42.8K Views',
     likes: '1,248 Likes · 294 Reposts',
@@ -258,7 +258,7 @@ echo "Ready on https://helium-tools.pages.dev"`
     headline: 'Two brand-new local design studios',
     subheadline: 'Zero uploads, instant 2x/3x Retina export, and live AI Co-Edit URLs.',
     bullets: '+ Added Mockup Studio with MacBook, iPhone 16 Pro & 3D tilt\n+ Added Code & Quote Card studio with 6 editor themes\n* Improved Bayer dither and true alpha PNG transparency\n- Fixed font kerning on high-DPI Safari exports',
-    footer: 'helium-tools.pages.dev'
+    footer: 'haspect.pages.dev'
   };
 
   const state = { ...DEFAULT_STATE };
@@ -697,7 +697,7 @@ echo "Ready on https://helium-tools.pages.dev"`
       ctx.textBaseline = 'top';
       ctx.fillStyle = theme.text;
       ctx.font = '700 17px "Bricolage Grotesque", "Inter", sans-serif';
-      const authorTxt = state.author || 'Helium Tools';
+      const authorTxt = state.author || 'Haspect';
       ctx.fillText(authorTxt, nx, hy + 4);
       if (state.verified) {
         const aw = ctx.measureText(authorTxt).width;

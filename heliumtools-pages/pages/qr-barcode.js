@@ -403,12 +403,12 @@
   // =========================================================================
   const DEFAULTS = {
     mode: 'url',
-    url: 'https://helium-tools.pages.dev',
+    url: 'https://haspect.pages.dev',
     wifiSsid: 'HeliumStudio',
     wifiPass: 'create-local-2026',
     wifiEnc: 'WPA',
     wifiHidden: false,
-    text: 'Helium Tools: 100% local creator suite.',
+    text: 'Haspect: 100% local creator suite.',
     emailTo: 'hello@example.com',
     emailSubject: 'Quick question',
     emailBody: '',
@@ -417,7 +417,7 @@
     vcardTitle: 'Creative Director',
     vcardPhone: '+1-555-0148',
     vcardEmail: 'alex@heliumstudio.dev',
-    vcardUrl: 'https://helium-tools.pages.dev',
+    vcardUrl: 'https://haspect.pages.dev',
     moduleStyle: 'squircle',
     eyeStyle: 'rounded',
     useGradient: true,
@@ -567,7 +567,7 @@
         'END:VCARD'
       ].filter(Boolean).join('\n');
     }
-    return (state.url || '').trim() || 'https://helium-tools.pages.dev';
+    return (state.url || '').trim() || 'https://haspect.pages.dev';
   }
 
   function hexLuminance(hex) {

@@ -10,7 +10,7 @@
     subtitle: 'Live co-edit links for ChatGPT, Claude & Cursor'
   });
 
-  const PROD_ORIGIN = 'https://helium-tools.pages.dev';
+  const PROD_ORIGIN = 'https://haspect.pages.dev';
   const PRETTY_HOST = typeof location !== 'undefined' && /^https?:$/.test(location.protocol) && !/^(127\.0\.0\.1|localhost)$/.test(location.hostname);
 
   const TOOLS_CATALOG = [
@@ -139,7 +139,7 @@
     {
       id: 'qr-barcode', slug: '/qr-barcode', file: './qr-barcode.html', name: 'QR Studio', cat: 'Export & Utility', icon: 'qr_code_2',
       engine: 'Vector SVG + High-Res PNG', desc: 'Generate styled QR codes and barcodes with rounded modules, custom colors, and SVG/PNG export.',
-      defaults: { data: 'https://helium-tools.pages.dev/ai', mode: 'qr', ecLevel: 'H', moduleStyle: 'rounded', fgColor: '#0c1240', bgColor: '#ffffff', accentColor: '#4050d0', margin: 4, size: 1024, _note: 'High-EC rounded cobalt QR for Helium AI Studio' }
+      defaults: { data: 'https://haspect.pages.dev/ai', mode: 'qr', ecLevel: 'H', moduleStyle: 'rounded', fgColor: '#0c1240', bgColor: '#ffffff', accentColor: '#4050d0', margin: 4, size: 1024, _note: 'High-EC rounded cobalt QR for Helium AI Studio' }
     }
   ];
 
@@ -305,7 +305,7 @@
       id: p.id || ('custom-' + Date.now().toString(36)),
       source: p.source || 'AI Plan',
       title: String(p.title || 'Custom AI Workflow'),
-      description: String(p.description || 'Editable multi-step Helium Tools workflow.'),
+      description: String(p.description || 'Editable multi-step Haspect workflow.'),
       steps: Array.isArray(p.steps) ? p.steps.map((st, idx) => normalizeStep(st, idx)) : []
     };
   }
@@ -805,12 +805,12 @@
   function buildBuilderAiPrompt(tool, stateObj, liveUrl) {
     const goal = ($('aiGoalInput').value || '').trim();
     const lines = [
-      `Help me co-edit a live Helium Tools preset for ${tool.name} (${tool.slug}).`,
+      `Help me co-edit a live Haspect preset for ${tool.name} (${tool.slug}).`,
       goal ? `My goal: ${goal}` : `Refine the settings below to make the result sharper and more polished.`,
       `Live editable link: ${liveUrl}`,
       `Current editable JSON state:`,
       JSON.stringify(stateObj, null, 2),
-      `Reply with an updated JSON object (same keys) AND a clickable https://helium-tools.pages.dev${tool.slug}?ai=<base64url> link so I can open your edits live on the canvas.`
+      `Reply with an updated JSON object (same keys) AND a clickable https://haspect.pages.dev${tool.slug}?ai=<base64url> link so I can open your edits live on the canvas.`
     ];
     return lines.join('\n');
   }
@@ -883,14 +883,14 @@
     $('optThemeLabel').textContent = preferDark ? 'Prefer Dark OLED presets' : 'Prefer Crisp Light presets';
 
     const lines = [
-      'You are an AI co-editor connected to Helium Tools (https://helium-tools.pages.dev), a 100% local in-browser creator suite with 24 tools and zero backend uploads.',
-      'Full machine spec: https://helium-tools.pages.dev/llms.txt',
+      'You are an AI co-editor connected to Haspect (https://haspect.pages.dev), a 100% local in-browser creator suite with 24 tools and zero backend uploads.',
+      'Full machine spec: https://haspect.pages.dev/llms.txt',
       '',
-      'CORE RULE: Whenever the user asks to caption, edit video/audio, design graphics, build mockups, code cards, lower thirds, timers, or run a multi-step creator pipeline, generate clickable live editable Helium Tools links so every setting opens pre-configured on the interactive canvas.',
+      'CORE RULE: Whenever the user asks to caption, edit video/audio, design graphics, build mockups, code cards, lower thirds, timers, or run a multi-step creator pipeline, generate clickable live editable Haspect links so every setting opens pre-configured on the interactive canvas.',
       `DEFAULT VISUAL PRESET: Prefer ${preferDark ? 'Dark OLED palettes (#070917 / #000000 surfaces, #5668ff cobalt accent, white ink)' : 'Crisp Light palettes (#ffffff / #eef0ff surfaces, #4050d0 cobalt accent, #0c1240 ink)'} unless the user asks otherwise.`,
       '',
       'SINGLE-TOOL LIVE LINK:',
-      '  https://helium-tools.pages.dev/<slug>?ai=<base64url-json>',
+      '  https://haspect.pages.dev/<slug>?ai=<base64url-json>',
       '  Always include a concise "_note" string inside the JSON describing your edit for the live AI Co-Edit banner.'
     ];
 
@@ -898,7 +898,7 @@
       lines.push(
         '',
         'FLAT QUERY-PARAM FALLBACK (for simple scalar settings without Base64URL):',
-        '  https://helium-tools.pages.dev/<slug>?key1=val1&key2=val2&_note=Short+summary'
+        '  https://haspect.pages.dev/<slug>?key1=val1&key2=val2&_note=Short+summary'
       );
     }
 
@@ -906,7 +906,7 @@
       lines.push(
         '',
         'MULTI-STEP WORKFLOW PLAN LINK:',
-        '  https://helium-tools.pages.dev/ai?plan=<base64url-json>',
+        '  https://haspect.pages.dev/ai?plan=<base64url-json>',
         '  Plan JSON schema:',
         '  { "title": "Workflow Title", "description": "Short overview", "steps": [ { "tool": "<tool-id>", "title": "Step Name", "note": "Why this step", "state": { ... } } ] }'
       );
@@ -935,7 +935,7 @@
       lines.push(
         '',
         'OUTPUT FORMAT:',
-        '  Always provide (1) the clickable https://helium-tools.pages.dev/... link and (2) the exact raw JSON block in a fenced ```json code block so the user can also paste it into the AI Bridge modal.'
+        '  Always provide (1) the clickable https://haspect.pages.dev/... link and (2) the exact raw JSON block in a fenced ```json code block so the user can also paste it into the AI Bridge modal.'
       );
     }
 
@@ -986,9 +986,9 @@
       return JSON.stringify({
         openapi: '3.1.0',
         info: {
-          title: 'Helium Tools AI Co-Edit Deep-Link API',
+          title: 'Haspect AI Co-Edit Deep-Link API',
           version: '2.0.0',
-          description: 'Zero-backend client-side deep-link protocol covering all 24 local Helium Tools studios and the /ai multi-step workflow runner.'
+          description: 'Zero-backend client-side deep-link protocol covering all 24 local Haspect studios and the /ai multi-step workflow runner.'
         },
         servers: [{ url: PROD_ORIGIN }],
         paths
@@ -1015,7 +1015,7 @@
           type: 'function',
           function: {
             name: 'build_helium_tool_link',
-            description: 'Create a clickable https://helium-tools.pages.dev/<slug>?ai=<base64url> link that opens any of the 24 local Helium Tools pre-filled and live editable.',
+            description: 'Create a clickable https://haspect.pages.dev/<slug>?ai=<base64url> link that opens any of the 24 local Haspect pre-filled and live editable.',
             parameters: {
               type: 'object',
               required: ['slug', 'state'],
@@ -1030,7 +1030,7 @@
           type: 'function',
           function: {
             name: 'build_helium_workflow_plan',
-            description: 'Create a clickable https://helium-tools.pages.dev/ai?plan=<base64url> multi-step workflow recipe where each step opens live in its Helium tool.',
+            description: 'Create a clickable https://haspect.pages.dev/ai?plan=<base64url> multi-step workflow recipe where each step opens live in its Helium tool.',
             parameters: {
               type: 'object',
               required: ['title', 'steps'],
@@ -1063,7 +1063,7 @@
   function renderAgentTab() {
     const sysPrompt = buildSystemPrompt();
     $('agentSystemPrompt').value = sysPrompt;
-    const enc = encodeURIComponent(sysPrompt + '\n\nReply "Ready to co-edit in Helium Tools" and ask what media project I want to build.');
+    const enc = encodeURIComponent(sysPrompt + '\n\nReply "Ready to co-edit in Haspect" and ask what media project I want to build.');
     $('agentChatgptBtn').href = safeHref(`https://chatgpt.com/?q=${enc}`);
     $('agentClaudeBtn').href = safeHref(`https://claude.ai/new?q=${enc}`);
     $('agentCursorBtn').href = safeHref(`https://cursor.com/link/prompt?text=${enc}`);
@@ -1122,7 +1122,7 @@
       steps: currentPlan.steps
     };
     const prompt = [
-      `I am running a multi-step workflow in Helium Tools AI Co-Edit Studio (${PROD_ORIGIN}/ai).`,
+      `I am running a multi-step workflow in Haspect AI Co-Edit Studio (${PROD_ORIGIN}/ai).`,
       goal ? `My goal: ${goal}` : `Help me customize or expand these workflow steps for my project.`,
       `Live workflow link: ${url}`,
       `Current workflow JSON:`,

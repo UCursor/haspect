@@ -1,4 +1,4 @@
-/* Helium Tools - Shared Left Sidebar Navigation & Common Utilities */
+/* Haspect - Shared Left Sidebar Navigation & Common Utilities */
 (() => {
   'use strict';
 
@@ -44,7 +44,7 @@
   function buildSidebar(activeId) {
     const rail = document.createElement('aside');
     rail.className = 'ht-rail';
-    rail.setAttribute('aria-label', 'Helium Tools navigation');
+    rail.setAttribute('aria-label', 'Haspect navigation');
 
     let navHtml = '';
     let lastGroup = '';
@@ -61,7 +61,7 @@
 
     rail.innerHTML = `
       <div class="ht-rail-head">
-        <a class="ht-brand" href="${routeFor('/', './index.html')}">${LOGO_SVG}<span>Helium Tools</span></a>
+        <a class="ht-brand" href="${routeFor('/', './index.html')}">${LOGO_SVG}<span>Haspect</span></a>
         <button id="htCollapseBtn" type="button" class="btn btn-ghost btn-icon" title="Collapse sidebar" aria-label="Collapse sidebar">
           <span class="ms sm">dock_to_left</span>
         </button>
@@ -72,8 +72,8 @@
       </div>
       <nav class="ht-rail-nav">${navHtml}</nav>
       <div class="ht-rail-foot">
-        <a href="https://github.com/UCursor/helium-tools" target="_blank" rel="noopener" title="MIT License on GitHub"><span class="ms sm">code</span><span class="ht-foot-text">GitHub</span></a>
-        <a href="https://github.com/UCursor/helium-tools/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener" class="ht-foot-text">Notices</a>
+        <a href="https://github.com/UCursor/haspect" target="_blank" rel="noopener" title="MIT License on GitHub"><span class="ms sm">code</span><span class="ht-foot-text">GitHub</span></a>
+        <a href="https://github.com/UCursor/haspect/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener" class="ht-foot-text">Notices</a>
       </div>
     `;
     return rail;
@@ -317,7 +317,7 @@
           <button id="htMobMenuBtn" type="button" class="btn btn-ghost btn-icon ht-mob-menu" aria-label="Open tools menu">
             <span class="ms">menu</span>
           </button>
-          <a class="ht-topbar-logo" href="${routeFor('/', './index.html')}" aria-label="Helium Tools Home">${LOGO_SVG}</a>
+          <a class="ht-topbar-logo" href="${routeFor('/', './index.html')}" aria-label="Haspect Home">${LOGO_SVG}</a>
           <span class="ht-topbar-title">${title}</span>
           ${subtitle ? `<span class="ht-topbar-sub">${subtitle}</span>` : ''}
         </div>
@@ -338,7 +338,7 @@
             <span class="uiv-tip" id="htExploreTip" role="tooltip">Explore all 25 tools</span>
           </span>
           <span class="uiv-tip-host">
-            <a class="ht-gh-btn" href="https://github.com/UCursor/helium-tools" target="_blank" rel="noopener" aria-label="Star Helium Tools on GitHub" aria-describedby="htGhTip">
+            <a class="ht-gh-btn" href="https://github.com/UCursor/haspect" target="_blank" rel="noopener" aria-label="Star Haspect on GitHub" aria-describedby="htGhTip">
               <span class="ms sm ht-gh-star" aria-hidden="true">star</span>
               <span class="ht-star-label">Star on GitHub</span>
             </a>
@@ -501,8 +501,8 @@
         const btn = document.getElementById('htCollapseBtn');
         if (btn) btn.click();
       }},
-      { kind: 'action', id: 'act-gh', name: 'Star on GitHub', desc: 'UCursor/helium-tools', icon: 'star', group: 'Quick', run: () => {
-        window.open('https://github.com/UCursor/helium-tools', '_blank', 'noopener');
+      { kind: 'action', id: 'act-gh', name: 'Star on GitHub', desc: 'UCursor/haspect', icon: 'star', group: 'Quick', run: () => {
+        window.open('https://github.com/UCursor/haspect', '_blank', 'noopener');
       }}
     ];
 

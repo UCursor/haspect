@@ -390,7 +390,7 @@
   function exportTxt() {
     if (!state.analysis || !state.kept.length) return;
     const head = [
-      `Helium Tools - Silence Cutter Cut List`,
+      `Haspect - Silence Cutter Cut List`,
       `Source: ${state.file ? state.file.name : state.base}`,
       `Settings: threshold ${fmtDb(state.settings.threshold)}, min silence ${state.settings.minSilence.toFixed(2)}s, padding ${state.settings.padding.toFixed(2)}s`,
       `Original: ${HeliumShell.fmtTime(state.duration)} | Trimmed: ${HeliumShell.fmtTime(state.trimmed)} | Saved: ${state.saved.toFixed(2)}s (${state.savedPct.toFixed(1)}%)`,

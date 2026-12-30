@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-Helium Tools is licensed under the **MIT License** (see [`LICENSE`](LICENSE), Copyright (c) 2026 UCursor).
+Haspect is licensed under the **MIT License** (see [`LICENSE`](LICENSE), Copyright (c) 2026 UCursor).
 
 Every package table below was extracted directly from local `node_modules/**/package.json` and `LICENSE*` files on disk (86 packages total), plus external CDN URLs scanned from `heliumtools-pages/`. Items that could not be verified from a local file on disk are explicitly marked `UNVERIFIED — CHECK MANUALLY`.
 

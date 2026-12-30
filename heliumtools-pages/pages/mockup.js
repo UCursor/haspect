@@ -36,7 +36,7 @@
     transparent: false,
     dither: false,
     glare: true,
-    url: 'helium-tools.pages.dev/mockup',
+    url: 'haspect.pages.dev/mockup',
     chrome: 'dark',
     ratio: '16:9',
     padding: 72,
@@ -348,7 +348,7 @@
     // Top nav
     c.fillStyle = '#0c1240';
     c.font = '800 22px "Bricolage Grotesque", sans-serif';
-    c.fillText('Helium Tools', 80, 68);
+    c.fillText('Haspect', 80, 68);
     c.fillStyle = '#475569';
     c.font = '500 16px "Inter", sans-serif';
     ['Features', 'Tools', 'Changelog', 'GitHub'].forEach((t, i) => c.fillText(t, 520 + i * 116, 66));
@@ -689,7 +689,7 @@
       c.stroke();
 
       // URL text
-      const urlText = (state.url || 'helium-tools.pages.dev').trim();
+      const urlText = (state.url || 'haspect.pages.dev').trim();
       c.fillStyle = dark ? 'rgba(226, 232, 240, 0.85)' : 'rgba(51, 65, 85, 0.9)';
       c.font = `500 ${Math.round(urlH * 0.48)}px "Inter", system-ui, sans-serif`;
       c.textAlign = 'center';

@@ -3,14 +3,14 @@
 
   HeliumShell.mountShell({
     activeId: 'home',
-    title: 'Helium Tools',
+    title: 'Haspect',
     subtitle: ''
   });
 
   if (HeliumShell.wireSpotlights) HeliumShell.wireSpotlights(document);
 
   const AI_PROMPT =
-    'I am using Helium Tools (https://helium-tools.pages.dev), an open-source suite of 24 local in-browser creator tools with an interactive AI Co-Edit bridge. Full tool & ?ai= URL schema: https://helium-tools.pages.dev/llms.txt. You can send me live editable links like https://helium-tools.pages.dev/timer?ai=<base64url-json>, /image-editor?ai=..., /lower-thirds?ai=..., /social-card?ai=..., /mockup?ai=..., /color-grade?ai=..., /pixel-dither?ai=..., /qr-barcode?ai=..., or multi-step plans at /ai?plan=<base64url-json> so I can open your work live in the editor and tweak it with you. Help me build my edit!';
+    'I am using Haspect (https://haspect.pages.dev), an open-source suite of 24 local in-browser creator tools with an interactive AI Co-Edit bridge. Full tool & ?ai= URL schema: https://haspect.pages.dev/llms.txt. You can send me live editable links like https://haspect.pages.dev/timer?ai=<base64url-json>, /image-editor?ai=..., /lower-thirds?ai=..., /social-card?ai=..., /mockup?ai=..., /color-grade?ai=..., /pixel-dither?ai=..., /qr-barcode?ai=..., or multi-step plans at /ai?plan=<base64url-json> so I can open your work live in the editor and tweak it with you. Help me build my edit!';
 
   const encodedPrompt = encodeURIComponent(AI_PROMPT);
   const gptLink = document.getElementById('aiLinkChatgpt');
@@ -27,11 +27,11 @@
 
   // Aceternity Animated Tabs inside the Runner-style Studio Window
   const stageMeta = {
-    captions: { addr: 'helium-tools.pages.dev/captions', href: HeliumShell.buildLink('captions') },
-    'audio-clean': { addr: 'helium-tools.pages.dev/audio-clean', href: HeliumShell.buildLink('audio-clean') },
-    'silence-cut': { addr: 'helium-tools.pages.dev/silence-cut', href: HeliumShell.buildLink('silence-cut') },
-    thumbnail: { addr: 'helium-tools.pages.dev/image-editor', href: HeliumShell.buildLink('thumbnail') },
-    timer: { addr: 'helium-tools.pages.dev/timer', href: HeliumShell.buildLink('timer') }
+    captions: { addr: 'haspect.pages.dev/captions', href: HeliumShell.buildLink('captions') },
+    'audio-clean': { addr: 'haspect.pages.dev/audio-clean', href: HeliumShell.buildLink('audio-clean') },
+    'silence-cut': { addr: 'haspect.pages.dev/silence-cut', href: HeliumShell.buildLink('silence-cut') },
+    thumbnail: { addr: 'haspect.pages.dev/image-editor', href: HeliumShell.buildLink('thumbnail') },
+    timer: { addr: 'haspect.pages.dev/timer', href: HeliumShell.buildLink('timer') }
   };
   const tabWrap = document.getElementById('heroStageTabs');
   const tabPill = document.getElementById('stageTabPill');

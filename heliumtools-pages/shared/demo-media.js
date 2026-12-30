@@ -1,5 +1,5 @@
 /**
- * Helium Tools - Shared Zero-Asset Synthetic Demo Media Generator
+ * Haspect - Shared Zero-Asset Synthetic Demo Media Generator
  * Generates short local WAV, animated WebM video, and crisp test PNG Files
  * entirely in the browser so visitors can try any tool in one click.
  */

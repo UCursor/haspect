@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/logo.png" alt="Helium Tools Logo" width="88" height="88" />
+  <img src="assets/logo.png" alt="Haspect Logo" width="88" height="88" />
 </p>
 
-<h1 align="center">Helium Tools</h1>
+<h1 align="center">Haspect</h1>
 
 <p align="center">
   <strong>24 local video, audio &amp; image tools plus an interactive AI Co-Edit Studio.</strong><br />
@@ -10,21 +10,21 @@
 </p>
 
 <p align="center">
-  <a href="https://helium-tools.pages.dev"><strong>Live Suite</strong></a> &nbsp;&middot;&nbsp;
-  <a href="https://helium-tools.pages.dev/explore"><strong>Explore Tools</strong></a> &nbsp;&middot;&nbsp;
-  <a href="https://helium-tools.pages.dev/ai"><strong>AI Co-Edit Studio</strong></a> &nbsp;&middot;&nbsp;
-  <a href="https://helium-tools.pages.dev/captions">Auto Captions</a> &nbsp;&middot;&nbsp;
-  <a href="https://helium-tools.pages.dev/llms.txt">llms.txt</a> &nbsp;&middot;&nbsp;
+  <a href="https://haspect.pages.dev"><strong>Live Suite</strong></a> &nbsp;&middot;&nbsp;
+  <a href="https://haspect.pages.dev/explore"><strong>Explore Tools</strong></a> &nbsp;&middot;&nbsp;
+  <a href="https://haspect.pages.dev/ai"><strong>AI Co-Edit Studio</strong></a> &nbsp;&middot;&nbsp;
+  <a href="https://haspect.pages.dev/captions">Auto Captions</a> &nbsp;&middot;&nbsp;
+  <a href="https://haspect.pages.dev/llms.txt">llms.txt</a> &nbsp;&middot;&nbsp;
   <a href="LICENSE">MIT License</a>
 </p>
 
 <p align="center">
-  <img src="assets/previews/home-dark.png" alt="Helium Tools Landing Page (Dark Mode)" width="100%" />
+  <img src="assets/previews/home-dark.png" alt="Haspect Landing Page (Dark Mode)" width="100%" />
 </p>
 
 <p align="center">
-  <img src="assets/previews/home-light.png" alt="Helium Tools Landing Page (Light Mode)" width="49%" />
-  <img src="assets/previews/explore-dark.png" alt="Helium Tools Explore Gallery" width="49%" />
+  <img src="assets/previews/home-light.png" alt="Haspect Landing Page (Light Mode)" width="49%" />
+  <img src="assets/previews/explore-dark.png" alt="Haspect Explore Gallery" width="49%" />
 </p>
 
 ---
@@ -115,12 +115,12 @@ Connect this repository in **Cloudflare Dashboard → Workers &amp; Pages → Pa
 Every studio tool can export and load live editable state via URL parameters:
 
 ```text
-https://helium-tools.pages.dev/timer?ai=<base64url-json>
-https://helium-tools.pages.dev/image-editor?ai=<base64url-json>
-https://helium-tools.pages.dev/ai?plan=<base64url-json>
+https://haspect.pages.dev/timer?ai=<base64url-json>
+https://haspect.pages.dev/image-editor?ai=<base64url-json>
+https://haspect.pages.dev/ai?plan=<base64url-json>
 ```
 
-Full machine-readable tool schemas and prompt recipes are served at [`/llms.txt`](https://helium-tools.pages.dev/llms.txt) and [`/.well-known/ard.json`](https://helium-tools.pages.dev/.well-known/ard.json).
+Full machine-readable tool schemas and prompt recipes are served at [`/llms.txt`](https://haspect.pages.dev/llms.txt) and [`/.well-known/ard.json`](https://haspect.pages.dev/.well-known/ard.json).
 
 ---
 
@@ -133,13 +133,13 @@ Full machine-readable tool schemas and prompt recipes are served at [`/llms.txt`
 
 ## Credits &amp; Licensing
 
-Helium Tools is released under the [MIT License](LICENSE) &copy; 2026 [UCursor](https://github.com/UCursor). Free for both personal and commercial use.
+Haspect is released under the [MIT License](LICENSE) &copy; 2026 [UCursor](https://github.com/UCursor). Free for both personal and commercial use.
 
-All third-party notices, copyright headers, and full permissive license texts are shipped directly in the repository (and served in the static bundle at [`/THIRD_PARTY_NOTICES.txt`](https://helium-tools.pages.dev/THIRD_PARTY_NOTICES.txt)):
+All third-party notices, copyright headers, and full permissive license texts are shipped directly in the repository (and served in the static bundle at [`/THIRD_PARTY_NOTICES.txt`](https://haspect.pages.dev/THIRD_PARTY_NOTICES.txt)):
 
 | Category | License | Where it lives |
 |---|---|---|
-| **Helium Tools source** | MIT | [`LICENSE`](LICENSE) / [`LICENSES/MIT.txt`](LICENSES/MIT.txt) |
+| **Haspect source** | MIT | [`LICENSE`](LICENSE) / [`LICENSES/MIT.txt`](LICENSES/MIT.txt) |
 | **Runtime &amp; CDN libs** (`onnxruntime-web`, `@ffmpeg/ffmpeg`, `lenis`, `splitting`, `typed.js`, `vanilla-tilt`, `canvas-confetti`) | MIT / ISC | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md#runtime--cdn-dependencies) |
 | **Apache-2.0 libs &amp; icons** (`@huggingface/transformers`, `@paper-design/shaders`, Material Symbols) | Apache-2.0 | [`LICENSES/APACHE-2.0.txt`](LICENSES/APACHE-2.0.txt) |
 | **Adapted UI snippets** (Magic UI, Aceternity UI, SmoothUI, 16 Uiverse.io authors) | MIT / Terms | Inline headers in [`shared/studio.css`](heliumtools-pages/shared/studio.css) &amp; [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md#adapted-ui-components--design-patterns) |

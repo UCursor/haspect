@@ -12,7 +12,7 @@
     if (t.group !== grp) { grp = t.group; nav += '<div class="ht-rail-group">' + grp + '</div>'; }
     nav += '<a class="ht-rail-link' + (t.id === 'captions' ? ' active' : '') + '" href="' + t.href + '"><span class="ms sm">' + t.icon + '</span><span class="ht-label">' + t.name + '</span></a>';
   }
-  rail.innerHTML = '<div class="ht-rail-head"><a class="ht-brand" href="./index.html">' + HeliumShell.LOGO_SVG + '<span>Helium Tools</span></a><button id="capRailClose" class="btn btn-ghost btn-icon" aria-label="Close menu"><span class="ms sm">close</span></button></div><nav class="ht-rail-nav">' + nav + '</nav>';
+  rail.innerHTML = '<div class="ht-rail-head"><a class="ht-brand" href="./index.html">' + HeliumShell.LOGO_SVG + '<span>Haspect</span></a><button id="capRailClose" class="btn btn-ghost btn-icon" aria-label="Close menu"><span class="ms sm">close</span></button></div><nav class="ht-rail-nav">' + nav + '</nav>';
   host.append(scrim, rail);
   const setOpen = (open) => {
     rail.style.visibility = open ? 'visible' : 'hidden';

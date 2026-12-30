@@ -881,8 +881,8 @@
     const preset = getActivePreset();
     const c = buildGradeCoeffs();
     const lines = [
-      `TITLE "Helium Tools - ${preset.name.replace(/"/g, '')}"`,
-      '# Created locally in Helium Tools Color Grader',
+      `TITLE "Haspect - ${preset.name.replace(/"/g, '')}"`,
+      '# Created locally in Haspect Color Grader',
       `LUT_3D_SIZE ${size}`,
       'DOMAIN_MIN 0.0 0.0 0.0',
       'DOMAIN_MAX 1.0 1.0 1.0'

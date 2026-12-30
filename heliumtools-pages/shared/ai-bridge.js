@@ -1,4 +1,4 @@
-/* Helium Tools - Interactive AI Co-Edit Bridge (zero-backend live editable state sharing) */
+/* Haspect - Interactive AI Co-Edit Bridge (zero-backend live editable state sharing) */
 (() => {
   'use strict';
 
@@ -69,7 +69,7 @@
   function makeLiveUrl(slugOrPath, stateObj) {
     const origin = (typeof location !== 'undefined' && /^https?:/.test(location.protocol))
       ? location.origin
-      : 'https://helium-tools.pages.dev';
+      : 'https://haspect.pages.dev';
     let path = slugOrPath || location.pathname;
     if (!path.startsWith('/')) path = '/' + path;
     const enc = encodeState(stateObj);
@@ -96,11 +96,11 @@
 
   function buildRefinePrompt(toolId, stateObj, liveUrl) {
     return [
-      `I am editing in Helium Tools (${toolId}) and want your help refining my current work.`,
+      `I am editing in Haspect (${toolId}) and want your help refining my current work.`,
       `Live editable link: ${liveUrl}`,
       `Current editable JSON state:`,
       JSON.stringify(stateObj, null, 2),
-      `Reply with an updated JSON object (same keys) or a new Helium Tools ?ai= link so I can load your changes straight into the editor.`
+      `Reply with an updated JSON object (same keys) or a new Haspect ?ai= link so I can load your changes straight into the editor.`
     ].join('\n');
   }
 

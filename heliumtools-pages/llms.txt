@@ -1,12 +1,12 @@
-# Helium Tools (llms.txt v2)
+# Haspect (llms.txt v2)
 
 > Free, open-source, 100% local in-browser creator suite with 24 media & design studios plus the AI Co-Edit Studio (`/ai`). Powered by Whisper, Swin2SR, FFmpeg.wasm, WebGL, Web Audio, and HTML5 Canvas under the MIT License. Zero uploads, zero accounts, zero watermarks, zero backend.
 
-Helium Tools supports **AI Co-Edit Deep Links**: ChatGPT, Claude, Cursor, Gemini, and autonomous agents can generate clickable URLs that open ANY of the 25 tools pre-filled with live editable UI state (`?ai=<base64url-json>` or flat `?key=value`), or open a full multi-step checklist workflow at `/ai?plan=<base64url-json>`.
+Haspect supports **AI Co-Edit Deep Links**: ChatGPT, Claude, Cursor, Gemini, and autonomous agents can generate clickable URLs that open ANY of the 25 tools pre-filled with live editable UI state (`?ai=<base64url-json>` or flat `?key=value`), or open a full multi-step checklist workflow at `/ai?plan=<base64url-json>`.
 
-Base URL: `https://helium-tools.pages.dev`
-AI Co-Edit Studio: `https://helium-tools.pages.dev/ai`
-All 24 Local Tools Directory: `https://helium-tools.pages.dev/explore`
+Base URL: `https://haspect.pages.dev`
+AI Co-Edit Studio: `https://haspect.pages.dev/ai`
+All 24 Local Tools Directory: `https://haspect.pages.dev/explore`
 
 ---
 
@@ -14,7 +14,7 @@ All 24 Local Tools Directory: `https://helium-tools.pages.dev/explore`
 
 ### 1. Single-Tool Live Editable Deep Link
 ```
-https://helium-tools.pages.dev/<slug>?ai=<base64url-json>
+https://haspect.pages.dev/<slug>?ai=<base64url-json>
 ```
 - The target tool decodes `?ai=` (also accepts `?state=`) on load via `shared/ai-bridge.js`, applies the JSON state directly onto its live interactive controls/canvas, and mounts an **AI Co-Edit** banner at the top of the workspace so the user can tweak settings or sync back to AI.
 - Include an optional `"_note"` (or `"note"`) string in the JSON to display a human-readable summary in the live banner.
@@ -22,15 +22,15 @@ https://helium-tools.pages.dev/<slug>?ai=<base64url-json>
 
 ### 2. Flat Query-Parameter Fallback (No Encoding Required)
 ```
-https://helium-tools.pages.dev/<slug>?key1=value1&key2=value2&_note=Short+summary
+https://haspect.pages.dev/<slug>?key1=value1&key2=value2&_note=Short+summary
 ```
 - Every tool also accepts simple flat query params when no `?ai=` param is present.
 - `true` and `false` auto-coerce to booleans; numeric strings (`/^-?\d+(\.\d+)?$/`) auto-coerce to numbers; all other values stay strings.
-- Example: `https://helium-tools.pages.dev/timer?mode=countdown&from=60&to=0&bgMode=nobg&accent=%235668ff&_note=60s+alpha+countdown`
+- Example: `https://haspect.pages.dev/timer?mode=countdown&from=60&to=0&bgMode=nobg&accent=%235668ff&_note=60s+alpha+countdown`
 
 ### 3. Multi-Step Workflow Plan Deep Link (`/ai?plan=`)
 ```
-https://helium-tools.pages.dev/ai?plan=<base64url-json>
+https://haspect.pages.dev/ai?plan=<base64url-json>
 ```
 Loads a live checklist in **AI Co-Edit Studio** where each step renders a 7x7 LED progress checkbox, live editable parameter chips, inline JSON editor, and a 1-click **"Open Editable in Studio ->"** button linking to `/<tool-slug>?ai=<encoded-step-state>`.
 
@@ -70,10 +70,10 @@ Plan JSON schema:
 ```
 
 Built-in 3D Creator Pack shortcuts (no Base64URL needed):
-- `https://helium-tools.pages.dev/ai?pack=shorts` (YouTube Shorts Pack: `captions`, `reframe`, `progress-bar`, `lower-thirds`)
-- `https://helium-tools.pages.dev/ai?pack=podcast` (Podcast Polish Pack: `audio-clean`, `silence-cut`, `waveform`, `social-card`)
-- `https://helium-tools.pages.dev/ai?pack=launch` (Launch Demo Pack: `mockup`, `social-card`, `color-grade`, `upscale`)
-- `https://helium-tools.pages.dev/ai?pack=meme` (Retro FX Pack: `bg-remove`, `pixel-dither`, `gif-maker`)
+- `https://haspect.pages.dev/ai?pack=shorts` (YouTube Shorts Pack: `captions`, `reframe`, `progress-bar`, `lower-thirds`)
+- `https://haspect.pages.dev/ai?pack=podcast` (Podcast Polish Pack: `audio-clean`, `silence-cut`, `waveform`, `social-card`)
+- `https://haspect.pages.dev/ai?pack=launch` (Launch Demo Pack: `mockup`, `social-card`, `color-grade`, `upscale`)
+- `https://haspect.pages.dev/ai?pack=meme` (Retro FX Pack: `bg-remove`, `pixel-dither`, `gif-maker`)
 
 ### 4. Base64URL Encoding Reference
 Convert compact UTF-8 JSON to standard Base64, replace `+` with `-`, replace `/` with `_`, and remove trailing `=`:
@@ -93,9 +93,9 @@ Convert compact UTF-8 JSON to standard Base64, replace `+` with `-`, replace `/`
 ---
 
 ## Suite Hub Routes
-- **Home (`/`)**: `https://helium-tools.pages.dev/` - Suite overview and featured studios.
-- **Explore (`/explore`)**: `https://helium-tools.pages.dev/explore` - Searchable directory of all 24 local tools across 4 categories.
-- **AI Co-Edit Studio (`/ai`)**: `https://helium-tools.pages.dev/ai` - Interactive `?plan=` workflow runner, 4 ready 3D folder creator packs, 25-tool live `?ai=` link builder, and copyable OpenAPI 3.1 / system prompt kit.
+- **Home (`/`)**: `https://haspect.pages.dev/` - Suite overview and featured studios.
+- **Explore (`/explore`)**: `https://haspect.pages.dev/explore` - Searchable directory of all 24 local tools across 4 categories.
+- **AI Co-Edit Studio (`/ai`)**: `https://haspect.pages.dev/ai` - Interactive `?plan=` workflow runner, 4 ready 3D folder creator packs, 25-tool live `?ai=` link builder, and copyable OpenAPI 3.1 / system prompt kit.
 
 ---
 
@@ -104,7 +104,7 @@ Convert compact UTF-8 JSON to standard Base64, replace `+` with `-`, replace `/`
 ### Audio & Voice (6 Tools)
 
 #### 1. Auto Captions (`/captions`, id: `captions`)
-- URL: `https://helium-tools.pages.dev/captions`
+- URL: `https://haspect.pages.dev/captions`
 - Engine: Local Whisper AI (`Tiny`, `Base`, `Small`, `Large v3 Turbo`) via WebGPU/WASM + HTML5 Canvas.
 - Capabilities: Word-level local transcription, Arabic/Darija/RTL + 9 Arabic fonts, 31 subtitle styles, custom font upload, 14 In/Out animations, inline editing, With Video / Transparent Alpha WebM / Chroma Green export, SRT/VTT/ASS/JSON export.
 - Example `?ai=` JSON:
@@ -125,7 +125,7 @@ Convert compact UTF-8 JSON to standard Base64, replace `+` with `-`, replace `/`
 ```
 
 #### 2. Audio Cleaner (`/audio-clean`, id: `audio-clean`)
-- URL: `https://helium-tools.pages.dev/audio-clean`
+- URL: `https://haspect.pages.dev/audio-clean`
 - Engine: Web Audio DSP + WASM with live A/B before/after preview.
 - Capabilities: High-pass rumble cut (`hpf` Hz), presence EQ (`eq` dB), de-esser (`deEss` dB), low-pass (`lp` Hz), compressor (`comp` %), noise gate (`gate` dB), loudness normalization (`targetLufs`, e.g. `-14`), WAV/MP3/video export.
 - Example `?ai=` JSON:
@@ -145,7 +145,7 @@ Convert compact UTF-8 JSON to standard Base64, replace `+` with `-`, replace `/`
 ```
 
 #### 3. Silence Cutter (`/silence-cut`, id: `silence-cut`)
-- URL: `https://helium-tools.pages.dev/silence-cut`
+- URL: `https://haspect.pages.dev/silence-cut`
 - Engine: Web Audio amplitude analysis + FFmpeg.wasm.
 - Capabilities: Automatic jump-cut editor with interactive waveform, adjustable dB `threshold`, `minSilence` seconds, speech `padding` seconds, and clean cut export.
 - Example `?ai=` JSON:
@@ -160,7 +160,7 @@ Convert compact UTF-8 JSON to standard Base64, replace `+` with `-`, replace `/`
 ```
 
 #### 4. Waveform & Audio Extract (`/waveform`, id: `waveform`)
-- URL: `https://helium-tools.pages.dev/waveform`
+- URL: `https://haspect.pages.dev/waveform`
 - Engine: Web Audio Analyser + HTML5 Canvas.
 - Capabilities: Extract WAV/MP3 audio from video or render reactive animated waveform/spectrum videos (`bars`, `mirror`, `ring`, `wave`) in `16:9`, `9:16`, or `1:1`.
 - Example `?ai=` JSON:
@@ -180,7 +180,7 @@ Convert compact UTF-8 JSON to standard Base64, replace `+` with `-`, replace `/`
 ```
 
 #### 5. Voice FX (`/voice-fx`, id: `voice-fx`)
-- URL: `https://helium-tools.pages.dev/voice-fx`
+- URL: `https://haspect.pages.dev/voice-fx`
 - Engine: Web Audio FX Graph + Live Mic / File Input.
 - Capabilities: Studio radio warmth, pitch shift (`pitchSemitones`), formant shift (`formant`), reverb, delay, robot/vocoder effects, and WAV export.
 - Example `?ai=` JSON:
@@ -199,7 +199,7 @@ Convert compact UTF-8 JSON to standard Base64, replace `+` with `-`, replace `/`
 ```
 
 #### 6. Audio Mixer (`/audio-mixer`, id: `audio-mixer`)
-- URL: `https://helium-tools.pages.dev/audio-mixer`
+- URL: `https://haspect.pages.dev/audio-mixer`
 - Engine: Web Audio OfflineAudioContext Multi-Track Engine.
 - Capabilities: Multi-track voiceover, music bed, and SFX mixing with per-track gain/pan, automatic voice-triggered ducking (`autoDuck`, `duckDb`, `duckAttackMs`, `duckReleaseMs`), and LUFS loudness target.
 - Example `?ai=` JSON:
@@ -221,7 +221,7 @@ Convert compact UTF-8 JSON to standard Base64, replace `+` with `-`, replace `/`
 ### Video (6 Tools)
 
 #### 7. Trim & Merge (`/trim-merge`, id: `trim-merge`)
-- URL: `https://helium-tools.pages.dev/trim-merge`
+- URL: `https://haspect.pages.dev/trim-merge`
 - Engine: FFmpeg.wasm.
 - Capabilities: Cut single clips (`start`, `end`) or reorder and join multiple video/audio clips with per-clip In/Out trims and fast stream-copy or re-encoded MP4/WebM export.
 - Example `?ai=` JSON:
@@ -237,7 +237,7 @@ Convert compact UTF-8 JSON to standard Base64, replace `+` with `-`, replace `/`
 ```
 
 #### 8. Reframer (`/reframe`, id: `reframe`)
-- URL: `https://helium-tools.pages.dev/reframe`
+- URL: `https://haspect.pages.dev/reframe`
 - Engine: Canvas + FFmpeg.wasm.
 - Capabilities: Convert 16:9 into `9:16`, `1:1`, or `4:5` with draggable crop box (`cx`, `cy`, `zoom`), blurred video or solid backdrop (`blur`, `dim`, `color`), and Shorts/Reels/TikTok safe-zone overlays (`safe`, `platform`).
 - Example `?ai=` JSON:
@@ -257,7 +257,7 @@ Convert compact UTF-8 JSON to standard Base64, replace `+` with `-`, replace `/`
 ```
 
 #### 9. Speed Changer (`/speed`, id: `speed`)
-- URL: `https://helium-tools.pages.dev/speed`
+- URL: `https://haspect.pages.dev/speed`
 - Engine: FFmpeg.wasm Speed Ramp.
 - Capabilities: Constant slow-motion (`0.25x`) or timelapse (`8x`), pitch-preserved audio (`audioMode: "pitch"`), reverse playback, and multi-point speed-ramp curves (`points: [{ t, s }]`).
 - Example `?ai=` JSON:
@@ -278,7 +278,7 @@ Convert compact UTF-8 JSON to standard Base64, replace `+` with `-`, replace `/`
 ```
 
 #### 10. Video Collage (`/collage`, id: `collage`)
-- URL: `https://helium-tools.pages.dev/collage`
+- URL: `https://haspect.pages.dev/collage`
 - Engine: Canvas + FFmpeg.wasm.
 - Capabilities: Combine 2 to 4 video/image slots side-by-side (`2-h`), top/bottom (`2-v`), 3-up, or `2x2` grid with custom `aspect`, `fit`, `gap`, corner `radius`, and per-slot audio mixing.
 - Example `?ai=` JSON:
@@ -296,7 +296,7 @@ Convert compact UTF-8 JSON to standard Base64, replace `+` with `-`, replace `/`
 ```
 
 #### 11. Color Grader (`/color-grade`, id: `color-grade`)
-- URL: `https://helium-tools.pages.dev/color-grade`
+- URL: `https://haspect.pages.dev/color-grade`
 - Engine: WebGL 3D LUT + Canvas.
 - Capabilities: 16 cinematic LUT presets (`lut`, `intensity`), `exposure`, `contrast`, `saturation`, `temperature`, `tint`, `vignette`, and `grain` with real-time split comparison.
 - Example `?ai=` JSON:
@@ -316,7 +316,7 @@ Convert compact UTF-8 JSON to standard Base64, replace `+` with `-`, replace `/`
 ```
 
 #### 12. BG Remover (`/bg-remove`, id: `bg-remove`)
-- URL: `https://helium-tools.pages.dev/bg-remove`
+- URL: `https://haspect.pages.dev/bg-remove`
 - Engine: Chroma Key + Edge Alpha Cutout Canvas.
 - Capabilities: Remove green/blue screens or solid backgrounds with `keyColor`, `similarity`, `smoothness`, `spill` suppression, edge `feather`, and transparent PNG/WebM alpha or custom backdrop export.
 - Example `?ai=` JSON:
@@ -339,7 +339,7 @@ Convert compact UTF-8 JSON to standard Base64, replace `+` with `-`, replace `/`
 ### Design & Motion (8 Tools)
 
 #### 13. Image Editor (`/image-editor`, id: `thumbnail`)
-- URL: `https://helium-tools.pages.dev/image-editor` (file: `/thumbnail.html`)
+- URL: `https://haspect.pages.dev/image-editor` (file: `/thumbnail.html`)
 - Engine: Multi-Layer HTML5 Canvas.
 - Capabilities: Add and rescale multiple images/stickers, text layers, badges, custom fonts, video frame backdrops, safe guides, and No-BG transparent PNG export.
 - Example `?ai=` JSON:
@@ -359,7 +359,7 @@ Convert compact UTF-8 JSON to standard Base64, replace `+` with `-`, replace `/`
 ```
 
 #### 14. Timers & Counters (`/timer`, id: `timer`)
-- URL: `https://helium-tools.pages.dev/timer`
+- URL: `https://haspect.pages.dev/timer`
 - Engine: HTML5 Canvas + Transparent Alpha WebM + Web Audio Cues.
 - Capabilities: Animated countdown, count-up, and numeric counters with draggable canvas layers, custom font upload, audio cues, and 6 background modes (`nobg`, `black`, `chroma`, `solid`, `gradient`, `image`).
 - Example `?ai=` JSON:
@@ -379,7 +379,7 @@ Convert compact UTF-8 JSON to standard Base64, replace `+` with `-`, replace `/`
 ```
 
 #### 15. Progress Bar (`/progress-bar`, id: `progress-bar`)
-- URL: `https://helium-tools.pages.dev/progress-bar`
+- URL: `https://haspect.pages.dev/progress-bar`
 - Engine: Canvas + FFmpeg.wasm.
 - Capabilities: Animated retention bars (`solid`, `gradient`, `neon`, `chapters`, `pill`, `minimal`), `fast-start` retention easing curve, optional time pill overlay (`none`, `elapsed`, `remaining`, `both`), and No-BG alpha WebM or MP4 burn-in.
 - Example `?ai=` JSON:
@@ -399,7 +399,7 @@ Convert compact UTF-8 JSON to standard Base64, replace `+` with `-`, replace `/`
 ```
 
 #### 16. Lower Thirds (`/lower-thirds`, id: `lower-thirds`)
-- URL: `https://helium-tools.pages.dev/lower-thirds`
+- URL: `https://haspect.pages.dev/lower-thirds`
 - Engine: Canvas Motion + Transparent Alpha WebM.
 - Capabilities: Animated speaker name plates and social handle overlays (`template`, `name`, `role`, `accent`, `theme`, `position`, `anim`, `duration`, `bgMode: "nobg"`).
 - Example `?ai=` JSON:
@@ -419,7 +419,7 @@ Convert compact UTF-8 JSON to standard Base64, replace `+` with `-`, replace `/`
 ```
 
 #### 17. Mockup Studio (`/mockup`, id: `mockup`)
-- URL: `https://helium-tools.pages.dev/mockup`
+- URL: `https://haspect.pages.dev/mockup`
 - Engine: 3D Perspective Canvas.
 - Capabilities: Wrap product screenshots or demo videos inside MacBook Pro, iPhone, iPad, or minimalist browser frames with 3D perspective tilt (`tiltX`, `tiltY`), shadow depth, gradient/mesh backdrops, and high-res PNG/WebM export.
 - Example `?ai=` JSON:
@@ -439,7 +439,7 @@ Convert compact UTF-8 JSON to standard Base64, replace `+` with `-`, replace `/`
 ```
 
 #### 18. Code & Quote Card (`/social-card`, id: `social-card`)
-- URL: `https://helium-tools.pages.dev/social-card`
+- URL: `https://haspect.pages.dev/social-card`
 - Engine: Syntax-Highlighted Canvas Renderer.
 - Capabilities: Switch between `code` cards (syntax highlighting, window dots, title bar, language) and `quote` cards (podcast/blog quotes, author, handle) with studio themes and crisp retina PNG export.
 - Example `?ai=` JSON:
@@ -459,7 +459,7 @@ Convert compact UTF-8 JSON to standard Base64, replace `+` with `-`, replace `/`
 ```
 
 #### 19. Pixel & Dither (`/pixel-dither`, id: `pixel-dither`)
-- URL: `https://helium-tools.pages.dev/pixel-dither`
+- URL: `https://haspect.pages.dev/pixel-dither`
 - Engine: Ordered Bayer / Floyd-Steinberg / Halftone / ASCII Canvas.
 - Capabilities: 4x4 & 8x8 ordered Bayer dithering (`bayer4`, `bayer8`), Floyd-Steinberg error diffusion, halftone dots, pixelation (`pixelSize`), curated retro palettes, and ASCII art export.
 - Example `?ai=` JSON:
@@ -481,7 +481,7 @@ Convert compact UTF-8 JSON to standard Base64, replace `+` with `-`, replace `/`
 ### Export & Utility (5 Tools)
 
 #### 21. Upscaler (`/upscale`, id: `upscale`)
-- URL: `https://helium-tools.pages.dev/upscale`
+- URL: `https://haspect.pages.dev/upscale`
 - Engine: Swin2SR AI Super-Resolution WASM Worker + Lanczos-3 CAS + FFmpeg.wasm Video Upscaler.
 - Capabilities: Real neural super-resolution (`lightweight-2x`, `classical-2x`, `realworld-4x`, `jpeg-4x`), instant Lanczos-3 + Contrast Adaptive Sharpening (`sharp`, `contrast`, `denoise`, `vib`), 100%/200% zoom split preview, and video upscaling.
 - Example `?ai=` JSON:
@@ -499,7 +499,7 @@ Convert compact UTF-8 JSON to standard Base64, replace `+` with `-`, replace `/`
 ```
 
 #### 22. Convert & Shrink (`/convert`, id: `convert`)
-- URL: `https://helium-tools.pages.dev/convert`
+- URL: `https://haspect.pages.dev/convert`
 - Engine: FFmpeg.wasm + Canvas Encoder.
 - Capabilities: Convert and compress video (`mp4`, `webm`), audio (`mp3`, `wav`, `ogg`, `m4a`), and images (`webp`, `png`, `jpg`) with CRF quality (`crf`) or exact `targetMb` size budgets.
 - Example `?ai=` JSON:
@@ -516,7 +516,7 @@ Convert compact UTF-8 JSON to standard Base64, replace `+` with `-`, replace `/`
 ```
 
 #### 23. GIF Maker (`/gif-maker`, id: `gif-maker`)
-- URL: `https://helium-tools.pages.dev/gif-maker`
+- URL: `https://haspect.pages.dev/gif-maker`
 - Engine: FFmpeg.wasm 2-Pass Palette (`palettegen` + `paletteuse`).
 - Capabilities: Select clip `start` and `end`, output width (`outW`), frame rate (`fps`), and playback `mode` (`forward`, `reverse`, `boomerang`).
 - Example `?ai=` JSON:
@@ -532,7 +532,7 @@ Convert compact UTF-8 JSON to standard Base64, replace `+` with `-`, replace `/`
 ```
 
 #### 24. Frame Grabber (`/frame-grabber`, id: `frame-grabber`)
-- URL: `https://helium-tools.pages.dev/frame-grabber`
+- URL: `https://haspect.pages.dev/frame-grabber`
 - Engine: HTML5 Video + Native Full-Res Canvas.
 - Capabilities: Frame-by-frame stepping, lossless PNG/JPG/WebP still capture, clipboard copy, and multi-frame contact sheets (`contactSheet`, `cols`, `rows`).
 - Example `?ai=` JSON:
@@ -549,13 +549,13 @@ Convert compact UTF-8 JSON to standard Base64, replace `+` with `-`, replace `/`
 ```
 
 #### 24. QR Studio (`/qr-barcode`, id: `qr-barcode`)
-- URL: `https://helium-tools.pages.dev/qr-barcode`
+- URL: `https://haspect.pages.dev/qr-barcode`
 - Engine: Deterministic Vector SVG + High-Res PNG Renderer.
 - Capabilities: Styled QR codes and barcodes with error correction (`L`, `M`, `Q`, `H`), rounded/dot/square modules (`moduleStyle`), custom foreground/background/accent colors, quiet-zone `margin`, and crisp SVG/PNG export.
 - Example `?ai=` JSON:
 ```json
 {
-  "data": "https://helium-tools.pages.dev/ai",
+  "data": "https://haspect.pages.dev/ai",
   "mode": "qr",
   "ecLevel": "H",
   "moduleStyle": "rounded",
@@ -574,15 +574,15 @@ Convert compact UTF-8 JSON to standard Base64, replace `+` with `-`, replace `/`
 1. **Always use canonical slugs** listed above (use `/image-editor` rather than `/thumbnail.html`, `/ai` rather than `/ai-studio.html`).
 2. **Prefer `/ai?plan=<base64url>`** when the user's request spans 2 or more tools (for example, cleaning audio, cutting silence, and rendering a waveform).
 3. **Include `"_note"`** inside every JSON state object so the Helium AI Co-Edit banner explains your edits clearly in the UI.
-4. **Privacy guarantee**: Remind users that Helium Tools processes all audio, video, and images 100% locally in their browser; only lightweight JSON configuration travels in the URL query string.
+4. **Privacy guarantee**: Remind users that Haspect processes all audio, video, and images 100% locally in their browser; only lightweight JSON configuration travels in the URL query string.
 
 ---
 
 ## License & Links
 - **MIT License**: Free for personal and commercial use, modification, and redistribution. Copyright (c) 2026 UCursor.
-- [Helium Tools Hub](https://helium-tools.pages.dev/): Launch page.
-- [Explore All 24 Local Tools](https://helium-tools.pages.dev/explore): Full searchable directory.
-- [AI Co-Edit Studio](https://helium-tools.pages.dev/ai): Live `?plan=` workflow runner, 3D creator packs, and OpenAPI schema kit.
-- [GitHub Repository](https://github.com/UCursor/helium-tools): Source code (MIT License).
-- [Third-Party Notices](https://github.com/UCursor/helium-tools/blob/main/THIRD_PARTY_NOTICES.md): Dependency attributions.
-- [Sitemap](https://helium-tools.pages.dev/sitemap.xml): XML sitemap.
+- [Haspect Hub](https://haspect.pages.dev/): Launch page.
+- [Explore All 24 Local Tools](https://haspect.pages.dev/explore): Full searchable directory.
+- [AI Co-Edit Studio](https://haspect.pages.dev/ai): Live `?plan=` workflow runner, 3D creator packs, and OpenAPI schema kit.
+- [GitHub Repository](https://github.com/UCursor/haspect): Source code (MIT License).
+- [Third-Party Notices](https://github.com/UCursor/haspect/blob/main/THIRD_PARTY_NOTICES.md): Dependency attributions.
+- [Sitemap](https://haspect.pages.dev/sitemap.xml): XML sitemap.

@@ -1862,7 +1862,7 @@
   }
   $('cancelRun').onclick = () => { stopWorker(); updateTxSegments(0, 'Cancelled', ''); };
 
-  const AGENT_PROMPT = 'Caption my video locally using Helium Tools: https://helium-tools.pages.dev/\nSource: https://github.com/UCursor/helium-tools\nGuide: https://helium-tools.pages.dev/llms.txt';
+  const AGENT_PROMPT = 'Caption my video locally using Haspect: https://haspect.pages.dev/\nSource: https://github.com/UCursor/haspect\nGuide: https://haspect.pages.dev/llms.txt';
   const toggleSide = $('toggleSide');
   const studioEl = document.querySelector('.studio');
   if (toggleSide && studioEl) {

@@ -1,4 +1,4 @@
-# AGENTS.md — Helium Tools Design & Motion Engineering Rules
+# AGENTS.md — Haspect Design & Motion Engineering Rules
 
 ## Repo Architecture
 - **`heliumtools-pages/`** is the deployed Cloudflare Pages static suite (27 zero-dependency HTML/CSS/JS pages, clean pretty URLs via `_redirects` & `_headers`).
